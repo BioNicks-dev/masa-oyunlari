@@ -1,0 +1,103 @@
+// TR / EN sözlük. Varsayılan İngilizce; dil platform.language'dan gelir (ayarlardan değiştirilebilir).
+const S = {
+  en: {
+    baslik: '101 Okey', rozet: '101', rules: 'Rules', hizliDag: 'Fast deal', egitimEl: 'Tutorial', puanEt: 'Penalty points', tasEt: 'Tiles in hand', dagiticiEt: 'Dealer', dizPerK: 'Auto', skorTablosu: 'Scores', menu: 'Menu', play: 'Play', howto: 'How to play', settings: 'Settings', back: 'Back', close: 'Close',
+    istatistik: 'Played {0} · Won {1}',
+    nasil1: 'Each turn, draw one tile then discard one.',
+    nasil2: 'Open with 101 points of groups or five pairs.',
+    nasil3: 'After opening, add groups or use the left discard at once.',
+    nasil4: 'Go out first; unopened players take 202 penalty points.',
+    nasil5: 'The indicator sets the okey: same color, one higher.',
+    nasil6: 'Lowest total score wins.',
+    zorluk: 'Difficulty', kolay: 'Easy', normal: 'Normal', usta: 'Master',
+    uzunluk: 'Number of hands', e3: '3', e5: '5', e11: '11',
+    muzik: 'Music', sesEfekt: 'Sound effects', dilAd: 'Language', acik: 'On', kapali: 'Off',
+    ayse: 'Grandma Rose', mehmet: 'Uncle Joe', riza: 'Ace Walter', sen: 'You',
+    el: 'Hand {0}/{1}', gosterge: 'Indicator', okeyYazi: 'Okey', deste: 'Pile', atik: 'Discard', benimAtik: 'Your discard',
+    skor: 'Score {0}', tasSay: '{0} tiles',
+    sirada1: 'Your turn: draw a tile', sirada2: 'Now discard a tile',
+    oynuyor: '{0} is playing...',
+    dizRenk: 'Colors', dizSayi: 'Numbers', dizPer: 'Auto', dizCift: 'Pairs', bitir: 'Finish', ipucu: 'Hint',
+    ac: 'Open', acPuan: 'Open {0}/{1}', acCift: 'Open {0} pairs', koy: 'Lay down', geriBirak: 'Put back', masaBos: 'No groups on the table yet',
+    atCeza: 'Discard (+101)', sk: 'Score', sirasi: 'Turn', elde: '{0} tiles', ac1: 'Opened', ac0: 'Not open',
+    msjUymuyor: 'That tile does not fit there', msjAtik: 'Use the tile you took first (open with it) or put it back', msjBirTas: 'Keep one tile to discard',
+    msjPuanAz: 'You need at least 101 points to open', msjPerGecersiz: 'Some group is not valid', msjAcildi: 'Opened!', msjKoyuldu: 'Groups laid down', msjCeza: 'Penalty +101',
+    ipucuAc: 'You can open now: Auto, then Open',
+    ipucuCek: 'Try this source', ipucuAt: 'Try discarding this tile',
+    atDugme: 'Discard',
+    h1: 'Draw', h2: 'Arrange', h3: 'Discard',
+    h1a: 'Take a tile', h2a: 'Open with 101', h3a: 'Throw one away',
+    dokunIpucu: 'Tap a tile, then tap Discard', tikIpucu: 'Click a tile, then click Discard, or drag it there',
+    elBitti: 'Hand over', kazandiEl: '{0} went out', kazandiElSen: 'You went out', okeyAtarak: 'okey discard x2', ciftle: 'pairs x2', direkt: 'direct finish x2', berabere: 'The pile ran out.', ceza: 'Penalty', cezaCol: 'This hand',
+    oyuncuCol: 'Player', puanCol: 'Change', toplamCol: 'Score',
+    devam: 'Next hand', oyunBitti: 'Game over', kazandin: 'You win! (lowest score)', yerin: 'You finished #{0}', tekrar: 'Play again', anaEkran: 'Main menu',
+    duraklat: 'Paused', devamEt: 'Resume', ana: 'Main menu',
+    reklamIzle: 'Watch an ad: earn 3 hints', reklamOdul: 'Earned: +3 hints',
+    sonuc: 'Result', tebrik: 'Well played!',
+    sirada1d: 'Draw from the pile', egitimYanlis: 'Not that one', ipucuDeste: 'Draw from the pile', ipucuAtik: 'Take the glowing discard (you can use it now)',
+    ipucuGeri: 'You cannot use the discard you took: put it back', ipucuKoy: 'Lay down the glowing groups', ipucuIsle: 'Add the glowing tile to a group on the table', ipucuAt: 'Discard the glowing tile (no penalty)',
+    ozBerabere: 'The pile ran out.', ozKazanSen: 'You went out', ozKazan: '{0} went out', ozCarpan: 'Multiplier x{0} ({1})', ozCeza: '{0}: {1} penalty \u2192 total {2}', ozYok: 'Nobody went out: no winner', baslangic: 'Start', elK: 'Hand {0}', toplamCol: 'Total', skorNot: 'Lowest total score after all hands wins.',
+    okeyAtmaCarpan: 'okey discard', ciftCarpan: 'opened with pairs', direktCarpan: 'direct finish',
+    cifteDondun: 'Finished with the Okey!', cifteDondu: '{0} finished with the Okey!',
+  },
+  tr: {
+    baslik: '101 Okey', rozet: '101', rules: 'Kurallar', hizliDag: 'Hızlı dağıtım', egitimEl: 'Öğretici', puanEt: 'Ceza puanı', tasEt: 'Eldeki taş', dagiticiEt: 'Dağıtıcı', dizPerK: 'Oto', skorTablosu: 'Skor tablosu', menu: 'Menü', play: 'Oyna', howto: 'Nasıl oynanır', settings: 'Ayarlar', back: 'Geri', close: 'Kapat',
+    istatistik: 'Oynanan {0} · Kazanılan {1}',
+    nasil1: 'Her tur bir taş çek, bir taş at.',
+    nasil2: 'Açmak için 101 puanlık per ya da 5 çift indir.',
+    nasil3: 'Açtıktan sonra per ekle; soldaki atığı hemen kullan.',
+    nasil4: 'Tüm taşları bitir; açmayan 202 ceza alır.',
+    nasil5: 'Gösterge okeyi belirler: aynı renk, bir büyük.',
+    nasil6: 'En düşük toplam puan kazanır.',
+    zorluk: 'Zorluk', kolay: 'Kolay', normal: 'Normal', usta: 'Usta',
+    uzunluk: 'El sayısı', e3: '3', e5: '5', e11: '11',
+    muzik: 'Müzik', sesEfekt: 'Ses efektleri', dilAd: 'Dil', acik: 'Açık', kapali: 'Kapalı',
+    ayse: 'Ayşe Teyze', mehmet: 'Mehmet Abi', riza: 'Kahveci Rıza', sen: 'Sen',
+    el: 'El {0}/{1}', gosterge: 'Gösterge', okeyYazi: 'Okey', deste: 'Deste', atik: 'Atık', benimAtik: 'Senin attığın',
+    skor: 'Puan {0}', tasSay: '{0} taş',
+    sirada1: 'Sıra sende: bir taş çek', sirada2: 'Şimdi bir taş at',
+    oynuyor: '{0} oynuyor...',
+    dizRenk: 'Renk', dizSayi: 'Sayı', dizPer: 'Otomatik', dizCift: 'Çift', bitir: 'Bitir', ipucu: 'İpucu',
+    ac: 'Aç', acPuan: 'Aç {0}/{1}', acCift: '{0} çiftle aç', koy: 'İndir', geriBirak: 'Geri bırak', masaBos: 'Masada henüz per yok',
+    atCeza: 'At (+101)', sk: 'Puan', sirasi: 'Sıra', elde: '{0} taş', ac1: 'Açtı', ac0: 'Açmadı',
+    msjUymuyor: 'Bu taş oraya uymuyor', msjAtik: 'Önce aldığın taşı kullan (onunla aç) ya da geri bırak', msjBirTas: 'Atmak için bir taş elde kalmalı',
+    msjPuanAz: 'Açmak için en az 101 puan gerek', msjPerGecersiz: 'Bazı perler geçerli değil', msjAcildi: 'Açtın!', msjKoyuldu: 'Perler indirildi', msjCeza: 'Ceza +101',
+    ipucuAc: 'Şimdi açabilirsin: Otomatik, sonra Aç',
+    ipucuCek: 'Şuradan çekmeyi dene', ipucuAt: 'Bu taşı atmayı dene',
+    atDugme: 'At',
+    h1: 'Çek', h2: 'Diz', h3: 'At',
+    h1a: 'Bir taş al', h2a: '101 ile aç', h3a: 'Birini at',
+    dokunIpucu: 'Bir taşa dokun, sonra At\'a dokun', tikIpucu: 'Bir taşa tıkla, sonra At\'a tıkla ya da sürükle',
+    elBitti: 'El bitti', kazandiEl: '{0} bitirdi', kazandiElSen: 'Sen bitirdin', okeyAtarak: 'okey atma x2', ciftle: 'çift x2', direkt: 'elden bitiş x2', berabere: 'Deste bitti.', ceza: 'Ceza', cezaCol: 'Bu el',
+    oyuncuCol: 'Oyuncu', puanCol: 'Değişim', toplamCol: 'Puan',
+    devam: 'Sonraki el', oyunBitti: 'Oyun bitti', kazandin: 'Kazandın! (en düşük puan)', yerin: '{0}. oldun', tekrar: 'Tekrar oyna', anaEkran: 'Ana ekran',
+    duraklat: 'Duraklatıldı', devamEt: 'Devam', ana: 'Ana ekrana dön',
+    reklamIzle: 'Reklam izle: 3 ipucu kazan', reklamOdul: 'Kazandın: +3 ipucu',
+    sonuc: 'Sonuç', tebrik: 'Güzel oyundu!',
+    sirada1d: 'Desteden çek', egitimYanlis: 'O değil', ipucuDeste: 'Desteden çek', ipucuAtik: 'Parlayan atığı al (hemen kullanabilirsin)',
+    ipucuGeri: 'Aldığın atığı kullanamazsın: geri bırak', ipucuKoy: 'Parlayan perleri indir', ipucuIsle: 'Parlayan taşı masadaki bir pere işle', ipucuAt: 'Parlayan taşı at (cezasız)',
+    ozBerabere: 'Deste bitti.', ozKazanSen: 'Sen bitirdin', ozKazan: '{0} bitirdi', ozCarpan: 'Çarpan x{0} ({1})', ozCeza: '{0}: {1} ceza \u2192 toplam {2}', ozYok: 'Kimse bitirmedi: kazanan yok', baslangic: 'Başlangıç', elK: 'El {0}', toplamCol: 'Toplam', skorNot: 'Bütün ellerden sonra toplamı en düşük olan kazanır.',
+    okeyAtmaCarpan: 'okey atma', ciftCarpan: 'çiftle açma', direktCarpan: 'elden bitirme',
+    cifteDondun: 'Çifte döndün!', cifteDondu: '{0} çifte döndü!',
+  },
+  // Bot adları yalnız bu dillerde çevrilir; diğer arayüz metinleri EN'ye düşer (R27).
+  ru: { ayse: 'Баба Нина', mehmet: 'Дядя Петя', riza: 'Мастер Иван' },
+  es: { ayse: 'Abuela Rosa', mehmet: 'Tío Paco', riza: 'Maestro Rafael' },
+  pt: { ayse: 'Vovó Rosa', mehmet: 'Tio Zé', riza: 'Mestre Raimundo' },
+};
+let kod = 'en';
+export const dil = {
+  get kod() { return kod; },
+  ayarla(k) { kod = S[k] ? k : 'en'; if (typeof document !== 'undefined') { document.documentElement.lang = kod; uygula(); } },
+  t(k, ...a) {
+    let s = S[kod][k] ?? S.en[k] ?? k;
+    a.forEach((v, i) => { s = s.split('{' + i + '}').join(v); });
+    return s;
+  },
+};
+export const t = (k, ...a) => dil.t(k, ...a);
+export function uygula() {
+  document.querySelectorAll('[data-i]').forEach((e) => { e.textContent = dil.t(e.dataset.i); });
+  document.title = dil.t('baslik');
+}
+export const SOZLUK = S;

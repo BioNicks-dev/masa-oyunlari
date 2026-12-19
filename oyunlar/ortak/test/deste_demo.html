@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Deste demo</title><link rel="stylesheet" href="../ortak.css">
+<style>html,body{margin:0;height:100%;overflow:hidden}body{background:radial-gradient(ellipse at 50% 45%,#2f9a54,#145a2e 70%,#0b3a1f);display:grid;place-items:center;gap:16px;align-content:center}
+button{border:0;border-radius:14px;padding:10px 20px;min-height:48px;font-size:18px;background:linear-gradient(#ffd54a,#f2a516);color:#3b2400}</style></head>
+<body><div id="k"></div><button id="cek">Draw</button>
+<script type="module">
+import { desteRozeti } from '../deste.js';
+const dil = new URLSearchParams(location.search).get('lang') === 'tr' ? 'tr' : 'en';
+let n = 23; const r = desteRozeti({ kok: document.getElementById('k'), sayi: n, dil: () => dil }); window.r = r;
+document.getElementById('cek').onclick = () => r.guncelle(--n);
+</script></body></html>

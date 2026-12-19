@@ -1,0 +1,128 @@
+name: opencode-kuyruk
+# masa-oyunlari (herkese acik depo: GitHub Actions dakikasi ucretsiz, butce kapisi yok). is/kuyruk'taki bekleyen isleri OpenCode ajani (ucretsiz model) yapar, sonucu depoya yazar.
+# Tetik: kuyruga is eklenince (push), her gece 03:17 ET, ya da elle. Model: workflow_dispatch girdisi ya da MODEL degiskeni.
+on:
+  push:
+    branches: [main]
+    paths: ["is/kuyruk/**", ".github/workflows/opencode-kuyruk.yml", "opencode.json"]
+  schedule:
+    - cron: "17 8 * * *"
+  workflow_dispatch:
+    inputs:
+      model:
+        description: "provider/model"
+        required: false
+        default: "opencode/deepseek-v4.1-flash-free"
+permissions:
+  contents: write
+  pull-requests: write
+  actions: read   # 17 Ara: butce kapisi bu ayin calisma surelerini okur
+concurrency: { group: opencode-kuyruk, cancel-in-progress: false }
+jobs:
+  calis:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    env:
+      MODEL: ${{ inputs.model || 'opencode/deepseek-v4.1-flash-free' }}
+    steps:
+      - uses: actions/checkout@v5
+        with: { persist-credentials: false }  # ajan adiminda git kimligi olmasin
+      - name: Bekleyen is var mi
+        id: bak
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # 18 Ara: tur yarida olduyse isleri 'yapiliyor:oc-<run>' olarak kaliyordu (bir gun tikandi) -> bitmis turun isleri geri siraya
+          for F in $(grep -l "^durum: yapiliyor:oc-" is/kuyruk/*.md 2>/dev/null); do
+            R=$(grep -m1 "^durum: yapiliyor:oc-" "$F" | sed 's/.*oc-//'); S=$(gh api "repos/${{ github.repository }}/actions/runs/$R" --jq .status 2>/dev/null || echo completed)
+            [ "$S" = "completed" ] && sed -i "s/^durum: yapiliyor:oc-$R/durum: bekliyor/" "$F" && echo "yarim kalan tur $R: $F geri sirada" && echo "geri=1" >> "$GITHUB_OUTPUT"
+          done
+          if ! grep -lq "^durum: bekliyor *$" is/kuyruk/*.md 2>/dev/null; then echo "bekleyen is yok"; exit 0; fi
+          echo "var=1" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-node@v4
+        if: steps.bak.outputs.var == '1'
+        with: { node-version: 22 }
+      - name: "Isleri sahiplen (17 Ara, ayni is iki turda yapilmasin)"
+        if: steps.bak.outputs.var == '1'
+        env:
+          URL: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git
+        run: |
+          git config user.name "opencode-ajan"; git config user.email "actions@users.noreply.github.com"
+          grep -l "^durum: bekliyor *$" is/kuyruk/*.md > /tmp/isler.txt   # herkese acik depo: dakika ucretsiz, bekleyen her is bu turda
+          sed -i "s/^durum: bekliyor *$/durum: yapiliyor:oc-${GITHUB_RUN_ID}/" $(cat /tmp/isler.txt)
+          git add -A is && git commit -qm "kuyruk: isler sahiplenildi (oc-${GITHUB_RUN_ID})"
+          for i in 1 2 3; do git pull -q --rebase "$URL" main && git push -q "$URL" HEAD:main && break; git rebase --abort 2>/dev/null; sleep 5; done
+          cat /tmp/isler.txt
+          # Ajan en son kodla baslasin: oyunlar/ deneme dalindan (main'de kullanici onayli kod var, deneme onun ustunde)
+          git fetch -q "$URL" deneme && git checkout -q FETCH_HEAD -- oyunlar && git reset -q oyunlar && echo "oyunlar <- deneme" || echo "deneme dali yok, main ile basla"
+      - name: OpenCode (sahiplenilen her is icin bir tur)
+        if: steps.bak.outputs.var == '1'
+        # Guvenlik: bu adimda hicbir anahtar/token yok (ajan web sayfasi okuyor).
+        run: |
+          npm install -g opencode-ai >/dev/null 2>&1
+          for F in $(cat /tmp/isler.txt); do
+            [ -f "$F" ] || continue
+            M=$(grep -m1 "^model:" "$F" | sed 's/^model: *//'); M=${M:-$MODEL}
+            echo "=== $F ($M)"
+            timeout 25m opencode run -m "$M" "AGENTS.md dosyasini oku ve oradaki akisa gore SADECE $F isini yap. Ajan adin: opencode/${M##*/}. git commit ve push yapma; dosya degisikliklerini yapman yeterli, kaydi is akisi yapar. Is dosyasinda 'kanit:' satiri varsa o yola ekran goruntusu uretmeden is bitmis sayilmaz." 2>&1 | tail -60 || echo "zaman asimi/hata: $F"
+          done
+          : > /tmp/biten.txt
+          for F in $(cat /tmp/isler.txt); do
+            [ -f "$F" ] || continue
+            if grep -q "^durum: bitti" "$F"; then mkdir -p is/bitti; git mv "$F" is/bitti/ 2>/dev/null || mv "$F" is/bitti/; echo "is/bitti/$(basename $F)" >> /tmp/biten.txt
+            else  # bitmediyse geri sıraya; 2. denemeden sonra takildi (dakika yemesin)
+              N=$(( $(grep -m1 "^deneme:" "$F" | sed 's/[^0-9]//g' || echo 0) + 1 )); sed -i "/^deneme:/d" "$F"
+              D=bekliyor; [ "$N" -ge 2 ] && D=takildi
+              sed -i "0,/^durum: .*/s//durum: $D\ndeneme: $N/" "$F"; echo "bitmedi -> $D: $F"
+            fi
+          done
+      - name: Kanit kontrolu (Gemini, kullanicinin notuna gore)
+        if: steps.bak.outputs.var == '1'
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          [ -s /tmp/biten.txt ] && python3 scripts/kanit_kontrol.py $(cat /tmp/biten.txt) || echo "kontrol edilecek is yok"
+      - name: Kaydet
+        if: steps.bak.outputs.var == '1'
+        env:
+          URL: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git
+        run: |
+          git config user.name "opencode-ajan"
+          git config user.email "actions@users.noreply.github.com"
+          # Kod degistiyse: testler + ayri dal + PR (main'e kod dogrudan girmez)
+          if [ -n "$(git status --porcelain oyunlar)" ]; then
+            T=$(cd oyunlar && node --test $(find . -name '*.test.js' -not -path '*/node_modules/*') 2>&1 | grep -E '^# (pass|fail)' | tr '\n' ' ')
+            B="oc/${GITHUB_RUN_ID}"
+            git stash push -u -q -- is || true   # 14 Ara: is/ degisiklikleri dal gecisini bozuyordu
+            # 18 Ara: dal tur basindaki main'den acilinca, arada main'de is akisi dosyasi degistiyse GitHub itmeyi reddediyordu -> taze main
+            git fetch -q "$URL" main && git checkout -q -b "$B" FETCH_HEAD; git add -A oyunlar
+            git commit -m "opencode kod: $(cat /tmp/isler.txt | xargs -n1 basename | tr '\n' ' ') | $T"
+            KOD=0; git push "$URL" "$B" && KOD=1
+            PR="dal $B (PR'i Claude acar)"
+            # Testler gectiyse 'deneme' dalina yalniz oyunlar/ tasinir (test sayfasi bu daldan yayinlanir)
+            if [ "$KOD" = 1 ] && echo "$T" | grep -q "# fail 0"; then
+              git fetch -q "$URL" deneme && git checkout -q -B deneme FETCH_HEAD && git checkout -q "$B" -- oyunlar && git commit -qm "deneme <- $B | $T" && git push -q "$URL" deneme && echo "deneme <- $B" || echo "deneme guncellemesi atlandi"
+            fi
+            git checkout -q -f main
+            if [ "$KOD" != 1 ]; then PR="KOD KAYDEDILEMEDI ($B)"; fi
+            git stash pop -q || true
+            echo "$(date -u +%F) kod PR: $PR | $T" >> is/gunluk.md
+            if [ "$KOD" != 1 ]; then for F in $(cat /tmp/biten.txt 2>/dev/null); do [ -f "$F" ] || continue
+              sed -i "0,/^durum: .*/s//durum: bekliyor/" "$F"; echo "(kod kaydedilemedi, is geri sirada)" >> "$F"; git mv "$F" is/kuyruk/; done; fi
+          fi
+          git add -A is
+          git commit -m "opencode: kuyruk isi ($MODEL)" || { echo "degisiklik yok"; exit 0; }
+          for i in 1 2 3; do
+            git pull --rebase "$URL" main && git push "$URL" HEAD:main && exit 0
+            git rebase --abort 2>/dev/null || true
+            sleep 5
+          done
+          exit 1
+      - name: Test sayfasi (deneme dali -> Cloudflare Pages)
+        if: always() && steps.bak.outputs.var == '1'
+        continue-on-error: true
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          URL: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git
+        run: bash scripts/deneme_yayin.sh

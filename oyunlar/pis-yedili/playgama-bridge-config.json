@@ -1,0 +1,17 @@
+{
+  "advertisement": {
+    "minimumDelayBetweenInterstitial": 60,
+    "interstitial": {
+      "placements": [
+        { "id": "hand_end" },
+        { "id": "game_end" },
+        { "id": "back_to_menu" }
+      ]
+    },
+    "rewarded": {
+      "placements": [
+        { "id": "hint_pack" }
+      ]
+    }
+  }
+}

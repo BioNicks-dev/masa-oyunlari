@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<script src="playgama-bridge.js"></script>
+<title>Batak</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="tema.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="ortak.css">
+</head>
+<body>
+<div id="uygulama">
+  <section id="ana" class="ekran">
+    <div class="baslik-alan"><div class="yelpaze" id="anaYelpaze"></div><h1 class="baslik" data-t="baslik">Batak</h1></div>
+    <div class="menu">
+      <button class="dugme yesil buyuk" id="bOyna" data-t="oyna">Play</button>
+      <button class="dugme" id="bNasil" data-t="nasil">How to play</button>
+      <button class="dugme" id="bAyarlar" data-t="ayarlar">Settings</button>
+    </div>
+    <p class="istatistik" id="istatistik"></p>
+    <p class="marka">Masa Games</p>
+  </section>
+
+  <section id="masa" class="ekran">
+    <div class="bar">
+      <div class="bilgi-kutu" id="elBilgi"></div>
+      <div class="ikonlar">
+        <button class="ikon-dugme" id="bIpucu" data-t-aria="ipucu" hidden><svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2zM9 19h6v2H9z"/></svg><i id="ipucuSay"></i></button>
+        <button class="ikon-dugme" id="bMuzik" data-t-aria="muzik"></button>
+        <button class="ikon-dugme" id="bSes" data-t-aria="ses"></button>
+        <button class="ikon-dugme" id="bMenu" data-t-aria="menu"><svg viewBox="0 0 24 24"><path d="M4 6h16v3H4zm0 5h16v3H4zm0 5h16v3H4z"/></svg></button>
+      </div>
+    </div>
+    <div class="oyuncu-kutu k-ust" id="kutu2"></div>
+    <div class="oyuncu-kutu k-sol" id="kutu3"></div>
+    <div class="orta">
+      <div class="orta-ust">
+        <div class="koz-rozet bos" id="kozRozet" aria-live="polite"></div>
+        <div class="kalan-kap" id="kalanKap"></div>
+      </div>
+      <div class="tahta" id="tahta">
+        <div class="slot" data-o="2"></div><div class="slot" data-o="3"></div><div class="slot" data-o="1"></div><div class="slot" data-o="0"></div>
+        <div class="hepsi-ac-kat" id="hepsiAc" hidden></div>
+      </div>
+      <div class="ihale-panel" id="ihalePanel" hidden></div>
+      <div class="koz-panel" id="kozPanel" role="dialog" hidden></div>
+      <div class="sira-serit" id="siraSerit"></div>
+    </div>
+    <div class="oyuncu-kutu k-sag" id="kutu1"></div>
+    <div class="alt-bolge">
+      <button class="dugme yesil hepsini-ac" id="bHepsiniAc" hidden></button>
+      <div class="oyuncu-kutu yatay" id="kutu0"></div>
+      <div class="el" id="elSen"></div>
+    </div>
+    <div id="buyukYazi"></div>
+    <div id="konfeti"></div>
+  </section>
+
+  <div id="modal" hidden><div class="modal-kutu"><button class="kapat" id="modalKapat" data-t-aria="kapat"></button><div class="modal-ic" id="modalIc"></div></div></div>
+</div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

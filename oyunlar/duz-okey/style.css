@@ -1,0 +1,14 @@
+/* Okey'e özgü biçimler (ortak olanlar okey-ortak.css içinde). */
+@font-face { font-family: 'Lilita One'; font-style: normal; font-display: swap; src: url(font/LilitaOne-Regular.woff2) format('woff2'); }
+.baslik { line-height: 0; background: none; color: inherit; -webkit-text-stroke: 0; filter: none; letter-spacing: 0; }
+.baslik-logo { display: block; width: min(66vw, 300px); height: auto; }
+@media (orientation: landscape) { #ana .baslik-logo { width: min(38vw, 60vh, 360px); } }
+@media (max-height: 460px) { .baslik-logo { width: min(42vw, 34vh, 240px); } }
+@media (max-height: 420px) and (max-aspect-ratio: 6/5) { #ana .baslik-logo { width: min(48vw, 40vh, 180px); } }
+.ipucu { outline: 3px solid #7cf08a; outline-offset: 3px; border-radius: 8px; }
+.kazanan-dizi { --mw: 22px; display: flex; flex-wrap: wrap; gap: 6px 8px; justify-content: center; padding: 6px; background: var(--per-zemin); border-radius: 12px; }
+.kd-grup { display: flex; gap: 1px; }
+.etk { text-align: center; }
+.rakipler .oyuncu-kutu { padding: 4px 5px; }
+@media (max-width: 420px) { .oyuncu-kutu .av { width: 34px; height: 34px; border-width: 2px; } .oyuncu-kutu .ad { font-size: .78rem; } .oyuncu-kutu .alt { font-size: .7rem; } .kucuk-dugme { padding: 6px 9px; font-size: .88rem; } }
+@media (max-height: 460px) { .ust-serit { min-height: 38px; } .ikon-dugme { width: 36px; height: 36px; } .oyuncu-kutu .av { width: 30px; height: 30px; } .oyuncu-kutu .alt { display: none; } .sira-serit { font-size: .9rem; min-height: 1.8em; } .kucuk-dugme { min-height: 34px; } }

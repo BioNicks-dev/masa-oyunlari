@@ -1,0 +1,51 @@
+/* 101 Okey'e özgü biçimler (ortak olanlar okey-ortak.css içinde). Tema: BORDO çuha, KOYU ahşap ıstaka. */
+:root {
+  --masa-kenar: #2a060f;
+  --masa-zemin: radial-gradient(ellipse at 50% 45%, #8d1f36 0%, #741a2e 38%, #531020 70%, #30060f 100%);
+  --masa-zemin-orta: rgba(40, 6, 14, .9);
+  --masa-cizgi: rgba(255, 255, 255, .03);
+  --yazi-soluk: #f3d9de;
+  --panel-zemin: rgba(34, 6, 13, .66); --panel-kenar: rgba(255, 220, 226, .18);
+  --modal-zemin: rgba(38, 10, 18, .95);
+  --serit-zemin: rgba(30, 6, 12, .74);
+  --per-zemin: rgba(30, 4, 10, .30);
+  /* Koyu ahşap ıstaka (ceviz) */
+  --istaka-zemin: linear-gradient(#6a3f26, #47281a);
+  --istaka-damar: rgba(20, 8, 2, .28);
+  --istaka-kenar: #24120a;
+  --istaka-yuva: rgba(0, 0, 0, .34);
+  --istaka-raf-ust: #8a5a3a; --istaka-raf: #3a1f12;
+  --tas-arka: #7d1d2e; --tas-arka-koyu: #561320; --tas-arka-cerceve: #f0a8b4;
+  /* Başlık: gümüş-pembe dolgu, koyu bordo kontur; rozet: yuvarlak "101" */
+  --pisti-dolgu-1: #ffffff; --pisti-dolgu-2: #ffb3c0; --pisti-kontur: #3d0714;
+  --rozet-yazi: #3d0714; --rozet-zemin: linear-gradient(#fffbc4, #ffd62e 42%, #ff9a08); --rozet-kenar: #3d0714;
+  --avatar-cerceve: #f4d27a;
+  --konfeti-1: #f4d27a; --konfeti-2: #ff7a8f; --konfeti-3: #ffffff; --konfeti-4: #c9a0ff;
+}
+.oyun-rozet { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; border-radius: 50%; min-width: 34px; width: 34px; height: 34px; padding: 0; line-height: 1; font-weight: 900; font-size: .95rem; letter-spacing: 0; box-shadow: 0 2px 0 rgba(43, 18, 3, .4); }
+.oyun-rozet.buyuk { min-width: 54px; width: 54px; height: 54px; padding: 0; line-height: 1; font-size: 1.3rem; margin-top: 6px; }
+.ipucu { outline: 3px solid #7cf08a; outline-offset: 3px; border-radius: 8px; }
+.kazanan-dizi { --mw: 20px; display: flex; flex-wrap: wrap; gap: 6px 8px; justify-content: center; padding: 6px; background: var(--per-zemin); border-radius: 12px; }
+.kd-grup { display: flex; gap: 1px; }
+.av-kap { position: relative; flex: none; }
+.ac-rozet { position: absolute; right: -4px; bottom: -3px; width: 18px; height: 18px; border-radius: 50%; background: #3dbb4e; border: 2px solid #2a060f; display: grid; place-items: center; fill: #fff; }
+.ac-rozet svg { width: 12px; height: 12px; }
+
+/* Masadaki açılmış perler: ortadaki alan perler için ayrılır; deste grubu üst sıraya geçer */
+.orta.melds .orta-icerik { display: flex; grid-area: 2 / 1 / 3 / 4; }
+.orta.melds .deste-grup { grid-area: 1 / 2; align-self: start; flex-direction: column; gap: 4px; }
+.orta.melds.yanlama .deste-grup { grid-area: 1 / 2 / 2 / 3; flex-direction: row; align-self: center; }
+.orta.melds .deste-kutu { flex-direction: row; gap: 6px; }
+.orta.melds.yanlama .deste-kutu { flex-direction: row; gap: 6px; }
+.orta.melds:not(.yanlama) .deste-grup { flex-direction: column; flex-wrap: nowrap; gap: 2px; align-items: center; grid-area: 1 / 1 / 2 / 4; }
+.orta.melds:not(.yanlama) .atik-yer.a1, .orta.melds:not(.yanlama) .atik-yer.a2 { align-self: end; }
+.acik-perler { flex: 1; min-height: 0; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 6px 8px; padding: 6px; border-radius: 14px; overflow: hidden;
+  background: var(--per-zemin); border: 1px dashed var(--panel-kenar); --mw: 22px; width: 100%; }
+.acik-perler:empty::before { content: attr(data-bos); margin: auto; color: var(--yazi-soluk); font-size: 15px; opacity: .85; text-align: center; }
+.per-grup { display: flex; gap: 1px; padding: 3px; border-radius: 8px; background: rgba(0,0,0,.28); border-bottom: 3px solid var(--sahip, #fff); height: fit-content; }
+.per-grup.uygun { box-shadow: 0 0 0 3px #7cf08a, 0 0 12px 3px rgba(124, 240, 138, .8); animation: nabiz 1.1s ease-in-out infinite; cursor: pointer; }
+.per-grup.yeni { animation: yeniPer .7s ease-out; }
+@keyframes yeniPer { 0% { transform: scale(.6); opacity: 0; } 60% { transform: scale(1.12); opacity: 1; } }
+.per-grup .tas.joker-ph { outline: 2px dashed var(--altin); }
+.per-grup.s0 { --sahip: #4aa3df; } .per-grup.s1 { --sahip: #e07aa6; } .per-grup.s2 { --sahip: #8e7cc3; } .per-grup.s3 { --sahip: #e6a23c; }
+.kucuk-dugme.tehlike { background: linear-gradient(#ff9a8a, #e0503a); color: #fff; box-shadow: 0 3px 0 #8f2a1a, 0 5px 8px rgba(0,0,0,.35); }

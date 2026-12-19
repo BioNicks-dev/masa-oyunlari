@@ -1,0 +1,1 @@
+{"type":"module","devDependencies":{"playwright":"^1.66.0"},"scripts":{"ekran":"node scripts/ekran.mjs"}}

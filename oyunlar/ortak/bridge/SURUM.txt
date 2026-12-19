@@ -1,0 +1,1 @@
+@playgama/bridge 2.5.3 (npm i @playgama/bridge; dist/playgama-bridge.js). Güncellemek için: npm i @playgama/bridge, dist/playgama-bridge.js dosyasını buraya kopyala, ortak/senkronla.sh çalıştır.

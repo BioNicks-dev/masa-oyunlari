@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<script src="playgama-bridge.js"></script>
+<title>Pisti</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="tema.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="ortak.css">
+</head>
+<body>
+<div id="uygulama">
+  <section id="ana" class="ekran">
+    <h1 class="baslik"><img class="baslik-logo" src="logo.svg" alt="Pişti" width="256" height="114"></h1>
+    <div class="demo" id="demo" aria-hidden="true"></div>
+    <div class="menu">
+      <button class="dugme yesil buyuk" id="bOyna" data-t="oyna">Play</button>
+      <button class="dugme altin" id="bNasil" data-t="nasil">How to play</button>
+      <div class="menu-cift">
+        <button class="dugme altin" id="bKurallar" data-t="kurallar">Rules</button>
+        <button class="dugme altin" id="bAyarlar" data-t="ayarlar">Settings</button>
+      </div>
+    </div>
+    <p class="istatistik" id="istatistik"></p>
+    <p class="marka" data-t="marka">Masa Games</p>
+  </section>
+
+  <section id="kurallar" class="ekran">
+    <div class="sayfa">
+      <button class="kapat" data-geri data-t-aria="kapat">&times;</button>
+      <h2 data-t="kurallar">Rules</h2>
+      <div class="kurallar-icerik" id="kurallarIcerik"></div>
+      <button class="dugme yesil" id="bKurOgr" data-t="ogrBaslat">Play the tutorial</button>
+    </div>
+  </section>
+
+  <section id="ayarlar" class="ekran">
+    <div class="sayfa">
+      <button class="kapat" data-geri data-t-aria="kapat">&times;</button>
+      <h2 data-t="ayarlar">Settings</h2>
+      <div class="satir"><span data-t="zorluk"></span>
+        <div class="segment" data-ayar="zorluk">
+          <button data-v="kolay" data-t="kolay"></button><button data-v="normal" data-t="normal"></button><button data-v="usta" data-t="usta"></button></div></div>
+      <div class="satir"><span data-t="hedefPuan"></span>
+        <div class="segment" data-ayar="hedef">
+          <button data-v="51">51</button><button data-v="101">101</button><button data-v="151">151</button></div></div>
+      <div class="satir"><span data-t="muzik"></span>
+        <div class="segment" data-ayar="muzik"><button data-v="true" data-t="acik"></button><button data-v="false" data-t="kapali"></button></div></div>
+      <div class="satir"><span data-t="efekt"></span>
+        <div class="segment" data-ayar="ses"><button data-v="true" data-t="acik"></button><button data-v="false" data-t="kapali"></button></div></div>
+    </div>
+  </section>
+
+  <section id="masa" class="ekran">
+    <div class="skor-panel">
+      <div class="skor-baslik" data-t="toplamPuan">Total</div>
+      <div class="skor-satir"><span data-t="sen">You</span><b id="skorSen">0</b></div>
+      <div class="skor-satir"><span data-t="rakip">Opponent</span><b id="skorRakip">0</b></div>
+      <div class="skor-hedef" id="hedef"></div>
+    </div>
+    <div class="ikonlar">
+      <button class="ikon-dugme" id="bMuzik" data-t-aria="muzik"></button>
+      <button class="ikon-dugme" id="bSes" data-t-aria="ses"></button>
+      <button class="ikon-dugme" id="bMenu" data-t-aria="menu"><svg viewBox="0 0 24 24"><path d="M4 6h16v3H4zm0 5h16v3H4zm0 5h16v3H4z"/></svg></button>
+      <button class="ikon-dugme" id="bIpucu" data-t-aria="ipucu" hidden><svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2zM9 19h6v2H9z"/></svg><i id="ipucuSay"></i></button>
+    </div>
+    <div class="rakip"><div class="oyuncu-kutu" id="kutuRakip"></div><div class="el" id="elRakip"></div></div>
+    <div class="orta">
+      <div class="tahta"><div class="deste-kutu"><div class="deste" id="deste"></div></div><div class="yer" id="yer"><span class="etiket" id="valeEtiket"></span></div></div>
+      <div class="sira-serit" id="siraSerit"></div>
+    </div>
+    <div class="oyuncu"><div class="el" id="elSen"></div><div class="oyuncu-kutu yatay" id="kutuSen"></div></div>
+    <div id="pistiYazi"></div>
+    <div id="konfeti"></div>
+  </section>
+
+  <div id="modal" hidden><div class="modal-kutu" id="modalKutu"></div></div>
+</div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

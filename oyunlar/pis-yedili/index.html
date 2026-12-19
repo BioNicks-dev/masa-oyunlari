@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<script src="playgama-bridge.js"></script>
+<title>Pis Yedili</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="tema.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="ortak.css">
+</head>
+<body>
+<div id="uygulama">
+  <section id="ana" class="ekran">
+    <div class="baslik-alan"><div class="yelpaze" id="anaYelpaze"></div><h1 class="baslik" data-t="baslik">Pis Yedili</h1></div>
+    <p class="slogan" data-t="slogan">Who is stuck with the dirty seven?</p>
+    <div class="menu">
+      <button class="dugme yesil buyuk" id="bOyna" data-t="oyna">Play</button>
+      <button class="dugme" id="bNasil" data-t="nasil">How to play</button>
+      <button class="dugme" id="bAyarlar" data-t="ayarlar">Settings</button>
+    </div>
+    <p class="istatistik" id="istatistik"></p>
+    <p class="marka">Masa Games</p>
+  </section>
+
+  <section id="masa" class="ekran">
+    <div class="masa-yuzey" aria-hidden="true"></div>
+    <div class="skor-kutu" id="skorKutu"></div>
+    <button class="kartlar-dugme" id="bKartlar" aria-haspopup="dialog"><svg viewBox="0 0 28 28" aria-hidden="true"><rect x="2.5" y="6" width="13" height="18" rx="2.5" transform="rotate(-14 9 15)"/><rect x="11.5" y="4" width="13" height="18" rx="2.5" transform="rotate(10 18 13)" class="on"/><path d="M18 9.2l1.4 2.9 3.1.4-2.3 2.1.6 3.1-2.8-1.6-2.8 1.6.6-3.1-2.3-2.1 3.1-.4z" class="yildiz"/></svg><span data-t="kartlarDugme">Cards</span></button>
+    <div class="ikonlar">
+      <button class="ikon-dugme" id="bIpucu" data-t-aria="ipucu" hidden><svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2zM9 19h6v2H9z"/></svg><i id="ipucuSay"></i></button>
+      <button class="ikon-dugme" id="bMuzik" data-t-aria="muzik"></button>
+      <button class="ikon-dugme" id="bSes" data-t-aria="ses"></button>
+      <button class="ikon-dugme" id="bMenu" data-t-aria="menu"><svg viewBox="0 0 24 24"><path d="M4 6h16v3H4zm0 5h16v3H4zm0 5h16v3H4z"/></svg></button>
+    </div>
+    <div class="oyuncu-kutu k-ust" id="kutu2"></div>
+    <div class="oyuncu-kutu k-sol" id="kutu1"></div>
+    <div class="oyuncu-kutu k-sag" id="kutu3"></div>
+    <div class="masa-orta">
+      <div class="yigin-kap">
+        <div class="yon-halka" id="yonHalka" role="img" data-t-aria="yon"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="88" class="yon-yay"/><g class="yon-ok"><path id="yonOk0" d="M-11 -9 11 0 -11 9z" transform="rotate(76 100 100) translate(188 100) rotate(90)"/><path d="M-11 -9 11 0 -11 9z" transform="rotate(166 100 100) translate(188 100) rotate(90)"/><path d="M-11 -9 11 0 -11 9z" transform="rotate(256 100 100) translate(188 100) rotate(90)"/><path d="M-11 -9 11 0 -11 9z" transform="rotate(346 100 100) translate(188 100) rotate(90)"/></g></svg></div>
+        <div class="yigin-alan">
+          <div class="deste-kolon">
+            <button class="deste-alan" id="deste" data-t-aria="deste"><span class="deste-kartlar" id="desteKartlar"></span></button>
+            <div class="deste-rozet-kok" id="desteRozetKok"></div>
+          </div>
+          <div class="atilan-alan" id="atilan"><span class="renk-rozet" id="renkRozet"></span><b class="ceza-rozet" id="cezaRozet" hidden></b></div>
+        </div>
+      </div>
+      <div class="sira-serit" id="siraSerit"></div>
+    </div>
+    <div class="alt-bolge">
+      <div class="oyuncu-kutu yatay" id="kutu0"></div>
+      <div class="el-kap">
+        <div class="el" id="elSen"></div>
+        <button class="dugme ikincil pas-dugme" id="bPas" data-t="pas" hidden>Pass</button>
+      </div>
+    </div>
+    <div id="buyukYazi" aria-live="polite"></div>
+    <div id="rozetIpucu" role="tooltip" hidden></div>
+    <div id="konfeti"></div>
+  </section>
+
+  <div id="modal" hidden><div class="modal-kutu"><button class="kapat" id="modalKapat" data-t-aria="kapat"></button><div class="modal-ic" id="modalIc"></div></div></div>
+</div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

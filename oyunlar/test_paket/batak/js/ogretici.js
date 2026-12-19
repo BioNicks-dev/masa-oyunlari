@@ -1,0 +1,264 @@
+// ORTAK ÖĞRETİCİ MOTORU (oynatarak öğreten kısa alıştırma). TEK KAYNAK: ortak/ogretici.js; oyunlara js/ogretici.js olarak kopyalanır.
+// Oyundan bağımsızdır: oyun yalnız adım listesini verir, motor vurgular (spotlight), balon gösterir, ilerlemeyi bekler.
+//
+//   import { ogretici } from './ogretici.js';
+//   const og = ogretici({
+//     anahtar: 'ogretici_pisti',                    // gördü bilgisi (platform.js depolaması = bridge.storage)
+//     sozluk: { tr: { karti_sec: ['Elindeki bir karta {eylem}.', 'Sonra masaya iner.'] }, en: { karti_sec: [...] } },
+//     adimlar: [
+//       { id: 'giris', metin: 'karti_sec', hedef: '#el', bekle: 'devam' },                   // "Devam" düğmesiyle ilerler
+//       { id: 'oyna',  metin: 'karti_oyna', hedef: '.kart:last-child', bekle: { olay: 'kart_oynandi' },   // oyun og.bildir('kart_oynandi') der
+//         hazirla: async (b) => { /* oyunun hazırladığı sabit dağıtım vb. */ } },
+//     ],
+//     sabitUygula: (sabit) => {},                   // adım.sabit verilmişse çağrılır (sabit dağıtım kancası; motor yalnız çağırır)
+//     onBasla: async () => {}, onBitir: async ({ atlandi }) => {},
+//   });
+//   og.otomatikBaslat();   // ilk oyunda otomatik; og.baslat() menüdeki "Nasıl oynanır" düğmesi; og.bildir('olay'); og.atla();
+//
+// Metin: adım.metin = sözlük anahtarı | { tr: [...], en: [...] } | dizi. {eylem} = tıkla/dokun (click/tap), cihaz türüne göre.
+// Erişilebilirlik: balon role="dialog", düğmeler gerçek <button>, Esc kullanılmaz, "Geç" her zaman görünür ve en az 44px.
+// Yerleşim: balon hedefin karşı tarafına açılır (hedef altta -> üstte, yatayda karşı yan), hedefi/tıklanacak öğeyi örtmez; alçak ekranda (<500px) küçük düzen, en çok %35.
+import { platform } from './platform.js';
+
+export const ARAYUZ_METIN = {
+  tr: { gec: 'Geç', devam: 'Devam', bitir: 'Bitir', adim: 'Adım {n}/{m}', baslik: 'Nasıl oynanır', bekle: 'Sıra sende: devam etmek için gösterileni yap.', geri_bilgi: 'Öğreticiyi istediğin zaman menüden tekrar açabilirsin.' },
+  en: { gec: 'Skip', devam: 'Next', bitir: 'Done', adim: 'Step {n}/{m}', baslik: 'How to play', bekle: 'Your turn: do what is highlighted to continue.', geri_bilgi: 'You can reopen the tutorial any time from the menu.' },
+};
+const EYLEM = { tr: { dokun: 'dokun', tikla: 'tıkla' }, en: { dokun: 'tap', tikla: 'click' } };
+
+/** Metni çözer: { satirlar: [..] }. dil 'tr'|'en', dokunmatik: boolean. */
+export function metinCoz(sozluk, metin, dil = 'en', dokunmatik = false) {
+  const d = dil === 'tr' ? 'tr' : 'en';
+  let ham = metin;
+  if (typeof metin === 'string') { const s = sozluk && sozluk[d] && sozluk[d][metin]; ham = s !== undefined ? s : (sozluk && sozluk.en && sozluk.en[metin] !== undefined ? sozluk.en[metin] : metin); }
+  else if (metin && typeof metin === 'object' && !Array.isArray(metin)) ham = metin[d] !== undefined ? metin[d] : metin.en;
+  const liste = Array.isArray(ham) ? ham : [ham];
+  const e = EYLEM[d][dokunmatik ? 'dokun' : 'tikla'];
+  const buyuk = e.charAt(0).toLocaleUpperCase(d) + e.slice(1);
+  return liste.filter((x) => x != null && x !== '').map((x) => String(x).replace(/\{Eylem\}/g, buyuk).replace(/\{eylem\}/g, e));
+}
+
+const bekleTuru = (b) => {
+  if (b == null || b === 'devam') return { tur: 'devam' };
+  if (typeof b === 'string') return b.startsWith('olay:') ? { tur: 'olay', olay: b.slice(5) } : { tur: 'devam' };
+  if (b.olay) return { tur: 'olay', olay: b.olay };
+  return { tur: 'devam' };
+};
+
+export const KUCUK_YUKSEKLIK = 500;
+/** Balon yerleşimi (saf fonksiyon, test edilir). kutu: hedef {sol,ust,sag,alt} | null. Dönüş {x, y, yukseklik|null, yer}. Hedefi asla örtmez (sığmazsa balon küçültülür). */
+export function balonYerlesim({ vw, vh, kutu: k, bw, bh, bosluk: b = 8, tercih = 'otomatik', gec = null }) {
+  const g = vh < KUCUK_YUKSEKLIK ? 8 : 12, kenar = (v, lo, hi) => Math.min(Math.max(lo, v), Math.max(lo, hi));
+  const sinir = vh < KUCUK_YUKSEKLIK ? Math.floor(vh * 0.38) : vh - 2 * b;   // alçak ekranda en fazla %38
+  let h = Math.min(bh, sinir);
+  const gecEngel = (x, y) => gec && x < gec.sag + 4 && x + bw > gec.sol - 4 && y < gec.alt + 4 && y + h > gec.ust - 4;
+  if (!k) return { x: kenar((vw - bw) / 2, b, vw - bw - b), y: kenar((vh - h) / 2, b, vh - h - b), yukseklik: h < bh ? h : null, yer: 'orta' };
+  const alt = vh - k.alt - b, ust = k.ust - b, sag = vw - k.sag - b, sol = k.sol - b;
+  const hedefAltta = (k.ust + k.alt) / 2 > vh / 2, hedefSagda = (k.sol + k.sag) / 2 > vw / 2;
+  const yatay = () => kenar((k.sol + k.sag) / 2 - bw / 2, b, vw - bw - b);
+  const dikeyY = (yer) => (yer === 'ust' ? k.ust - g - h : k.alt + g);
+  const yanY = () => kenar((k.ust + k.alt) / 2 - h / 2, b, vh - h - b);
+  let sira = hedefAltta ? ['ust', 'alt'] : ['alt', 'ust'];
+  if (tercih === 'alt' || tercih === 'ust') sira = [tercih, tercih === 'alt' ? 'ust' : 'alt'];
+  const yanlar = hedefSagda ? ['sol', 'sag'] : ['sag', 'sol'];
+  for (const yer of sira) if ((yer === 'ust' ? ust : alt) >= h + g) {
+    let x = yatay(); const y = dikeyY(yer);
+    if (gecEngel(x, y)) {   // "Geç" düğmesinin altına girmesin: yana kaydır, olmazsa balonu daralt (genislik döner, çağıran yeniden ölçer)
+      const gx = gec.sol - 4 - bw;
+      if (gx >= b) x = gx; else return { x: b, y, yukseklik: h < bh ? h : null, yer, genislik: Math.max(160, gec.sol - 4 - b) };
+    }
+    return { x, y, yukseklik: h < bh ? h : null, yer };
+  }
+  for (const yer of yanlar) if ((yer === 'sag' ? sag : sol) >= bw + g) return { x: yer === 'sag' ? k.sag + g : k.sol - g - bw, y: yanY(), yukseklik: h < bh ? h : null, yer };
+  // hiçbiri tam sığmıyor: daha geniş dikey boşluğa, balonu o boşluğa sığacak kadar küçülterek koy
+  const yer = ust > alt ? 'ust' : 'alt', bos = Math.max(0, Math.min(yer === 'ust' ? ust : alt, sinir) - g);
+  h = Math.min(h, bos);
+  return { x: yatay(), y: yer === 'ust' ? k.ust - g - h : k.alt + g, yukseklik: h, yer };
+}
+
+const CSS = `
+.ogr-kok { position: fixed; inset: 0; z-index: 10000; pointer-events: none; font-family: var(--yazi-tipi, "Rubik", system-ui, sans-serif); }
+.ogr-k { position: fixed; background: rgba(4, 12, 8, .72); pointer-events: auto; }
+.ogr-engel { position: fixed; pointer-events: auto; background: transparent; }
+.ogr-halka { position: fixed; border: 3px solid #ffc83a; border-radius: 14px; box-shadow: 0 0 0 4px rgba(255, 200, 58, .25), 0 0 18px rgba(255, 200, 58, .55); pointer-events: none; animation: ogrNabiz 1.4s ease-in-out infinite; }
+@keyframes ogrNabiz { 50% { box-shadow: 0 0 0 8px rgba(255, 200, 58, .12), 0 0 26px rgba(255, 200, 58, .7); } }
+.ogr-balon { position: fixed; box-sizing: border-box; width: min(360px, calc(100vw - 16px)); max-height: calc(100vh - 16px); overflow: auto; pointer-events: auto;
+  padding: 14px 16px 12px; border-radius: 16px; background: #fff9e8; color: #2a1c00; border: 3px solid #ffc83a; box-shadow: 0 8px 24px rgba(0, 0, 0, .5); }
+.ogr-balon .ogr-adim { margin: 0 0 4px; font-size: 14px; font-weight: 700; color: #7a5200; letter-spacing: .04em; }
+.ogr-balon ul { margin: 0; padding-left: 1.2em; font-size: 18px; line-height: 1.35; font-weight: 700; }
+.ogr-balon li + li { margin-top: 4px; }
+.ogr-balon .ogr-not { margin: 8px 0 0; font-size: 16px; font-weight: 500; color: #5b4300; }
+.ogr-satir { display: flex; justify-content: flex-end; margin-top: 10px; }
+.ogr-dugme { min-height: 48px; min-width: 96px; padding: 8px 22px; border: 0; border-radius: 14px; font-weight: 800; font-size: 18px; line-height: 1.1; font-family: inherit; cursor: pointer;
+  background: linear-gradient(#ffd54a, #f2a516); color: #3b2400; box-shadow: 0 4px 0 #a86a00; }
+.ogr-dugme:active { transform: translateY(2px); box-shadow: 0 2px 0 #a86a00; }
+.ogr-dugme:focus-visible, .ogr-gec:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.ogr-gec { position: fixed; top: 8px; right: 8px; z-index: 2; min-height: 44px; min-width: 64px; padding: 6px 18px; border-radius: 12px; border: 2px solid rgba(255, 255, 255, .85);
+  background: rgba(8, 20, 14, .88); color: #fff; font-family: inherit; font-weight: 800; font-size: 18px; cursor: pointer; pointer-events: auto; text-shadow: 0 1px 2px #000; }
+.ogr-balon.ogr-kucuk { width: min(340px, calc(100vw - 16px)); padding: 4px 10px 4px; border-width: 2px; border-radius: 12px; display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 8px; align-items: end; }
+.ogr-kucuk .ogr-adim { grid-column: 1; font-size: 12px; margin: 0 0 1px; line-height: 1.1; align-self: start; }
+.ogr-kucuk ul { grid-column: 1; font-size: 13px; line-height: 1.1; padding-left: 1.1em; }
+.ogr-kucuk li + li { margin-top: 1px; }
+.ogr-kucuk .ogr-not { grid-column: 1; font-size: 13px; margin-top: 3px; }
+.ogr-kucuk .ogr-satir { grid-column: 2; grid-row: 1 / span 3; margin-top: 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: stretch; gap: 3px; }
+.ogr-kucuk .ogr-dugme { min-height: 40px; min-width: 80px; padding: 4px 14px; font-size: 16px; }
+.ogr-kucuk .ogr-gec-ic { position: static; min-height: 30px; min-width: 80px; padding: 0 12px; font-size: 14px; border-radius: 9px; }
+@media (max-height: 499px) { .ogr-gec { min-height: 40px; min-width: 56px; padding: 4px 12px; font-size: 16px; } }
+@media (prefers-reduced-motion: reduce) { .ogr-halka { animation: none; } }
+`;
+
+export function ogretici(ayar = {}) {
+  const A = {
+    anahtar: 'ogretici', sozluk: { tr: {}, en: {} }, adimlar: [], kok: null,
+    dil: () => platform.dil(), dokunmatik: () => platform.dokunmatik(),
+    depo: platform, ui: true, bosluk: 8, gecikme: 400, ...ayar,
+  };
+  const goster = A.ui !== false && typeof document !== 'undefined';
+  const durum = { aktif: false, index: -1, bekle: null, atlandi: false, seri: 0 };
+  let el = null, izle = null, zamanlayici = null, gecikmeZ = null;
+  const dilKodu = () => (A.dil() === 'tr' ? 'tr' : 'en');
+  const ui = (k, v = {}) => String(ARAYUZ_METIN[dilKodu()][k]).replace(/\{(\w+)\}/g, (_, a) => (v[a] !== undefined ? v[a] : ''));
+  const adim = () => A.adimlar[durum.index] || null;
+  const ctx = () => ({ ogretici: api, adim: adim(), index: durum.index, toplam: A.adimlar.length });
+
+  // ---- görünüm ----
+  function stilEkle() {
+    if (document.getElementById('ogr-stil')) return;
+    const s = document.createElement('style'); s.id = 'ogr-stil'; s.textContent = CSS; document.head.appendChild(s);
+  }
+  function hedefKutu(h) {
+    if (!h) return null;
+    const liste = (typeof h === 'function' ? [].concat(h()) : [].concat(h));
+    let k = null;
+    for (const x of liste) {
+      const n = typeof x === 'string' ? document.querySelector(x) : x;
+      if (!n || !n.getBoundingClientRect) continue;
+      const r = n.getBoundingClientRect(); if (r.width <= 0 || r.height <= 0) continue;
+      k = k ? { sol: Math.min(k.sol, r.left), ust: Math.min(k.ust, r.top), sag: Math.max(k.sag, r.right), alt: Math.max(k.alt, r.bottom) } : { sol: r.left, ust: r.top, sag: r.right, alt: r.bottom };
+    }
+    return k;
+  }
+  function yerles() {
+    if (!el) return;
+    const a = adim(); if (!a) return;
+    const vw = document.documentElement.clientWidth || innerWidth, vh = document.documentElement.clientHeight || innerHeight;
+    const k0 = hedefKutu(a.hedef), pay = a.pay != null ? a.pay : 6;
+    const k = k0 && { sol: Math.max(0, k0.sol - pay), ust: Math.max(0, k0.ust - pay), sag: Math.min(vw, k0.sag + pay), alt: Math.min(vh, k0.alt + pay) };
+    const kutular = el.querySelectorAll('.ogr-k'), engel = el.querySelector('.ogr-engel'), halka = el.querySelector('.ogr-halka'), balon = el.querySelector('.ogr-balon');
+    const koy = (n, l, t, w, h) => { n.style.left = l + 'px'; n.style.top = t + 'px'; n.style.width = Math.max(0, w) + 'px'; n.style.height = Math.max(0, h) + 'px'; };
+    if (k) {
+      koy(kutular[0], 0, 0, vw, k.ust); koy(kutular[1], 0, k.alt, vw, vh - k.alt); koy(kutular[2], 0, k.ust, k.sol, k.alt - k.ust); koy(kutular[3], k.sag, k.ust, vw - k.sag, k.alt - k.ust);
+      halka.style.display = ''; koy(halka, k.sol, k.ust, k.sag - k.sol, k.alt - k.ust);
+      // "devam" adımında hedefe dokunulmasın (oyun ilerlemesin); olay adımında delik açık kalır
+      if (durum.bekle.tur === 'devam') { engel.style.display = ''; koy(engel, k.sol, k.ust, k.sag - k.sol, k.alt - k.ust); } else engel.style.display = 'none';
+    } else {
+      koy(kutular[0], 0, 0, vw, vh); koy(kutular[1], 0, 0, 0, 0); koy(kutular[2], 0, 0, 0, 0); koy(kutular[3], 0, 0, 0, 0); halka.style.display = 'none'; engel.style.display = 'none';
+    }
+    // balon: hedefin karşı tarafı (hedef altta ise üst, üstte ise alt; yatayda karşı yan); hedef asla örtülmez
+    const kucuk = vh < KUCUK_YUKSEKLIK;
+    balon.classList.toggle('ogr-kucuk', kucuk);
+    balon.style.maxHeight = ''; balon.style.width = '';
+    const bw = balon.offsetWidth, bh = balon.offsetHeight;
+    const gecK = el.querySelector('.ogr-kok > .ogr-gec'), gr = gecK ? gecK.getBoundingClientRect() : null;
+    const gec = gr && gr.width ? { sol: gr.left, ust: gr.top, sag: gr.right, alt: gr.bottom } : null;
+    let r = balonYerlesim({ vw, vh, kutu: k, bw, bh, bosluk: A.bosluk, tercih: a.yerlesim || 'otomatik', gec });
+    if (r.genislik) { balon.style.width = Math.floor(r.genislik) + 'px'; r = balonYerlesim({ vw, vh, kutu: k, bw: balon.offsetWidth, bh: balon.offsetHeight, bosluk: A.bosluk, tercih: a.yerlesim || 'otomatik', gec: null }); }
+    if (r.yukseklik != null) balon.style.maxHeight = Math.floor(r.yukseklik) + 'px';
+    balon.style.left = Math.round(r.x) + 'px'; balon.style.top = Math.round(r.y) + 'px';
+  }
+  function ciz() {
+    const a = adim(); if (!goster || !a) return;
+    if (!el) {
+      stilEkle();
+      el = document.createElement('div'); el.className = 'ogr-kok';
+      (A.kok || document.body).appendChild(el);
+    }
+    const satirlar = metinCoz(A.sozluk, a.metin, dilKodu(), A.dokunmatik());
+    const son = durum.index === A.adimlar.length - 1, devam = durum.bekle.tur === 'devam';
+    el.innerHTML = '<div class="ogr-k"></div><div class="ogr-k"></div><div class="ogr-k"></div><div class="ogr-k"></div><div class="ogr-engel"></div><div class="ogr-halka"></div>';
+    const gec = document.createElement('button'); gec.type = 'button'; gec.className = 'ogr-gec'; gec.textContent = ui('gec'); gec.setAttribute('aria-label', ui('gec'));
+    gec.addEventListener('click', () => api.atla());
+    const balon = document.createElement('div'); balon.className = 'ogr-balon'; balon.setAttribute('role', 'dialog'); balon.setAttribute('aria-live', 'polite'); balon.setAttribute('aria-label', ui('baslik'));
+    const adimEt = document.createElement('p'); adimEt.className = 'ogr-adim'; adimEt.textContent = ui('adim', { n: durum.index + 1, m: A.adimlar.length });
+    const ul = document.createElement('ul'); for (const s of satirlar) { const li = document.createElement('li'); li.textContent = s; ul.appendChild(li); }
+    balon.append(adimEt, ul);
+    if (!devam) { const n = document.createElement('p'); n.className = 'ogr-not'; n.textContent = ui('bekle'); balon.appendChild(n); }
+    let birincil = gec;
+    if (devam) {
+      const satir = document.createElement('div'); satir.className = 'ogr-satir';
+      const d = document.createElement('button'); d.type = 'button'; d.className = 'ogr-dugme'; d.textContent = son ? ui('bitir') : ui('devam');
+      d.addEventListener('click', () => api.ilerle()); satir.appendChild(d); balon.appendChild(satir); birincil = d;
+    }
+    // alçak ekranda "Geç" balonun içinde (Devam'ın altında) durur: köşede balonla çakışıp metni daraltmaz
+    const icGec = (document.documentElement.clientHeight || innerHeight) < KUCUK_YUKSEKLIK;
+    if (icGec) {
+      let satir = balon.querySelector('.ogr-satir');
+      if (!satir) { satir = document.createElement('div'); satir.className = 'ogr-satir'; balon.appendChild(satir); }
+      gec.classList.add('ogr-gec-ic'); satir.appendChild(gec); el.append(balon);
+    } else el.append(balon, gec);
+    yerles();
+    try { birincil.focus({ preventScroll: true }); } catch (e) { /* yoksay */ }
+    clearInterval(zamanlayici); zamanlayici = setInterval(yerles, 300);   // hedef kayarsa/yeniden çizilirse izle
+    if (!izle) { izle = () => yerles(); addEventListener('resize', izle); }
+  }
+  function temizle() {
+    clearInterval(zamanlayici); zamanlayici = null; clearTimeout(gecikmeZ);
+    if (izle) { removeEventListener('resize', izle); izle = null; }
+    if (el) { el.remove(); el = null; }
+  }
+
+  // ---- akış ----
+  async function adimaGit(i) {
+    const seri = ++durum.seri;
+    if (i >= A.adimlar.length) return bitir(false);
+    durum.index = i; const a = adim(); durum.bekle = bekleTuru(a.bekle);
+    if (a.sabit && A.sabitUygula) { try { await A.sabitUygula(a.sabit, ctx()); } catch (e) { /* yoksay */ } }
+    if (a.hazirla) { try { await a.hazirla(ctx()); } catch (e) { /* yoksay */ } }
+    if (seri !== durum.seri || !durum.aktif) return;
+    ciz();
+  }
+  async function bitir(atlandi) {
+    if (!durum.aktif) return;
+    durum.aktif = false; durum.atlandi = atlandi; durum.seri++; durum.bekle = null;
+    temizle();
+    try { await A.depo.kaydet(A.anahtar, true); } catch (e) { /* yoksay */ }
+    if (A.onBitir) { try { await A.onBitir({ atlandi }); } catch (e) { /* yoksay */ } }
+  }
+
+  const api = {
+    /** Öğretici şu an açık mı. */
+    get aktif() { return durum.aktif; },
+    get adimIndex() { return durum.index; },
+    get adimSayisi() { return A.adimlar.length; },
+    get bekleyen() { return durum.bekle ? { ...durum.bekle } : null; },
+    /** Oyuncu daha önce gördü/atladı mı (bridge.storage). */
+    async gorulduMu() { try { return !!(await A.depo.yukle(A.anahtar)); } catch (e) { return false; } },
+    /** İlk oyunda otomatik başlar; görüldüyse hiçbir şey yapmaz. true = başladı. */
+    async otomatikBaslat() { if (durum.aktif || await api.gorulduMu()) return false; await api.baslat(); return true; },
+    /** Menüdeki "Nasıl oynanır" için: görüldü olsa da baştan başlatır. */
+    async baslat() {
+      if (durum.aktif || !A.adimlar.length) return false;
+      durum.aktif = true; durum.index = -1; durum.atlandi = false;
+      if (A.onBasla) { try { await A.onBasla(); } catch (e) { /* yoksay */ } }
+      await adimaGit(0); return true;
+    },
+    /** "Devam" düğmesi / olay adımını elle geçmek için. */
+    async ilerle() { if (!durum.aktif) return; await adimaGit(durum.index + 1); },
+    /** Oyun olay bildirir: bekleyen adım bu olayı bekliyorsa kısa gecikmeyle ilerler. true = ilerledi. */
+    async bildir(olay) {
+      if (!durum.aktif || !durum.bekle || durum.bekle.tur !== 'olay' || durum.bekle.olay !== olay) return false;
+      const seri = durum.seri, a = adim();
+      const g = a.gecikme != null ? a.gecikme : A.gecikme;
+      if (g > 0 && goster) await new Promise((r) => { gecikmeZ = setTimeout(r, g); });
+      if (seri !== durum.seri || !durum.aktif) return false;
+      await adimaGit(durum.index + 1); return true;
+    },
+    /** "Geç": öğreticiyi bitirir, gördü olarak kaydeder. */
+    async atla() { await bitir(true); },
+    /** Görünümü yeniden hesapla (oyun yerleşimi değişince). */
+    yenile() { yerles(); },
+    /** Hemen kaldır (kaydetmeden). */
+    yokEt() { durum.aktif = false; durum.seri++; temizle(); },
+  };
+  return api;
+}

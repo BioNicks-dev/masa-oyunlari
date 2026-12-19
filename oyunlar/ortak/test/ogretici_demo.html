@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Ogretici demo</title>
+<link rel="stylesheet" href="../ortak.css">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; }
+  body { background: radial-gradient(ellipse at 50% 45%, #2f9a54, #145a2e 70%, #0b3a1f); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 10px; box-sizing: border-box; }
+  .ust { display: flex; gap: 10px; align-items: center; }
+  .masa { flex: 1; display: grid; place-items: center; font-size: 20px; text-shadow: 0 2px 3px #000; }
+  .el { display: flex; gap: 8px; }
+  .kart { width: 56px; height: 80px; border-radius: 8px; background: #fff; color: #222; display: grid; place-items: center; font-weight: 800; border: 0; font-size: 22px; }
+  .dugme { border: 0; border-radius: 14px; padding: 10px 20px; min-height: 48px; font-size: 18px; background: linear-gradient(#ffd54a, #f2a516); color: #3b2400; }
+</style></head>
+<body>
+<div class="ust"><button class="dugme" id="bNasil">How to play</button><span id="durum"></span></div>
+<div class="masa" id="masa">Table</div>
+<div class="el" id="el"><button class="kart" data-k="7">7</button><button class="kart" data-k="K">K</button><button class="kart" data-k="A">A</button><button class="kart" data-k="3">3</button></div>
+<script type="module">
+import { platform } from '../platform.js';
+import { ogretici } from '../ogretici.js';
+await platform.init();
+const tr = platform.dil() === 'tr';
+document.documentElement.lang = platform.dil();
+document.getElementById('bNasil').textContent = tr ? 'Nasıl oynanır' : 'How to play';
+document.getElementById('masa').textContent = tr ? 'Masa' : 'Table';
+const sozluk = {
+  tr: { hosgeldin: ['Merhaba! Kısa bir alıştırma yapacağız.', 'İstediğin an sağ üstten Geç diyebilirsin.'], masa: ['Kartlar buraya iner.', 'Aynı sayıyı yakalarsan toplarsın.'], oyna: ['Elindeki bir karta {eylem}.', 'Kart masaya iner.'], bitti: ['Hepsi bu kadar!', 'Menüden Nasıl oynanır ile tekrar açabilirsin.'] },
+  en: { hosgeldin: ['Hello! A quick practice round.', 'You can press Skip at the top right at any time.'], masa: ['Cards land here.', 'Match a number to capture.'], oyna: ['{Eylem} one of your cards.', 'It lands on the table.'], bitti: ['That is all!', 'Reopen it from the menu with How to play.'] },
+};
+const og = ogretici({
+  anahtar: 'ogretici_demo', sozluk,
+  adimlar: [
+    { id: 'hos', metin: 'hosgeldin', bekle: 'devam' },
+    { id: 'masa', metin: 'masa', hedef: '#masa', bekle: 'devam' },
+    { id: 'oyna', metin: 'oyna', hedef: '#el', bekle: { olay: 'kart_oynandi' } },
+    { id: 'son', metin: 'bitti', bekle: 'devam' },
+  ],
+  onBitir: ({ atlandi }) => { document.getElementById('durum').textContent = atlandi ? 'skipped' : 'finished'; },
+});
+window.og = og;
+document.getElementById('el').addEventListener('click', (e) => { const k = e.target.closest('.kart'); if (!k) return; document.getElementById('masa').textContent = k.dataset.k; og.bildir('kart_oynandi'); });
+document.getElementById('bNasil').addEventListener('click', () => og.baslat());
+og.otomatikBaslat();
+</script></body></html>

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Masa Games test</title>
+<meta name="claude:search" content="Masa Games test sayfası: Pisti, Okey, 101 Okey, Batak ve Pis Yedili kart ve taş oyunlarını tarayıcıda açan bağlantı listesi. Oyun tam boy bir çerçevede açılır, üstteki Menü çubuğuyla listeye dönülür. Yayın öncesi deneme sürümü.">
+<link rel="stylesheet" href="ortak.css">
+<style>
+html,body{margin:0;height:100%;overflow:hidden}
+body{font-family:"Rubik",system-ui,sans-serif;background:#0f3d2a;color:#fff}
+#menu{height:100%;overflow:auto;display:flex;flex-direction:column;align-items:center;padding:24px;box-sizing:border-box}
+h1{color:#ffd54a;margin:8px 0;font-weight:800}
+p{max-width:420px;text-align:center;font-size:16px;line-height:1.4}
+.oyun{display:block;width:260px;margin:8px;padding:16px;border:0;border-radius:14px;background:linear-gradient(#ffd54a,#f2a516);color:#3b2400;font:800 20px "Rubik",system-ui,sans-serif;text-align:center;cursor:pointer}
+.oyun:active{transform:scale(.97)}
+small{opacity:.85;margin-top:16px;max-width:420px;text-align:center;font-size:14px}
+#oyunkap{display:none;height:100%;flex-direction:column}
+body.oyunda #menu{display:none}body.oyunda #oyunkap{display:flex}
+#cubuk{flex:none;height:44px;display:flex;align-items:center;gap:12px;padding:0 8px;background:#06150d;border-bottom:1px solid rgba(255,255,255,.2)}
+#geri{height:36px;padding:0 16px;border:0;border-radius:10px;background:#ffd54a;color:#3b2400;font:800 18px "Rubik",system-ui,sans-serif;cursor:pointer}
+#ad{font-weight:800;font-size:18px}
+#cerceve{flex:1;min-height:0;width:100%;border:0;display:block;background:#000}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head>
+<body>
+<div id="menu"><h1>Masa Games</h1><p>Test sürümü. Bir oyun seç; oyun bu sayfanın içinde açılır, üstteki "← Menü" ile listeye dönersin.</p>
+<button class="oyun" data-y="pisti/index.html" data-a="Pisti">Pisti</button><button class="oyun" data-y="duz-okey/index.html" data-a="Okey">Okey</button><button class="oyun" data-y="okey101/index.html" data-a="101 Okey">101 Okey</button><button class="oyun" data-y="batak/index.html" data-a="Batak">Batak</button><button class="oyun" data-y="pis-yedili/index.html" data-a="Pis Yedili">Pis Yedili</button>
+<small>Dil: tarayıcı değil platform diline bağlı; testte adrese ?lang=tr veya ?lang=en eklenebilir. Bu sayfa yalnız deneme içindir.</small></div>
+<div id="oyunkap"><div id="cubuk"><button id="geri" type="button">← Menü</button><span id="ad"></span></div><iframe id="cerceve" title="Oyun" allow="autoplay; fullscreen"></iframe></div>
+<script>
+(function () {
+  var cerceve = document.getElementById('cerceve'), ad = document.getElementById('ad');
+  var dil = (location.search.match(/[?&](?:lang|dil)=(\w+)/) || [])[1];
+  function ac(yol, isim) {
+    ad.textContent = isim; document.title = isim + ' - Masa Games test';
+    cerceve.src = yol + (dil ? '?lang=' + dil : ''); document.body.classList.add('oyunda');
+    try { history.replaceState(null, '', '#' + yol.split('/')[0]); } catch (e) {}
+  }
+  function menu() {
+    cerceve.src = 'about:blank';   // oyun durur (ses ve zamanlayıcılar kapanır)
+    document.body.classList.remove('oyunda'); document.title = 'Masa Games test';
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+  }
+  document.querySelectorAll('.oyun').forEach(function (b) { b.addEventListener('click', function () { ac(b.dataset.y, b.dataset.a); }); });
+  document.getElementById('geri').addEventListener('click', menu);
+  var h = location.hash.slice(1), d = document.querySelector('.oyun[data-y^="' + h + '/"]'); if (h && d) ac(d.dataset.y, d.dataset.a);
+})();
+</script></body></html>
