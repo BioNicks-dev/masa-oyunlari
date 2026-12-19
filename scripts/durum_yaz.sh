@@ -8,6 +8,8 @@ SONUC="${1:-bilinmiyor}"; NOT="${2:-}"
 if [ -z "${ORTAK_TOKEN:-}" ]; then echo "durum: ORTAK_TOKEN yok, atlandi"; exit 0; fi
 DEPO="${GITHUB_REPOSITORY#*/}"; IS="${GITHUB_WORKFLOW// /-}"
 BAS=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" --jq .run_started_at 2>/dev/null || true)
+# Izin yoksa gh hata metni dondurur; yalniz ISO zaman kabul edilir
+[[ "$BAS" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}T ]] || BAS=""
 YOL="durum/${DEPO}__${IS}.json"
 API="https://api.github.com/repos/BioNicks-dev/ortak-beyin/contents/$YOL"
 for deneme in 1 2 3; do
