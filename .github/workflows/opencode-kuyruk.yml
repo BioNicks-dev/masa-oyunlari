@@ -126,3 +126,9 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           URL: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git
         run: bash scripts/deneme_yayin.sh
+      - name: Durumu panoya yaz
+        if: always()
+        env:
+          ORTAK_TOKEN: ${{ secrets.ORTAK_BEYIN_DURUM }}
+          GH_TOKEN: ${{ github.token }}
+        run: if [ -f scripts/durum_yaz.sh ]; then bash scripts/durum_yaz.sh "${{ job.status }}"; else echo "durum betigi yok"; fi
