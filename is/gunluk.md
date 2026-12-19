@@ -1,1 +1,4 @@
 # Günlük
+- 2026-12-19: 101 Okey 3. tur (r3) tamamlandı — Geri bırak kaldırıldı, atık uygunluk kuralı/botlar/logo-rozet/testler; kanıt: oyunlar/ekran-goruntuleri/okey101/r3/.
+- 2026-12-19: Okey 3. tur (r3) tamamlandı — "Düz Okey"/rozet kaldırıldı, Lilita One logo menü ve kapakta; kanıt: oyunlar/ekran-goruntuleri/duz-okey/r3/.
+2026-12-19 kod PR: dal oc/50459520708 (PR'i Claude acar) | # pass 327 # fail 1 
