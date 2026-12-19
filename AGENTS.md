@@ -24,3 +24,9 @@ kanit: <ekran görüntüsü yolu, glob>   (varsa: görüntü üretilmeden iş bi
 3. Claude: işi başlatır, sonuca son bakar, `main`'e alma kararını kullanıcıya getirir.
 
 İşi alırken `durum: yapiliyor:<adın>` yap ve push et (iki ajan aynı işi almasın). Bitince `durum: bitti`, dosyayı `is/bitti/`'ye taşı, `is/gunluk.md`'ye bir satır ekle.
+
+## Çalışma düzeni (kullanıcı kararı 19 Ara 02:28) — her yeni not/fikir için
+1. **Sorgula:** Kod yazmadan önce Gemini notları didikler; belirsizlikler kullanıcıya **tek mesajda** sorulur. Basit tasarım kararları sorulmaz, öneri olarak yazılır.
+2. **Şartname + tek iş:** Her iş dosyası **tek madde**, kendi kabul şartıyla (`kanit:` görüntüsü ya da çalışan test). Birden çok madde = birden çok iş dosyası.
+3. **Uygula:** Bir ajan bir iş (OpenCode/DeepSeek; zor işte Claude).
+4. **Kanıtlı denetim:** Kodu yazmayan model (Gemini, Antigravity) inceler. "Eksik/hata" demek için hatayı gösteren **test ya da ekran görüntüsü eklemek zorunlu**; kanıtsız geri gönderme yok. Ses gibi ölçülemeyen şey "görülmüyor" yazılır, kullanıcıya kalır.
