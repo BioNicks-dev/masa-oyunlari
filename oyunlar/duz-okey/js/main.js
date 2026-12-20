@@ -2,7 +2,7 @@ import { yeniOyun, elBaslat, gorunum, cek, at, bitisTasi, sonrakiEl, yer, goster
 import { botCek, botAt, ipucuHamle } from './bot.js';
 import { tasEl, perTasEl, IKON, modalAc, modalKapat, konfeti, yerlesimHesapla, IstakaUI, bekle, $, dokunmatikMi } from './motor/arayuz.js';
 import * as MS from './motor/masa.js';
-import { yeniIstaka, ekle, cikar, araya, tasi, gruplar, diz, yenidenBoyutla } from './motor/istaka.js';
+import { yeniIstaka, ekle, ekleSaga, cikar, araya, tasi, gruplar, diz, yenidenBoyutla } from './motor/istaka.js';
 import { bolumle, ciftlerMi, perCoz, SEC_DUZ } from './motor/per.js';
 import { platform } from './platform.js';
 import { ses, muzikAyarla, muzikDuraklat } from './okey_ses.js';
@@ -19,6 +19,7 @@ const MIN_YUVA = 22, MAX_TAS = 15;
 let kayit = { ayar: { zorluk: 'normal', ses: true, muzik: true, hizliDagitim: false, dil: null }, istatistik: { oynanan: 0, kazanilan: 0 }, ipucu: 3 };
 let oyun = null, oyunId = 0, bekleyen = null, secili = null, ist = yeniIstaka(11, 2), duraklatildi = false, ipucuTas = null, ipucuKaynak = null, ipucuGost = false;
 let rackUI = null, rozet = null, dagitiliyor = false, og = null, egitimde = false;
+let parlayanYuva = null, parlayanZaman = null;
 const OW = { ust: 20, yan: 22, altUst: 200, altYan: 200 };
 const KISILER = { kolay: 'ayse', normal: 'mehmet', usta: 'riza' };
 const SIRA_KISI = ['ayse', 'mehmet', 'riza'];
@@ -161,7 +162,18 @@ function rackCiz() {
   const sec = { vurgu, isaret: oyun && oyun.el && !dagitiliyor ? isaretler() : new Map() };
   rackUI._sec = sec; rackUI.sec(secili);
   rackUI.ciz(ist, okey, sec);
+  if (parlayanYuva !== null) rackUI.kap.querySelector(`.yuva[data-yuva="${parlayanYuva}"]`)?.classList.add('parla');
   dugmeDurumu();
+}
+/** Yeni çekilen taşın yuvasını kısa süre parlatır. */
+function yuvaParla(i) {
+  if (i == null || i < 0 || !rackUI) return;
+  parlayanYuva = i; clearTimeout(parlayanZaman);
+  rackCiz();
+  parlayanZaman = setTimeout(() => {
+    const eski = parlayanYuva; parlayanYuva = null;
+    rackUI?.kap.querySelector(`.yuva[data-yuva="${eski}"]`)?.classList.remove('parla');
+  }, 700);
 }
 function dugmeDurumu() {
   const atabilir = !!bekleyen && bekleyen.tur === 'at';
@@ -212,7 +224,10 @@ function atmaDene(id) {
 }
 function mesaj(m) {
   document.querySelectorAll('.mesaj').forEach((x) => x.remove());
-  const d = document.createElement('div'); d.className = 'mesaj'; d.textContent = m; $('#masa').appendChild(d);
+  const d = document.createElement('div'); d.className = 'mesaj'; d.textContent = m;
+  const balon = document.querySelector('.ogr-balon');
+  if (balon) { balon.appendChild(d); if (og && og.aktif) og.yenile(); }
+  else $('#masa').appendChild(d);
   setTimeout(() => d.remove(), 2200);
 }
 function gostergeGosterIslem(p) {
@@ -232,7 +247,8 @@ async function insanTur() {
     const r = cek(oyun, kaynak);
     ses.cek();
     await ucur(kaynak === 'atik' ? r.tas : null, kay, $('#istaka'), 300);
-    ekle(ist, r.tas); secili = null; pileCiz(); desteCiz(); rackCiz(); bilgiCiz();
+    const yuva = ekleSaga(ist, r.tas);
+    secili = null; pileCiz(); desteCiz(); bilgiCiz(); yuvaParla(yuva);
     if (og) og.bildir('cekti');
   }
   seritK(egitimde ? 'sirada2e' : 'sirada2'); bilgiCiz();

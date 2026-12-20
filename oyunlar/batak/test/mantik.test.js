@@ -245,6 +245,17 @@ test('elBitir: toplama eklenir, dağıtıcı ilerler, el sayısı dolunca oyun b
   assert.equal(o.gecmis.length, 2);
 });
 
+test('tur numarası: el bitti ama puanlanmadıysa hâlâ bu tur, elBitir sonrası kapandı işareti (Tur 0/5 hatası)', () => {
+  const o = yeniOyun({ elSayisi: 5 }, 3);
+  elBaslat(o); o.el.ihale.kazanan = 0; o.el.ihale.deger = 5; o.el.kazanilan = [5, 3, 3, 2];
+  o.el.evre = 'bitti';
+  assert.ok(!o.el.kapandi); assert.equal(o.elNo, 0);   // ekranda elNo+1 = 1 gösterilir
+  elBitir(o);
+  assert.equal(o.el.kapandi, true); assert.equal(o.elNo, 1);   // ekranda elNo = 1 gösterilir
+  elBaslat(o);
+  assert.ok(!o.el.kapandi);   // yeni el: ekranda 2
+});
+
 test('botlar: tüm seviyelerde 13 el, 52 kart oynanır, kural dışı hamle yok, oyun biter', () => {
   for (const lv of SEVIYELER) {
     for (let s = 1; s <= 25; s++) {
