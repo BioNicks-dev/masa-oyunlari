@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { ogretici, metinCoz, ARAYUZ_METIN, balonYerlesim, KUCUK_YUKSEKLIK } from '../ogretici.js';
+import { ogretici, metinCoz, ARAYUZ_METIN, balonYerlesim, maskeAlanlari, KUCUK_YUKSEKLIK } from '../ogretici.js';
 import { zarSonuc, zarAci, zarSure, zarKur } from '../zar.js';
 import { desteMetni, desteRozeti } from '../deste.js';
 
@@ -172,4 +172,22 @@ test('balon: "Geç" düğmesinin altına girmez (yana kayar ya da daralır)', ()
   const r = balonYerlesim({ vw: 360, vh: 800, kutu: { sol: 20, ust: 600, sag: 340, alt: 780 }, bw: 344, bh: 150, gec });
   const kes = r.x < gec.sag && r.x + (r.genislik || 344) > gec.sol && r.y < gec.alt && r.y + 150 > gec.ust;
   assert.ok(!kes, JSON.stringify(r)); assert.ok(r.genislik ? r.genislik <= gec.sol : true);
+});
+
+test('maskeAlanlari: delikleri (hedef + el) açık bırakır, kalan alanı boşluksuz/çakışmasız kaplar', () => {
+  const vw = 360, vh = 640, k = { sol: 78, ust: 158, sag: 282, alt: 426 }, ka = { sol: 14, ust: 486, sag: 346, alt: 630 };
+  const m = maskeAlanlari(vw, vh, [k, ka]);
+  assert.ok(m.length <= 15);
+  const alan = (r) => Math.max(0, r.sag - r.sol) * Math.max(0, r.alt - r.ust);
+  assert.equal(m.reduce((t, r) => t + alan(r), 0), vw * vh - alan(k) - alan(ka));
+  for (const r of m) {
+    assert.ok(r.sol >= 0 && r.ust >= 0 && r.sag <= vw && r.alt <= vh && r.sag > r.sol && r.alt > r.ust);
+    for (const d of [k, ka]) assert.ok(!(r.sol < d.sag && r.sag > d.sol && r.ust < d.alt && r.alt > d.ust), 'maske deliği örtmemeli');
+  }
+  for (let i = 0; i < m.length; i++) for (let j = i + 1; j < m.length; j++) {
+    const a = m[i], b = m[j];
+    assert.ok(!(a.sol < b.sag && a.sag > b.sol && a.ust < b.alt && a.alt > b.ust), 'maskeler çakışmamalı');
+  }
+  assert.deepEqual(maskeAlanlari(vw, vh, []), [{ sol: 0, sag: vw, ust: 0, alt: vh }]);
+  assert.deepEqual(maskeAlanlari(vw, vh, [{ sol: 0, ust: 0, sag: vw, alt: vh }]), []);
 });
