@@ -7,7 +7,7 @@ ortak-beyin/gelen/istekler.md satırları:
 Yalnız "· oyunlar · → opencode ·" satırları. Bağlam için sohbet/oyunlar.jsonl'deki ilgili konuşma iş dosyasına eklenir
 (OpenCode ortak-beyin'i göremez). Anahtar: ORTAK_TOKEN (ortak-beyin içerik yazma).
 """
-import base64, json, os, re, sys, urllib.request
+import base64, json, os, re, sys, urllib.error, urllib.request
 from datetime import datetime, timezone
 
 DEPO = "BioNicks-dev/ortak-beyin"
@@ -53,7 +53,12 @@ def baglam(sohbet, is_metni):
 def main():
     if not TOKEN:
         print("ORTAK_TOKEN yok, panodan istek alınmadı"); return
-    istek, sha = oku("gelen/istekler.md")
+    try:
+        istek, sha = oku("gelen/istekler.md")
+    except urllib.error.HTTPError as e:
+        if e.code == 404:
+            print("istek kutusu yok (henüz istek gelmemiş)"); return
+        raise
     try:
         sohbet, _ = oku("sohbet/oyunlar.jsonl")
     except Exception:
