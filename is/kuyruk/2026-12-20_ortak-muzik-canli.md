@@ -1,4 +1,5 @@
-durum: yapiliyor:oc-50587879036
+durum: bekliyor
+deneme: 1
 oncelik: normal
 uygun: kod
 ---
