@@ -2,7 +2,7 @@ import * as M from './mantik.js';
 import { botCek, botAc, botIsle, botKoy, botAt, botTurunuOyna, ipucuHamle } from './bot.js';
 import { tasEl, perTasEl, IKON, modalAc, modalKapat, konfeti, yerlesimHesapla, IstakaUI, bekle, $, dokunmatikMi } from './motor/arayuz.js';
 import * as MS from './motor/masa.js';
-import { yeniIstaka, ekle, cikar, araya, tasi, gruplar, diz, yenidenBoyutla } from './motor/istaka.js';
+import { yeniIstaka, ekle, ekleSaga, cikar, araya, tasi, gruplar, diz, yenidenBoyutla } from './motor/istaka.js';
 import { perCoz, SEC_101 } from './motor/per.js';
 import { platform } from './platform.js';
 import { ses, muzikAyarla, muzikDuraklat } from './okey_ses.js';
@@ -21,6 +21,7 @@ const MIN_YUVA = 28, MAX_TAS = 22;
 let kayit = { ayar: { zorluk: 'normal', elSayisi: 3, ses: true, muzik: true, hizliDagitim: false, dil: null }, istatistik: { oynanan: 0, kazanilan: 0 }, ipucu: 3 };
 let oyun = null, oyunId = 0, bekleyen = null, secili = null, ist = yeniIstaka(12, 2), duraklatildi = false, ipucuTas = null, ipucuKaynak = null, ipucuAc = false, ipucuMasa = null;
 let rackUI = null, rozet = null, dagitiliyor = false, og = null, egitimde = false, seritAnahtar = null, ogBitis = null;
+let parlayanYuva = null, parlayanZaman = null;
 const OW = { ust: 16, yan: 16, altUst: 200, altYan: 200 };
 const KISILER = { kolay: 'ayse', normal: 'mehmet', usta: 'riza' };
 const SIRA_KISI = ['ayse', 'mehmet', 'riza'];
@@ -206,7 +207,18 @@ function rackCiz() {
   const sec = { vurgu: new Set(ipucuTas !== null ? [ipucuTas] : []), isaret: oyun && oyun.el && !dagitiliyor ? isaretler() : new Map() };
   rackUI._sec = sec; rackUI.sec(secili);
   rackUI.ciz(ist, okey, sec);
+  if (parlayanYuva !== null) rackUI.kap.querySelector(`.yuva[data-yuva="${parlayanYuva}"]`)?.classList.add('parla');
   dugmeDurumu();
+}
+/** Yeni çekilen taşın yuvasını kısa süre parlatır. */
+function yuvaParla(i) {
+  if (i == null || i < 0 || !rackUI) return;
+  parlayanYuva = i; clearTimeout(parlayanZaman);
+  rackCiz();
+  parlayanZaman = setTimeout(() => {
+    const eski = parlayanYuva; parlayanYuva = null;
+    rackUI?.kap.querySelector(`.yuva[data-yuva="${eski}"]`)?.classList.remove('parla');
+  }, 700);
 }
 function dugmeDurumu() {
   if (!oyun || !oyun.el) return;
@@ -314,7 +326,8 @@ async function insanTur() {
       const kay = kaynak === 'atik' ? $('#pile3') : $('#deste');
       const r = cek(oyun, kaynak); ses.cek();
       await ucur(kaynak === 'atik' ? r.tas : null, kay, $('#istaka'), 300);
-      ekle(ist, r.tas); secili = null; pileCiz(); desteCiz(); rackCiz(); bilgiCiz();
+      const yuva = ekleSaga(ist, r.tas);
+      secili = null; pileCiz(); desteCiz(); bilgiCiz(); yuvaParla(yuva);
       if (og) og.bildir('cekti');
     }
     seritK('sirada2'); bilgiCiz();

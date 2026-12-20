@@ -293,3 +293,30 @@ test('öğretici: sabit el; ilk çekişten sonra 3 per en az 101 puanla açılı
 test('yerleşim: 28 yuvalık iki satırlı ıstaka 390x844 için taş genişliği >= 22px', () => {
   assert.ok(yerlesimHesapla(390, 844, 28, 0, [2]).tw >= 22);
 });
+
+/* ---- 20 Ara 18:57: ortadan çekilen taş tıklanınca en sağdaki boş yuvaya gider, yuva kısa parlar ---- */
+import { readFileSync } from 'node:fs';
+import { yeniIstaka, ekle, ekleSaga } from '../js/motor/istaka.js';
+
+test('tıklamada çekilen taş ıstakanın en sağdaki boş yuvasına düşer, yuvası kısa parlar', () => {
+  const ist = yeniIstaka(12, 2);                    // 101 Okey: 22 taş soldan dolu, boş yuvalar 22 ve 23
+  for (let i = 0; i < 22; i++) ekle(ist, i);
+  assert.equal(ekleSaga(ist, 500), 23);
+  assert.equal(ist.yuva[23], 500); assert.equal(ist.yuva[22], null);
+  const dolu = yeniIstaka(2, 1); ekle(dolu, 1); ekle(dolu, 2);
+  assert.equal(ekleSaga(dolu, 3), -1);               // yer yoksa -1
+  // insan tıklayarak çekince (main.js insanTur) en sağdaki boş yuvaya eklenir ve yuva parlatılır
+  const main = readFileSync(new URL('../js/main.js', import.meta.url), 'utf8');
+  const tur = main.slice(main.indexOf('async function insanTur'), main.indexOf('function istakayiEsle'));
+  assert.match(tur, /const yuva = ekleSaga\(ist, r\.tas\)/);
+  assert.match(tur, /yuvaParla\(yuva\)/);
+  assert.doesNotMatch(tur, /ekle\(ist, r\.tas\)/);
+  assert.match(main, /function yuvaParla\(i\)[\s\S]{0,500}classList\.remove\('parla'\)/);
+  // ilk dağıtım hâlâ soldan doldurulur
+  const el = yeniIstaka(12, 2); for (let i = 0; i < 22; i++) ekle(el, i);
+  assert.equal(el.yuva[0], 0); assert.equal(el.yuva[22], null);
+  // CSS: kısa parlama animasyonu
+  const css = readFileSync(new URL('../okey-ortak.css', import.meta.url), 'utf8');
+  assert.match(css, /\.yuva\.parla\s*\{[^}]*animation:\s*yuvaParla/);
+  assert.match(css, /@keyframes\s+yuvaParla/);
+});

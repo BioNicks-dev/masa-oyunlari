@@ -66,7 +66,13 @@ export function kutuYaz(kap, o) {
 }
 
 /* ---------------- Deste ve atıklar ---------------- */
-export function desteRozetKur(kok, dilFn) { return desteRozeti({ kok, sayi: 0, dil: dilFn }); }
+const OKEY_TASI_SIMGE = '<svg viewBox="0 0 28 34" width="22" height="26" aria-hidden="true" focusable="false">'
+  + '<rect x="4" y="1.5" width="20" height="28" rx="4" fill="#b19f6e"/>'
+  + '<rect x="4" y="1" width="20" height="27" rx="4" fill="#fffdf3" stroke="#cbb98a" stroke-width="1.6"/>'
+  + '<text x="14" y="20" text-anchor="middle" font-family="Georgia, serif" font-weight="900" font-size="16" fill="#d4231f">7</text>'
+  + '<circle cx="14" cy="24.5" r="1.8" fill="none" stroke="#d4231f" stroke-width="1.2"/></svg>';
+const OKEY_TASI_ETIKET = { tr: 'Taş: {n}', en: 'Tiles: {n}' };
+export function desteRozetKur(kok, dilFn) { return desteRozeti({ kok, sayi: 0, dil: dilFn, etiket: OKEY_TASI_ETIKET, simge: OKEY_TASI_SIMGE }); }
 
 /** Kapalı deste: arka yüzlü taşlar (hiçbir taş görünmez) + sayı rozeti. */
 export function desteCiz(kap, rozet, n, { alinabilir = false, ipucu = false } = {}) {

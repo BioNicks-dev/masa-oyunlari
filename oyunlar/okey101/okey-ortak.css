@@ -103,6 +103,12 @@ button { font-family: inherit; font-weight: inherit; cursor: pointer; }
   box-shadow: inset 0 2px 3px rgba(0,0,0,.28); }
 .yuva::after { content: ""; position: absolute; left: -2px; right: -2px; bottom: calc(var(--tw) * -.13); height: calc(var(--tw) * .1 + 2px); border-radius: 0 0 4px 4px;
   background: linear-gradient(var(--istaka-raf-ust), var(--istaka-raf)); z-index: 0; }
+.yuva.parla { animation: yuvaParla .7s ease-out; }
+@keyframes yuvaParla {
+  0% { box-shadow: 0 0 0 0 rgba(255, 226, 120, .95), 0 0 16px 6px rgba(255, 226, 120, .9); background: rgba(255, 226, 120, .45); }
+  55% { box-shadow: 0 0 0 4px rgba(255, 226, 120, .5), 0 0 10px 2px rgba(255, 226, 120, .45); }
+  100% { box-shadow: 0 0 0 0 rgba(255, 226, 120, 0); }
+}
 .yuva .tas { cursor: grab; touch-action: none; transition: transform .1s; z-index: 1; }
 .yuva .tas.secili { transform: translateY(-10%); box-shadow: var(--tas-secili-parlama), 0 3px 0 var(--tas-kalinlik); z-index: 2; }
 .yuva .tas.vurgu { box-shadow: 0 0 0 3px #7cf08a, 0 0 12px 3px rgba(124, 240, 138, .8); }
