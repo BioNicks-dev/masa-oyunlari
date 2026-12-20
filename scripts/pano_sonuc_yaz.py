@@ -34,7 +34,8 @@ def ozet(ad):
                 s += "\n" + (sonuc[:700] + ("…" if len(sonuc) > 700 else ""))
             if durum == "bitti":
                 s += "\nDeneme sürümünde (oyun düğmelerinden açılır). Claude denetimi bekliyor; Playgama'ya gidecek sürüme senin onayınla girer."
-            return s
+            mdl = (re.search(r"^model: *(.*)$", t, re.M) or [None, os.environ.get("MODEL", "")])[1].strip()
+            return s, mdl
     return None
 
 
@@ -42,7 +43,7 @@ def main():
     if not TOKEN or not os.path.exists("/tmp/isler.txt"):
         return
     adlar = [os.path.basename(x.strip()) for x in open("/tmp/isler.txt") if x.strip()]
-    mesaj = [m for m in (ozet(a) for a in adlar) if m]
+    mesaj = [m for m in (ozet(a) for a in adlar) if m]  # (metin, model)
     if not mesaj:
         return
     try:
@@ -51,7 +52,7 @@ def main():
     except Exception:
         eski, sha = "", None
     z = datetime.now(timezone.utc).isoformat()
-    eski += "".join(json.dumps({"z": z, "kim": "opencode", "metin": m}, ensure_ascii=False) + "\n" for m in mesaj)
+    eski += "".join(json.dumps({"z": z, "kim": "opencode", "model": m[1], "metin": m[0]}, ensure_ascii=False) + "\n" for m in mesaj)
     v = {"message": "sohbet: oyunlar (tur sonucu)", "content": base64.b64encode(eski.encode()).decode()}
     if sha:
         v["sha"] = sha
