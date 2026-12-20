@@ -1,0 +1,17 @@
+durum: bekliyor
+oncelik: normal
+uygun: kod
+---
+## Hedef
+Kullanıcı notu (20 Ara 00:46 ET, test sayfasında 5 oyunu oynadı): "Müzikler biraz baygın geldi."
+Geçmiş: 13 Ara'da eski müzik "kulağı tırmalıyor" dendi; şimdi tek parça çalıyor (Kenney Retro Mystic, 48 sn, seviye 0.22, lowpass 2500 Hz). Sonuç fazla yumuşak/cansız. Hedef ikisinin ortası: canlı, neşeli, kahvehane/masa oyunu havası, ama tiz ve tırmalayıcı değil.
+
+1. CC0 kaynaklardan (Kenney "Music Jingles"/"Retro"/diğer Kenney müzik paketleri, OpenGameArt CC0) 3–5 aday döngü müziği indir. Lisans notu `oyunlar/ortak/ses/lisanslar/`.
+2. **Seçimi ajan yapar, kullanıcıya sorulmaz.** Ölçütler: tempo orta-hızlı (yaklaşık 100–130 BPM), majör/neşeli, döngü dikişi duyulmaz (en az 40 sn), tiz zirve yok. Adayları ffmpeg/python ile ölç (süre, ortalama seviye, spektral merkez) ve ölçüm tablosunu Sonuç'a yaz.
+3. Seviyeyi 0.22'den yaklaşık 0.30–0.35'e çıkar; lowpass'ı 2500 Hz'den yaklaşık 4000–5000 Hz'e aç (ya da kaldır, tiz yoksa). Efekt sesleri müziğin altında kalmasın.
+4. `muzik.ogg` yerine koy, `ortak/senkronla.sh` ile 5 oyuna dağıt. Mute düğmesi, `platform.isAudioEnabled` ve sekme gizlenince durma davranışı bozulmamalı (Playgama 3.3.x).
+
+## Bitti sayılır, eğer
+Tüm testler geçiyor; yeni müzik 5 oyunda; Sonuç'ta aday ölçüm tablosu + seçim gerekçesi + yeni seviye/filtre değerleri.
+
+## Sonuç
