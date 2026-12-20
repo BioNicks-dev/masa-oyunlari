@@ -19,6 +19,7 @@ kanit: <ekran görüntüsü yolu, glob>   (varsa: görüntü üretilmeden iş bi
 ```
 
 ## Akış
+0. **Panodan gelen iş (kullanıcı 20 Ara):** onaysız kuyruğa girmez. Gemini önerir → `ortak-beyin/gelen/istekler.md`'de `[ ]` bekler → Claude (denetçi) ya da Claude yokken kullanıcı panodan onaylar (`[onay]`) → `scripts/pano_istek_al.py` 2 saatte bir kuyruğa alır (`[x]`). Tur sonucu `scripts/pano_sonuc_yaz.py` ile panodaki Oyunlar sohbetine yazılır. Bu yoldan gelen işte `claude-denetimi: bekliyor` satırı vardır: Claude sonuca bakınca `tamam` ya da bulduğunu yazar.
 1. OpenCode (GitHub Actions, ücretsiz model): `durum: bekliyor` işleri alır, kodu yazar, testleri çalıştırır, `kanit:` görüntülerini üretir. Gemini görüntüleri kullanıcının notuyla karşılaştırır (`scripts/kanit_kontrol.py`). Testleri geçen kod `deneme`'ye.
 2. Antigravity (kullanıcının bilgisayarı, gece, Gemini modeli): `durum: bekliyor-antigravity` işleri alır — oyunu gerçek tarayıcıda oynar, kayıt/görüntü alır, GEÇTİ/KALDI yazar. Ayrıntı: `ANTIGRAVITY.md`.
 3. Claude: işi başlatır, sonuca son bakar, `main`'e alma kararını kullanıcıya getirir.

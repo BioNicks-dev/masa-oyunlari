@@ -1,12 +1,13 @@
 name: opencode-kuyruk
 # masa-oyunlari (herkese acik depo: GitHub Actions dakikasi ucretsiz, butce kapisi yok). is/kuyruk'taki bekleyen isleri OpenCode ajani (ucretsiz model) yapar, sonucu depoya yazar.
-# Tetik: kuyruga is eklenince (push), her gece 03:17 ET, ya da elle. Model: workflow_dispatch girdisi ya da MODEL degiskeni.
+# Tetik: kuyruga is eklenince (push), 2 saatte bir (panoda onaylanan isleri almak icin; is yoksa ~20 sn'de biter), ya da elle.
+# 20 Ara (kullanici): panodan gelen is ONAYSIZ kuyruga girmez. Onayi normalde Claude (denetci) verir, Claude yokken kullanici panodan verir. Model: workflow_dispatch girdisi ya da MODEL degiskeni.
 on:
   push:
     branches: [main]
     paths: ["is/kuyruk/**", ".github/workflows/opencode-kuyruk.yml", "opencode.json"]
   schedule:
-    - cron: "17 8 * * *"
+    - cron: "17 */2 * * *"
   workflow_dispatch:
     inputs:
       model:
@@ -27,6 +28,10 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with: { persist-credentials: false }  # ajan adiminda git kimligi olmasin
+      - name: Panodan onayli isleri kuyruga al
+        env:
+          ORTAK_TOKEN: ${{ secrets.ORTAK_BEYIN_DURUM }}
+        run: python3 scripts/pano_istek_al.py
       - name: Bekleyen is var mi
         id: bak
         env:
@@ -118,6 +123,12 @@ jobs:
             sleep 5
           done
           exit 1
+      - name: Sonucu panodaki Oyunlar sohbetine yaz
+        if: always() && steps.bak.outputs.var == '1'
+        continue-on-error: true
+        env:
+          ORTAK_TOKEN: ${{ secrets.ORTAK_BEYIN_DURUM }}
+        run: python3 scripts/pano_sonuc_yaz.py
       - name: Test sayfasi (deneme dali -> Cloudflare Pages)
         if: always() && steps.bak.outputs.var == '1'
         continue-on-error: true
