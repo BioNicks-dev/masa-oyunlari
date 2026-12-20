@@ -1,13 +1,11 @@
 name: opencode-kuyruk
 # masa-oyunlari (herkese acik depo: GitHub Actions dakikasi ucretsiz, butce kapisi yok). is/kuyruk'taki bekleyen isleri OpenCode ajani (ucretsiz model) yapar, sonucu depoya yazar.
-# Tetik: kuyruga is eklenince (push), 2 saatte bir (panoda onaylanan isleri almak icin; is yoksa ~20 sn'de biter), ya da elle.
+# Tetik (kullanici 20 Ara 15:12: saatli calisma yok): kuyruga is eklenince (push) ya da panoda 'Kuyruga al' basilinca (workflow_dispatch, pano tetikler) ya da elle.
 # 20 Ara (kullanici): panodan gelen is ONAYSIZ kuyruga girmez. Onayi normalde Claude (denetci) verir, Claude yokken kullanici panodan verir. Model: workflow_dispatch girdisi ya da MODEL degiskeni.
 on:
   push:
     branches: [main]
     paths: ["is/kuyruk/**", ".github/workflows/opencode-kuyruk.yml", "opencode.json"]
-  schedule:
-    - cron: "17 */2 * * *"
   workflow_dispatch:
     inputs:
       model:
