@@ -1,9 +1,10 @@
 durum: bekliyor
-deneme: 1
 oncelik: normal
 uygun: kod
 ---
 ## Hedef
+**ÖNEMLİ (20 Ara 1. deneme reddedildi):** Çalışma klasörünün DIŞINA çıkan her komut otomatik reddediliyor (`/tmp`, `cd ..`, `~`, mutlak yol). İndirme, açma ve ölçümün hepsini depo içinde yap: `oyunlar/ortak/ses/aday/` (iş bitince bu klasörü sil, yalnız seçilen `muzik.ogg` ve lisans notu kalsın). Örn. `curl -L -o oyunlar/ortak/ses/aday/x.zip <url>` ve `unzip -d oyunlar/ortak/ses/aday/x oyunlar/ortak/ses/aday/x.zip`.
+
 Kullanıcı notu (20 Ara 00:46 ET, test sayfasında 5 oyunu oynadı): "Müzikler biraz baygın geldi."
 Geçmiş: 13 Ara'da eski müzik "kulağı tırmalıyor" dendi; şimdi tek parça çalıyor (Kenney Retro Mystic, 48 sn, seviye 0.22, lowpass 2500 Hz). Sonuç fazla yumuşak/cansız. Hedef ikisinin ortası: canlı, neşeli, kahvehane/masa oyunu havası, ama tiz ve tırmalayıcı değil.
 
