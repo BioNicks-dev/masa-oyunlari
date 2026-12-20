@@ -5,3 +5,5 @@
 2026-12-19 kod PR: dal oc/50497635234 (PR'i Claude acar) | # pass 325 # fail 0 
 2026-12-20 kod PR: dal oc/50587879036 (PR'i Claude acar) | # pass 325 # fail 0 
 2026-12-20 kod PR: dal oc/50591182895 (PR'i Claude acar) | # pass 326 # fail 0 
+- 2026-12-20: Okey ve 101 Okey deste rozeti — kâğıt destesi simgesi → okey taşı simgesi, "Deste: N" → "Taş: N"; ortak deste.js ve diğer 3 oyun değişmedi; tüm testler 330/330 geçti; kanıt: oyunlar/ekran-goruntuleri/okey101/pano-2026-12-20-1856/.
+2026-12-20 kod PR: dal oc/50666709773 (PR'i Claude acar) | # pass 332 # fail 0 
