@@ -11,7 +11,7 @@ export const VARSAYILAN_AYARLAR = {
   hepsiPas: 'zorunlu', // dördü de pas geçerse: 'zorunlu' = ilk konuşan zorunluIhale (4) ile alır; 'yeniden' = eller yeniden dağıtılır
   zorunluIhale: 4,    // herkes pas geçince ilk konuşanın zorunlu ihalesi (gamerules.com: 4)
   enFazlaYenidenDagitim: 2, // üst üste bu kadar yeniden dağıtımdan sonra ilk konuşan zorunlu alır (sonsuz döngü olmasın)
-  sifirElCezasi: true, // hiç el almayan (ihale sahibi dışı) ihale kadar puan kaybeder (doğrulanmalı)
+  sifirElCezasi: true, // hiç el almayan (ihale sahibi dışı) ihale kadar puan kaybeder (kullanıcı doğruladı 20 Ara: "ihaleye girmeyip hiç el alamayan cezalandırılır")
 };
 
 export const OYUNCU_SAYISI = 4;
@@ -242,6 +242,7 @@ export function elBitir(oyun) {
   for (let i = 0; i < 4; i++) oyun.toplam[i] += r.delta[i];
   oyun.gecmis.push(r);
   oyun.elNo++;
+  oyun.el.kapandi = true;   // ekrandaki tur numarası bu andan sonra elNo'yu gösterir
   oyun.dagitici = sonraki(oyun.dagitici);
   if (oyun.elNo >= oyun.ayar.elSayisi) {
     oyun.bitti = true;

@@ -9,10 +9,10 @@
 //   muzikDuraklat('reklam', true/false)    sekme gizlenince 'arka' nedeniyle otomatik
 // İlk dokunuştan sonra başlar. Duraklatmada tüm ses (AudioContext) askıya alınır.
 //
-// Müzik zinciri: kaynak(loop) -> açılış kazancı (3 sn yavaş açılma) -> lowpass 2500 Hz -> müzik veriyolu (0.22) -> çıkış.
+// Müzik zinciri: kaynak(loop) -> açılış kazancı (3 sn yavaş açılma) -> lowpass 5000 Hz -> müzik veriyolu (0.32) -> çıkış.
 // Aynı anda en fazla BİR müzik kaynağı çalar: yenisi başlamadan önce eskisi (sönüyor olsa da) anında durdurulur.
-export const MUZIK_SEVIYE = 0.22;      // efektlere göre yumuşak arka plan
-export const MUZIK_LOWPASS = 2500;     // Hz: tiz/kulak tırmalayan bölgeyi yumuşatır
+export const MUZIK_SEVIYE = 0.32;      // efektlere göre arka plan (dosya RMS'i eski seviyeye normalleştirildi)
+export const MUZIK_LOWPASS = 5000;     // Hz: tiz/kulak tırmalayan bölgeyi yumuşatır (parça zaten sıcak: >8k %4,5)
 export const MUZIK_ACILIS = 3;         // sn: yavaş açılma
 let ctx = null, efektBus = null, muzikBus = null, muzikFiltre = null, ayar = null, kurulum = null;
 const tamponlar = {}; let muzikTampon = null;
