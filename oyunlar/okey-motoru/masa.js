@@ -60,8 +60,9 @@ export function yelpazeCiz(kap, n, yon, ow, alan, adimOran = 0.6) {
 /* ---------------- Oyuncu kutusu ---------------- */
 /** o: {ad, avatar, skor, say, sirada, dagitici, rozet, skorEtiket, tasEtiket} */
 export function kutuYaz(kap, o) {
+  const dRozet = o.dagitici ? `<span class="dagitici" title="${o.daEtiket || ''}">D</span>` : '';
   kap.innerHTML = `<div class="av-kap"><div class="av">${avatarSvg(o.avatar)}</div>${o.rozet || ''}</div>
-    <div class="metin"><div class="ad">${o.ad}</div><div class="alt"><b class="puan" title="${o.skorEtiket || ''}">${o.skor}</b>${o.say != null ? `<span class="say-tas" title="${o.tasEtiket || ''}">${o.say}</span>` : ''}</div></div>${o.dagitici ? `<span class="dagitici" title="${o.daEtiket || ''}">D</span>` : ''}`;
+    <div class="metin"><div class="ad"><span class="ad-metin">${o.ad}</span>${dRozet}</div><div class="alt"><b class="puan" title="${o.skorEtiket || ''}">${o.skor}</b>${o.say != null ? `<span class="say-tas" title="${o.tasEtiket || ''}">${o.say}</span>` : ''}</div></div>`;
   kap.classList.toggle('sirada', !!o.sirada);
 }
 

@@ -224,7 +224,10 @@ function atmaDene(id) {
 }
 function mesaj(m) {
   document.querySelectorAll('.mesaj').forEach((x) => x.remove());
-  const d = document.createElement('div'); d.className = 'mesaj'; d.textContent = m; $('#masa').appendChild(d);
+  const d = document.createElement('div'); d.className = 'mesaj'; d.textContent = m;
+  const balon = document.querySelector('.ogr-balon');
+  if (balon) { balon.appendChild(d); if (og && og.aktif) og.yenile(); }
+  else $('#masa').appendChild(d);
   setTimeout(() => d.remove(), 2200);
 }
 function gostergeGosterIslem(p) {
