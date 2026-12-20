@@ -347,6 +347,8 @@ button { font-family: inherit; font-weight: inherit; cursor: pointer; }
 @media (max-width: 460px) and (orientation: portrait) {
   .skor-panel { top: auto; bottom: calc(var(--cf) + 6px); }
   .oyuncu .oyuncu-kutu { margin-left: 120px; }
+  /* QA 20 Ara (390x844): el kartları puan paneline biniyordu → eli panelin üstüne kaldır */
+  #elSen { margin-bottom: 58px; }
 }
 @media (max-height: 480px) and (orientation: portrait) {
   #uygulama { --kg: min(22vw, 10vh); }

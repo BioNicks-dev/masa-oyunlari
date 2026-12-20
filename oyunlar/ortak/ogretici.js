@@ -158,6 +158,7 @@ const CSS = `
 .ogr-kucuk .ogr-not { grid-column: 1; font-size: 12px; line-height: 1.1; margin-top: 2px; }
 .ogr-kucuk .ogr-satir { grid-column: 2; grid-row: 1 / span 3; margin-top: 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: stretch; gap: 3px; }
 .ogr-kucuk .ogr-dugme { min-height: 40px; min-width: 80px; padding: 4px 14px; font-size: 16px; }
+.ogr-gec.ogr-gec-ic { position: static; min-height: 40px; min-width: 72px; padding: 4px 14px; font-size: 16px; border-radius: 12px; }
 .ogr-kucuk .ogr-gec-ic { position: static; min-height: 30px; min-width: 80px; padding: 0 12px; font-size: 14px; border-radius: 9px; }
 @media (max-height: 499px) { .ogr-gec { min-height: 40px; min-width: 56px; padding: 4px 12px; font-size: 16px; } }
 @media (prefers-reduced-motion: reduce) { .ogr-halka { animation: none; } }
@@ -255,7 +256,8 @@ export function ogretici(ayar = {}) {
       d.addEventListener('click', () => api.ilerle()); satir.appendChild(d); balon.appendChild(satir); birincil = d;
     }
     // alçak ekranda "Geç" balonun içinde (Devam'ın altında) durur: köşede balonla çakışıp metni daraltmaz
-    const icGec = (document.documentElement.clientHeight || innerHeight) < KUCUK_YUKSEKLIK;
+    // QA 20 Ara: köşedeki 'Geç' sağ üstteki simge düğmelerine biniyordu → her ekranda balonun içinde
+    const icGec = true;
     if (icGec) {
       let satir = balon.querySelector('.ogr-satir');
       if (!satir) { satir = document.createElement('div'); satir.className = 'ogr-satir'; balon.appendChild(satir); }
