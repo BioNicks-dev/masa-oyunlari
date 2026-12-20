@@ -11,7 +11,7 @@ import { dil, t, uygula } from './dil.js';
 import { ogretici } from './ogretici.js';
 import * as EG from './egitim.js';
 
-const { yeniOyun, elBaslat, sonrakiEl, gorunum, cek, at, ac, isle, perKoy, atigiGeriVer, acisDene, isleAdaylari, atisCezasi, ciftGecerliMi, yer } = M;
+const { yeniOyun, elBaslat, sonrakiEl, gorunum, cek, at, ac, isle, perKoy, atikKullanilabilir, acisDene, isleAdaylari, atisCezasi, ciftGecerliMi, yer } = M;
 
 const ANAHTAR = 'okey101.v2';
 const PARAM = new URLSearchParams(location.search);
@@ -19,7 +19,7 @@ const HIZLI = !!PARAM.get('hizli'), OTO_MODAL = PARAM.get('hizli') === '1';   //
 const MIN_YUVA = 28, MAX_TAS = 22;
 
 let kayit = { ayar: { zorluk: 'normal', elSayisi: 3, ses: true, muzik: true, hizliDagitim: false, dil: null }, istatistik: { oynanan: 0, kazanilan: 0 }, ipucu: 3 };
-let oyun = null, oyunId = 0, bekleyen = null, secili = null, ist = yeniIstaka(12, 2), duraklatildi = false, ipucuTas = null, ipucuKaynak = null, ipucuAc = false, ipucuGeri = false, ipucuMasa = null;
+let oyun = null, oyunId = 0, bekleyen = null, secili = null, ist = yeniIstaka(12, 2), duraklatildi = false, ipucuTas = null, ipucuKaynak = null, ipucuAc = false, ipucuMasa = null;
 let rackUI = null, rozet = null, dagitiliyor = false, og = null, egitimde = false, seritAnahtar = null, ogBitis = null;
 const OW = { ust: 16, yan: 16, altUst: 200, altYan: 200 };
 const KISILER = { kolay: 'ayse', normal: 'mehmet', usta: 'riza' };
@@ -59,7 +59,6 @@ function butonMetinleri() {
   $('#bSayi').innerHTML = '<span>' + t('dizSayi') + '</span>';
   $('#bPer').innerHTML = '<span class="u">' + t('dizPer') + '</span><span class="k">' + t('dizPerK') + '</span>';
   $('#bCift').innerHTML = '<span>' + t('dizCift') + '</span>';
-  $('#bGeri').innerHTML = IKON.geri + '<span>' + t('geriBirak') + '</span>';
   $('#bAt').innerHTML = IKON.at + '<span>' + t('atDugme') + '</span>';
   if (!oyun || !oyun.el) $('#bAc').innerHTML = '<span>' + t('ac') + '</span>';
   $('#bIpucu').innerHTML = IKON.ipucu + '<i id="ipucuSay"></i>';
@@ -151,11 +150,20 @@ function bilgiCiz() {
   $('#ipucuSay').textContent = kayit.ipucu; $('#bIpucu').classList.toggle('kapali', kayit.ipucu <= 0 || egitimde);
   $('#istaka').classList.toggle('sirada', e.sira === 0 && !e.bitti);
 }
-const cekIzni = () => true;
 function pileCiz() {
   if (!oyun || !oyun.el) return;
   const e = oyun.el;
-  MS.atiklariCiz(e, e.okey, { alinabilir: !!(bekleyen && bekleyen.tur === 'cek'), ipucu: ipucuKaynak === 'atik' });
+  const cekiyor = !!(bekleyen && bekleyen.tur === 'cek');
+  const u = e.atik[3].length ? e.atik[3][e.atik[3].length - 1] : null;
+  const kullanilabilir = !!(cekiyor && u !== null && atikKullanilabilir(oyun, 0, u));
+  MS.atiklariCiz(e, e.okey, { alinabilir: kullanilabilir, ipucu: ipucuKaynak === 'atik' && kullanilabilir });
+  const p3 = $('#pile3');
+  if (p3) {
+    const alinamaz = !!(cekiyor && u !== null && !kullanilabilir);
+    p3.classList.toggle('alinamaz', alinamaz);
+    p3.classList.toggle('soluk', alinamaz);
+    p3.setAttribute('aria-disabled', String(alinamaz));
+  }
 }
 function desteCiz() {
   if (!oyun || !oyun.el) return;
@@ -224,8 +232,6 @@ function dugmeDurumu() {
     bAc.classList.toggle('nabiz', gecerli);
     bAc.classList.toggle('pasif', !gecerli);
   }
-  $('#bGeri').hidden = !(atabilir && e.alinanAtik !== null && !e.bu.aksiyon);
-  $('#bGeri').classList.toggle('nabiz', ipucuGeri);
   $('#bPer').classList.toggle('nabiz', ipucuAc);
   document.querySelectorAll('#acikPerler .per-grup').forEach((g) => {
     const uygun = (atabilir && secili !== null && e.acilan[0] && isleAdaylari(oyun, 0, secili).includes(Number(g.dataset.i))) || ipucuMasa === Number(g.dataset.i);
@@ -239,7 +245,7 @@ function mesaj(metin) {
   const d = document.createElement('div'); d.className = 'mesaj'; d.textContent = metin; $('#masa').appendChild(d);
   setTimeout(() => d.remove(), 2400);
 }
-const HATA_MSJ = { puanAz: 'msjPuanAz', ciftAz: 'msjPuanAz', atikKullan: 'msjAtik', birTasKalmali: 'msjBirTas', perGecersiz: 'msjPerGecersiz', perYok: 'msjPerGecersiz', ciftGecersiz: 'msjPerGecersiz', uymuyor: 'msjUymuyor', per: 'msjUymuyor' };
+const HATA_MSJ = { puanAz: 'msjPuanAz', ciftAz: 'msjPuanAz', atikKullan: 'msjAlinanTas', birTasKalmali: 'msjBirTas', perGecersiz: 'msjPerGecersiz', perYok: 'msjPerGecersiz', ciftGecersiz: 'msjPerGecersiz', uymuyor: 'msjUymuyor', per: 'msjUymuyor' };
 const hataMesaj = (h) => mesaj(t(HATA_MSJ[h] || 'msjPerGecersiz'));
 
 /* ---------- Animasyon ---------- */
@@ -261,7 +267,7 @@ function bekleAksiyon(tur) {
 }
 function aksiyonVer(deger) {
   if (!bekleyen) return false;
-  const r = bekleyen.res; bekleyen = null; ipucuTas = null; ipucuKaynak = null; ipucuAc = false; ipucuGeri = false; ipucuMasa = null; secili = null;
+  const r = bekleyen.res; bekleyen = null; ipucuTas = null; ipucuKaynak = null; ipucuAc = false; ipucuMasa = null; secili = null;
   r(deger); return true;
 }
 function tasTikla(id) { secili = secili === id ? null : id; ses.tikla(); rackCiz(); masaCiz(); }
@@ -296,12 +302,6 @@ function isleDene(id, idx) {
   cikar(ist, id); secili = null; ses.per();
   masaCiz(new Set([r.masa.pid])); bilgiCiz(); rackCiz();
 }
-function geriTikla() {
-  if (!bekleyen || bekleyen.tur !== 'at') return;
-  const e = oyun.el, id = e.alinanAtik;
-  if (id === null || !atigiGeriVer(oyun)) return;
-  cikar(ist, id); secili = null; aksiyonVer({ tip: 'geri' });
-}
 
 async function insanTur() {
   const e = oyun.el;
@@ -320,7 +320,6 @@ async function insanTur() {
     seritK('sirada2'); bilgiCiz();
     const x = await bekleAksiyon('at');
     if (!oyun || oyun.el !== e) return;
-    if (x.tip === 'geri') { pileCiz(); desteCiz(); continue; }
     const kaynakEl = rackUI.kap.querySelector(`.tas[data-id="${x.id}"]`);
     const olay = at(oyun, x.id);
     if (olay.hata) { hataMesaj(olay.hata); continue; }
@@ -390,7 +389,7 @@ function elHazirla() {
   yerlesim();
   ist = yeniIstaka(ist.sut, ist.satir);
   e.eller[0].forEach((id) => ekle(ist, id));
-  secili = null; ipucuTas = null; ipucuKaynak = null; ipucuAc = false; ipucuGeri = false; ipucuMasa = null; bekleyen = null;
+  secili = null; ipucuTas = null; ipucuKaynak = null; ipucuAc = false; ipucuMasa = null; bekleyen = null;
   bilgiCiz(); pileCiz(); desteCiz(); masaCiz(); rackCiz();
 }
 async function dagitimGoster() {
@@ -556,12 +555,11 @@ function ipucuVer() {
   const h = ipucuHamle(oyun, 0);
   if (!h) return;
   kayit.ipucu--; sakla();
-  ipucuKaynak = null; ipucuTas = null; ipucuAc = false; ipucuGeri = false; ipucuMasa = null;
+  ipucuKaynak = null; ipucuTas = null; ipucuAc = false; ipucuMasa = null;
   if (h.tur === 'cek') { ipucuKaynak = h.kaynak; seritK(h.kaynak === 'atik' ? 'ipucuAtik' : 'ipucuDeste'); }
   else if (h.tur === 'ac') { ipucuAc = true; seritK('ipucuAc'); }
   else if (h.tur === 'koy') { ipucuAc = true; seritK('ipucuKoy'); }
   else if (h.tur === 'isle') { ipucuTas = h.id; ipucuMasa = h.masaIndeks; seritK('ipucuIsle'); }
-  else if (h.tur === 'geri') { ipucuGeri = true; seritK('ipucuGeri'); }
   else { ipucuTas = h.id; seritK('ipucuAt'); }
   desteCiz(); pileCiz(); masaCiz(); rackCiz(); bilgiCiz();
 }
@@ -630,11 +628,16 @@ async function basla() {
   $('#bPer').onclick = () => dizTikla(oyun.el.acilan[0] ? 'per' : 'acis');
   $('#bCift').onclick = () => dizTikla('cift');
   $('#bAc').onclick = acTikla;
-  $('#bGeri').onclick = geriTikla;
   $('#bAt').onclick = () => { if (secili !== null) atmaDene(secili); };
   $('#atikBolge').onclick = () => { if (secili !== null) atmaDene(secili); };
   $('#deste').onclick = () => { if (bekleyen && bekleyen.tur === 'cek') aksiyonVer('deste'); };
-  $('#pile3').onclick = () => { if (bekleyen && bekleyen.tur === 'cek' && oyun.el.atik[3].length && cekIzni()) aksiyonVer('atik'); };
+  $('#pile3').onclick = () => {
+    if (!bekleyen || bekleyen.tur !== 'cek') return;
+    const atik = oyun.el.atik[3];
+    if (!atik.length) return;
+    if (!atikKullanilabilir(oyun, 0, atik[atik.length - 1])) { ses.uyari(); mesaj(t('msjKullanilamaz')); return; }
+    aksiyonVer('atik');
+  };
   $('#acikPerler').addEventListener('click', (ev) => {
     const g = ev.target.closest('.per-grup'); if (!g || secili === null) return;
     isleDene(secili, Number(g.dataset.i));

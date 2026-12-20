@@ -115,7 +115,7 @@ test('ses: uyari.ogg yalnız geçersiz hamlede çalınır (ceza/geçerli seçim/
   assert.ok(cagrilar.length > 0, 'geçersiz hamle çağrısı bulunmalı');
   for (const c of cagrilar) {
     assert.ok(['duz-okey', 'okey101'].includes(c.oyun), `beklenmeyen oyunda uyari: ${c.oyun} ${c.f}:${c.no}`);
-    assert.match(c.satir, /r\.hata|!EG\.izinliAtis/, `${c.oyun}:${c.no} geçersiz hamle değil`);
+    assert.match(c.satir, /r\.hata|!EG\.izinliAtis|!atikKullanilabilir/, `${c.oyun}:${c.no} geçersiz hamle değil`);   // 101: kullanılamayacak atığı almaya çalışmak = geçersiz hamle (20 Ara)
     assert.doesNotMatch(c.satir, /ceza/i, `${c.oyun}:${c.no} ceza olayında uyari çalıyor`);
   }
   for (const oyun of ['pisti', 'batak', 'pis-yedili']) {
