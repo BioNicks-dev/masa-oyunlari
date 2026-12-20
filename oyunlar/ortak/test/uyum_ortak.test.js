@@ -72,9 +72,9 @@ for (const oyun of Object.keys(OYUNLAR)) {
     for (const f of a) assert.ok(readFileSync(join(d, 'ses', f)).equals(readFileSync(join(KOK, 'ortak/ses', f))), f);
   });
 }
-test('ses.js: müzik seviyesi ~0.22, lowpass ~2500 Hz, yavaş açılma, tek kaynak koruması', () => {
+test('ses.js: müzik seviyesi ~0.32, lowpass ~5000 Hz, yavaş açılma, tek kaynak koruması', () => {
   const s = oku(join(KOK, 'ortak/ses.js'));
-  assert.match(s, /MUZIK_SEVIYE = 0\.22/); assert.match(s, /MUZIK_LOWPASS = 2500/); assert.match(s, /MUZIK_ACILIS = 3/);
+  assert.match(s, /MUZIK_SEVIYE = 0\.32/); assert.match(s, /MUZIK_LOWPASS = 5000/); assert.match(s, /MUZIK_ACILIS = 3/);
   assert.match(s, /type = 'lowpass'/); assert.match(s, /muzik\.kaynak\) return false/);
 });
 test('her ses dosyası SES_LISANS.md içinde anılır; müzik 45 sn üzeri değil mi kontrolü: dosya boyutu makul (<1 MB)', () => {

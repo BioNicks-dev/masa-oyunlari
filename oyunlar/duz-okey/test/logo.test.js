@@ -5,7 +5,7 @@ import { dil, SOZLUK } from '../js/dil.js';
 
 const oku = (yol) => readFileSync(new URL(yol, import.meta.url), 'utf8');
 
-test('Okey logosu: path tabanlı SVG, gömülü OFL font (Lilita One), ince kontur', () => {
+test('Okey logosu: path tabanlı SVG, gömülü OFL font (Lilita One), parlak altın dolgu ve kalın koyu kontur', () => {
   const logo = oku('../logo.svg');
   assert.match(logo, /<svg\b/);
   assert.match(logo, /viewBox="0 0 256 112"/);
@@ -15,6 +15,9 @@ test('Okey logosu: path tabanlı SVG, gömülü OFL font (Lilita One), ince kont
   assert.match(logo, /aria-label="Okey"/);
   assert.ok((logo.match(/<path\b/g) || []).length >= 1);
   assert.doesNotMatch(logo, /<text\b/);
+  assert.match(logo, /fill="url\(#okeyLogoGold\)"/);
+  assert.ok((logo.match(/<stop\b/g) || []).length >= 3);
+  assert.match(logo, /stroke="#4a2208" stroke-width="7"/);
   assert.match(oku('../font/LilitaOne-OFL.txt'), /SIL Open Font License/i);
   assert.match(oku('../font/LilitaOne-Regular.woff2').slice(0, 4), /wOF2/);
 });

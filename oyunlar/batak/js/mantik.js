@@ -242,6 +242,7 @@ export function elBitir(oyun) {
   for (let i = 0; i < 4; i++) oyun.toplam[i] += r.delta[i];
   oyun.gecmis.push(r);
   oyun.elNo++;
+  oyun.el.kapandi = true;   // ekrandaki tur numarası bu andan sonra elNo'yu gösterir
   oyun.dagitici = sonraki(oyun.dagitici);
   if (oyun.elNo >= oyun.ayar.elSayisi) {
     oyun.bitti = true;
