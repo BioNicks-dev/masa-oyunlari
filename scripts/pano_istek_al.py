@@ -72,7 +72,8 @@ def main():
         zaman, govde = m.groups()
         is_metni = re.split(r" · onay: ", govde)[0].strip()
         onaylayan = (re.search(r" · onay: (.*)$", govde) or [None, "belirtilmemiş"])[1]
-        oy = oyunlar_of(is_metni)
+        # Oyun(lar) işin başındaki "<oyun>: " kısmından okunur ("Pişti logosu kadar" gibi karşılaştırmalar klasör eklemesin)
+        oy = oyunlar_of(is_metni.split(":", 1)[0]) if ":" in is_metni[:80] else oyunlar_of(is_metni)
         kisa = re.sub(r"[^a-z0-9]+", "-", (oy[0] if oy else "genel")).strip("-")
         ad = f"is/kuyruk/{zaman[:10]}_pano-{zaman[11:].replace(':', '')}-{kisa}.md"
         kanit = f"oyunlar/ekran-goruntuleri/{oy[0] if oy else 'genel'}/pano-{zaman[:10]}-{zaman[11:].replace(':', '')}/*.png"
