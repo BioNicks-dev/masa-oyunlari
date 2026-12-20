@@ -165,7 +165,7 @@ function bilgiCiz() {
   }
   const ih = el.ihale;
   const ihaleMetin = ih.deger ? t('ihaleBilgi', { ad: adi(ih.kazanan), n: ih.deger }) : (ih.enYuksek ? t('ihaleBilgi', { ad: adi(ih.enYuksek.oyuncu), n: ih.enYuksek.deger }) : t('ihaleYok'));
-  $('#elBilgi').innerHTML = `<div>${t('elNo', { a: Math.min(el.evre === 'bitti' ? oyun.elNo : oyun.elNo + 1, oyun.ayar.elSayisi), b: oyun.ayar.elSayisi })} · ${t(seviye())}</div><div class="alt">${ihaleMetin}</div>`;
+  $('#elBilgi').innerHTML = `<div>${t('elNo', { a: Math.min(el.kapandi ? oyun.elNo : oyun.elNo + 1, oyun.ayar.elSayisi), b: oyun.ayar.elSayisi })} · ${t(seviye())}</div><div class="alt">${ihaleMetin}</div>`;
   kozRozetCiz();
   if (kalanRozet) kalanRozet.guncelle(kalanEl(el) + (bekleyenKazanan !== null ? 1 : 0));
   $('#bIpucu').hidden = !(kayit.ipucu > 0);
