@@ -9,3 +9,5 @@
 2026-12-20 kod PR: dal oc/50666709773 (PR'i Claude acar) | # pass 332 # fail 0 
 2026-12-20 kod PR: dal oc/50670163669 (PR'i Claude acar) | # pass 332 # fail 0 
 2026-12-21 kod PR: dal oc/50730384039 (PR'i Claude acar) | # pass 334 # fail 1 
+- 2026-12-21: pis-yedili geri al (reklam) — "Geri al (reklam)" düğmesi main.js'e bağlandı; son insan hamlesi + sonraki bot hamleleri tek kullanımlık geri alınıyor, reklam başarısızsa durum değişmiyor; kanıt: oyunlar/ekran-goruntuleri/ortak/geri-al/pis-yedili*.png.
+2026-12-21 kod PR: dal oc/50889970267 (PR'i Claude acar) | # pass 374 # fail 0 
