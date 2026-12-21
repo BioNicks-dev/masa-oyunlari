@@ -150,7 +150,7 @@ button { font-family: inherit; font-weight: inherit; cursor: pointer; }
 .bilgi-kutu .alt { font-size: .9rem; color: var(--yazi-soluk); }
 .ikonlar { display: flex; gap: 8px; flex: none; }
 .k-sol { grid-area: sol; } .k-ust { grid-area: ust; } .k-sag { grid-area: sag; }
-.k-sol, .k-sag { align-self: center; justify-content: center; }
+.k-sol, .k-sag { align-self: center; justify-content: center; justify-self: center; width: max-content; max-width: 100%; }
 .orta { container-type: size; --rez: 112px; grid-area: orta; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 0; min-width: 0; }
 .alt-bolge { grid-area: alt; display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; }
 .alt-bolge .oyuncu-kutu.yatay { flex-direction: row; gap: 10px; text-align: left; flex-wrap: wrap; justify-content: center; }
@@ -313,6 +313,7 @@ button { font-family: inherit; font-weight: inherit; cursor: pointer; }
   .oyuncu-kutu .av { width: 38px; height: 38px; }
   .orta-ust { min-height: 40px; } .koz-daire { width: 38px; height: 38px; } .koz-buyuk { width: 24px; height: 24px; } .koz-yazi b { font-size: 1.15rem; }
   .sayac { font-size: 1rem; }
+  .k-sol .mini + .mini, .k-sag .mini + .mini { margin-top: calc(var(--kw) * -.74); }
 }
 @media (max-height: 470px) and (max-aspect-ratio: 6/5) {
   #uygulama { --cerceve: 6px; --kg: 36px; --yan: 62px; --kw: 17px; }
@@ -352,7 +353,8 @@ button { font-family: inherit; font-weight: inherit; cursor: pointer; }
 /* alçak yatay ekran (telefon yatay): üst çubuk köşelere yüzer, dikey alan masaya kalır */
 @media (min-aspect-ratio: 6/5) and (max-height: 470px) {
   #uygulama { --kg: min(7vw, 12.5vh); --kw: min(2.6vw, 4.6vh); }
-  #masa { grid-template-rows: auto minmax(0, 1fr) auto; grid-template-areas: "sol ust sag" "sol orta sag" "alt alt alt"; }
+  #masa { grid-template-rows: 48px minmax(0, 1fr) auto; grid-template-areas: "ust ust ust" "sol orta sag" "alt alt alt"; }
+  .k-ust { min-height: 48px; }
   .bar { position: absolute; left: calc(var(--cerceve) + 6px); right: calc(var(--cerceve) + 6px); top: calc(var(--cerceve) + 4px); pointer-events: none; z-index: 6; }
   .bar > * { pointer-events: auto; }
   .orta { --rez: 70px; }
@@ -363,7 +365,6 @@ button { font-family: inherit; font-weight: inherit; cursor: pointer; }
   .k-ust .alt { display: none; }
   .el { min-height: calc(var(--kg) * 1.7); padding-top: 6px; }
 }
-@media (min-aspect-ratio: 6/5) and (max-height: 470px) { .k-sol, .k-sag { align-self: stretch; padding-top: 46px; } }
 
 /* ---- Ana ekran, 360x360 gibi alçak ve kareye yakın ekran: süs öğeleri gizlenir, başlık ve düğmeler küçülür (taşma yok) ---- */
 @media (max-height: 420px) and (max-aspect-ratio: 6/5) {
@@ -374,4 +375,49 @@ button { font-family: inherit; font-weight: inherit; cursor: pointer; }
   #ana .menu { gap: 7px; margin-top: 2px; }
   #ana .menu .dugme { min-height: 44px; padding: 4px 12px; font-size: 1.2rem; }
   #ana .menu .dugme.buyuk { min-height: 52px; font-size: 1.5rem; }
+}
+
+/* Geri al (reklam): masada küçük, yalnız oyuncu sırasında görünür */
+.geri-al-dugme { border: 0; border-radius: 999px; padding: 5px 10px; font: inherit; font-size: .78rem; font-weight: 700; line-height: 1.15; min-height: 0; width: max-content; white-space: nowrap; color: #fff;
+  background: linear-gradient(#7b6cff, #4a3ad6); box-shadow: 0 3px 0 #2e239e, 0 5px 8px rgba(0,0,0,.35); cursor: pointer; z-index: 8; }
+.geri-al-dugme:active { transform: translateY(2px); box-shadow: 0 1px 0 #2e239e; }
+.geri-al-dugme:disabled { opacity: .55; }
+.geri-al-dugme[hidden] { display: none; }
+#masa > .geri-al-dugme { position: absolute; left: 0; right: 0; margin: 0 auto; top: calc(var(--cerceve, 10px) + 8px); }
+
+/* El sonu / oyun sonu özeti kısa ekranlara sığsın: taşma yok */
+@media (max-height: 720px) {
+  .modal-kutu { padding: 12px 14px 14px; gap: 6px; }
+  .modal-kutu .rozet { width: 42px; height: 42px; margin-bottom: -6px; }
+  .modal-kutu h2 { font-size: 1.5rem; }
+  .buyuk-yazi { font-size: 1.15rem; }
+  .modal-kutu .ozet { gap: 4px; }
+  .ozet li { padding: 4px 8px; }
+  .oz-ust { font-size: 1rem; }
+  .oz-puan { font-size: 1.25rem; }
+  .oz-koz-satir { margin-top: -4px; font-size: .95rem; }
+  .oz-alt, .oz-neden { font-size: .95rem; line-height: 1.2; }
+  .toplamlar { font-size: .95rem; gap: 2px 10px; }
+  .modal-kutu .dugme { min-height: 48px; padding: 8px 20px; font-size: 1.25rem; }
+  .tablo th, .tablo td { padding: 3px 6px; }
+  .tablo .buyuk-sayi { font-size: 1.05rem; }
+}
+@media (max-height: 470px) and (min-aspect-ratio: 6/5) {
+  .modal-kutu { width: min(94vw, 760px); padding: 8px 12px 10px; gap: 4px; }
+  .modal-kutu .rozet { width: 28px; height: 28px; margin: 0 auto -4px; }
+  .modal-kutu h2 { font-size: 1.25rem; padding: 0 38px; }
+  .modal-kutu .kapat { width: 34px; height: 34px; right: 6px; top: 6px; }
+  .buyuk-yazi { font-size: .95rem; }
+  .oz-koz-satir { margin: 0; font-size: .8rem; }
+  .modal-kutu .ozet { display: grid; grid-template-columns: 1fr 1fr; gap: 3px 6px; }
+  .ozet li { padding: 3px 6px; border-radius: 8px; border-left-width: 3px; }
+  .oz-ust { font-size: .9rem; }
+  .oz-puan { font-size: 1rem; }
+  .oz-alt, .oz-neden { font-size: .8rem; line-height: 1.1; }
+  .toplamlar { font-size: .8rem; gap: 0 8px; }
+  .toplamlar em { font-size: .75rem; }
+  .modal-kutu .dugme { min-height: 38px; padding: 4px 16px; font-size: 1.05rem; }
+  .tablo th, .tablo td { padding: 1px 4px; font-size: .88rem; }
+  .tablo .buyuk-sayi { font-size: .95rem; }
+  .modal-kutu .not { font-size: .8rem; }
 }

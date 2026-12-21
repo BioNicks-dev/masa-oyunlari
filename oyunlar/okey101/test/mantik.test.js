@@ -320,3 +320,25 @@ test('tıklamada çekilen taş ıstakanın en sağdaki boş yuvasına düşer, y
   assert.match(css, /\.yuva\.parla\s*\{[^}]*animation:\s*yuvaParla/);
   assert.match(css, /@keyframes\s+yuvaParla/);
 });
+
+
+test('geri al: hamle öncesi duruma döner (RNG ve Set dahil), bir kez kullanılır', () => {
+  const o = M.yeniOyun({}, 5); M.elBaslat(o);
+  const { rng, botRng, ...kalan } = o;
+  const once = structuredClone(kalan), r0 = o.rng.durum(), b0 = o.botRng.durum();
+  assert.equal(M.geriAlKaydet(o), true);
+  M.at(o, o.el.eller[o.el.sira][0]);
+  o.rng(); o.botRng();
+  assert.equal(M.geriAlinabilir(o), true);
+  assert.equal(M.geriAl(o, false), false);
+  assert.equal(M.geriAl(o, true), true);
+  assert.deepEqual((({ rng, botRng, ...k }) => k)(o), once);
+  assert.equal(o.rng.durum(), r0); assert.equal(o.botRng.durum(), b0);
+  assert.equal(M.geriAlinabilir(o), false); assert.equal(M.geriAl(o, true), false);
+});
+test('geri al: el bittikten sonra ve temizlenince kullanılamaz', () => {
+  const o = M.yeniOyun({}, 7); M.elBaslat(o); M.geriAlKaydet(o); o.el.bitti = true;
+  assert.equal(M.geriAl(o, true), false); assert.equal(M.geriAlinabilir(o), false);
+  const o2 = M.yeniOyun({}, 7); M.elBaslat(o2); M.geriAlKaydet(o2); M.geriAlTemizle(o2);
+  assert.equal(M.geriAl(o2, true), false);
+});

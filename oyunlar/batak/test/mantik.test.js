@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { yeniOyun, elBaslat, ihaleVer, ihaleSecenekleri, yenidenDagit, kozSec, yasalKartlar, elKazanani, oyna, elPuanla, elBitir, gorunum, guc, kesinHepsi, hepsiniAl } from '../js/mantik.js';
+import { yeniOyun, elBaslat, ihaleVer, ihaleSecenekleri, yenidenDagit, kozSec, yasalKartlar, elKazanani, oyna, elPuanla, elBitir, gorunum, guc, kesinHepsi, hepsiniAl, geriAlKaydet, geriAlinabilir, geriAl, geriAlTemizle } from '../js/mantik.js';
 import { ihaleKarar, kartSec, kozKarar, SEVIYELER, elTahmini } from '../js/bot.js';
 import { botOyunu } from './yardimci.js';
 
@@ -420,4 +420,26 @@ test('tam oyun denetimi (400+ el): her elin kazananı bağımsız hesapla aynı,
       assert.equal(o.toplam.reduce((a, b) => a + b, 0), o.gecmis.reduce((a, r) => a + r.delta.reduce((x, y) => x + y, 0), 0));
     }
   }
+});
+
+
+test('geri al: hamle öncesi duruma döner (RNG ve Set dahil), bir kez kullanılır', () => {
+  const o = yeniOyun({ kozMaca: true }, 5); elBaslat(o);
+  const { rng, botRng, ...kalan } = o;
+  const once = structuredClone(kalan), r0 = o.rng.durum(), b0 = o.botRng.durum();
+  assert.equal(geriAlKaydet(o), true);
+  ihaleVer(o, o.el.ihale.sira, 5);
+  o.rng(); o.botRng();
+  assert.equal(geriAlinabilir(o), true);
+  assert.equal(geriAl(o, false), false);
+  assert.equal(geriAl(o, true), true);
+  assert.deepEqual((({ rng, botRng, ...k }) => k)(o), once);
+  assert.equal(o.rng.durum(), r0); assert.equal(o.botRng.durum(), b0);
+  assert.equal(geriAlinabilir(o), false); assert.equal(geriAl(o, true), false);
+});
+test('geri al: el bittikten sonra ve temizlenince kullanılamaz', () => {
+  const o = yeniOyun({}, 7); elBaslat(o); geriAlKaydet(o); o.el.bitti = true;
+  assert.equal(geriAl(o, true), false); assert.equal(geriAlinabilir(o), false);
+  const o2 = yeniOyun({}, 7); elBaslat(o2); geriAlKaydet(o2); geriAlTemizle(o2);
+  assert.equal(geriAl(o2, true), false);
 });

@@ -366,3 +366,12 @@ button { font-family: inherit; font-weight: inherit; cursor: pointer; }
 
 /* Gösterge animasyonu alçak ekranda (360x360): orta alan çok kısa olduğundan örtü, üst çubuğun altından alt kenara kadar tüm masayı kaplar */
 @media (max-height: 420px) { .gdz { position: fixed; inset: 104px 6px 6px 6px; z-index: 40; background: linear-gradient(var(--masa-zemin-orta), var(--masa-zemin-orta)), #0a0a0a; } }
+
+/* Geri al (reklam): masada küçük, yalnız oyuncu sırasında görünür */
+.geri-al-dugme { border: 0; border-radius: 999px; padding: 5px 10px; font: inherit; font-size: .78rem; font-weight: 700; line-height: 1.15; min-height: 0; width: max-content; white-space: nowrap; color: #fff;
+  background: linear-gradient(#7b6cff, #4a3ad6); box-shadow: 0 3px 0 #2e239e, 0 5px 8px rgba(0,0,0,.35); cursor: pointer; z-index: 8; }
+.geri-al-dugme:active { transform: translateY(2px); box-shadow: 0 1px 0 #2e239e; }
+.geri-al-dugme:disabled { opacity: .55; }
+.geri-al-dugme[hidden] { display: none; }
+#masa > .geri-al-dugme { position: absolute; right: 8px; top: 54px; }
+#masa.minik > .geri-al-dugme { top: 46px; }

@@ -544,9 +544,10 @@ async function ogrCalis(id) {
 async function oyunBaslat() {
   const id = ++oyunId;
   const tp = params.get('tohum'); // hata ayıklama: ?tohum=123
+  if (!(await ogr.gorulduMu())) { await ogrCalis(id); if (id !== oyunId) return; }
+  await platform.araReklam('game_start');     // ara reklam: öğreticiden önce değil, masa açılmadan önce
   oyun = yeniOyun({ hedef: kayit.ayar.hedef }, tp ? Number(tp) : (Date.now() ^ (Math.random() * 1e9)) >>> 0);
   ekran('masa'); modalKapat(); secimBekleyen = null;
-  if (!(await ogr.gorulduMu())) { await ogrCalis(id); if (id !== oyunId) return; oyun = yeniOyun({ hedef: kayit.ayar.hedef }, tp ? Number(tp) : (Date.now() ^ (Math.random() * 1e9)) >>> 0); ekran('masa'); }
   while (!oyun.bitti && id === oyunId) {
     const tamam = await elOyna(id);
     if (!tamam || id !== oyunId) return;

@@ -424,6 +424,7 @@ async function oyunBaslat() {
   await gercekOyun();
 }
 async function gercekOyun() {
+  await platform.araReklam('game_start');     // ara reklam: öğreticiden önce değil, masa açılmadan önce
   const id = ++oyunId; egitimde = false;
   const tp = PARAM.get('tohum');
   oyun = yeniOyun({}, tp ? Number(tp) : (Date.now() ^ (Math.random() * 1e9)) >>> 0);

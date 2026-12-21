@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { yeniOyun, elBaslat, gorunum, cek, at, bitisTuru, bitisTasi, sonrakiEl, yer } from '../js/mantik.js';
+import { yeniOyun, elBaslat, gorunum, cek, at, bitisTuru, bitisTasi, sonrakiEl, yer, geriAlKaydet, geriAlinabilir, geriAl, geriAlTemizle } from '../js/mantik.js';
 import { botCek, botAt, SEVIYELER } from '../js/bot.js';
 import { bolumle, ciftlerMi, SEC_DUZ } from '../js/motor/per.js';
 import { jokerMi, tas } from '../js/motor/tas.js';
@@ -259,4 +259,26 @@ test('tıklamada çekilen taş ıstakanın en sağdaki boş yuvasına düşer, y
   const css = readFileSync(new URL('../okey-ortak.css', import.meta.url), 'utf8');
   assert.match(css, /\.yuva\.parla\s*\{[^}]*animation:\s*yuvaParla/);
   assert.match(css, /@keyframes\s+yuvaParla/);
+});
+
+
+test('geri al: hamle öncesi duruma döner (RNG dahil), bir kez kullanılır', () => {
+  const o = yeniOyun({}, 5); elBaslat(o);
+  const { rng, botRng, ...kalan } = o;
+  const once = structuredClone(kalan), r0 = o.rng.durum(), b0 = o.botRng.durum();
+  assert.equal(geriAlKaydet(o), true);
+  at(o, o.el.eller[o.el.sira][0]);
+  o.rng(); o.botRng();
+  assert.equal(geriAlinabilir(o), true);
+  assert.equal(geriAl(o, false), false);
+  assert.equal(geriAl(o, true), true);
+  assert.deepEqual((({ rng, botRng, ...k }) => k)(o), once);
+  assert.equal(o.rng.durum(), r0); assert.equal(o.botRng.durum(), b0);
+  assert.equal(geriAlinabilir(o), false); assert.equal(geriAl(o, true), false);
+});
+test('geri al: el bittikten sonra ve temizlenince kullanılamaz', () => {
+  const o = yeniOyun({}, 7); elBaslat(o); geriAlKaydet(o); o.el.bitti = true;
+  assert.equal(geriAl(o, true), false); assert.equal(geriAlinabilir(o), false);
+  const o2 = yeniOyun({}, 7); elBaslat(o2); geriAlKaydet(o2); geriAlTemizle(o2);
+  assert.equal(geriAl(o2, true), false);
 });
