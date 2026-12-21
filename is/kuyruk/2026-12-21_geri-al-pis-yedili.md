@@ -1,4 +1,4 @@
-durum: bekliyor
+durum: yapiliyor:oc-50889970267
 oncelik: normal
 uygun: kod
 kaynak: kullanıcı kararı (sohbet, 20 Ara 23:54 ET): ödüllü reklam "son hamleyi geri al" olsun
