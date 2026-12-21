@@ -28,7 +28,12 @@ let ogrOtomatik = false, ogrTrick = 0;     // öğreticide ilk kartı oyuncu oyn
 const beklePesinde = async (kosul, ms = 20000) => { const t0 = Date.now(); while (!kosul() && Date.now() - t0 < ms) await new Promise((r) => setTimeout(r, 100)); };
 /** Öğretici adımı bir oyun olayını beklerken eski balon ekranı kapatmasın: bekleme boyunca gizlenir. */
 const ogrBekle = async (kosul) => { const k = document.querySelector('.ogr-kok'); if (k) k.style.display = 'none'; await beklePesinde(kosul); if (k) k.style.display = ''; };
-const gorunurMu = (sel) => { const e = document.querySelector(sel); return !!e && e.offsetParent !== null; };
+const gorunurMu = (sel) => {
+  const e = document.querySelector(sel);
+  if (!e || e.disabled || e.hidden) return false;
+  const r = e.getBoundingClientRect(), s = getComputedStyle(e);
+  return r.width > 0 && r.height > 0 && s.display !== 'none' && s.visibility !== 'hidden';
+};
 
 /* Koltuklar: 0 sen (alt), 1 sağ, 2 üst, 3 sol. Botların adları/yüzleri seçilen zorluğa ve dile göre gelir (hepsi o seviyede oynar). */
 const YUZLER = { kolay: ['ayse', 'ayse', 'mehmet'], normal: ['riza', 'mehmet', 'ayse'], usta: ['mehmet', 'riza', 'riza'] };
@@ -160,7 +165,7 @@ function bilgiCiz() {
   }
   const ih = el.ihale;
   const ihaleMetin = ih.deger ? t('ihaleBilgi', { ad: adi(ih.kazanan), n: ih.deger }) : (ih.enYuksek ? t('ihaleBilgi', { ad: adi(ih.enYuksek.oyuncu), n: ih.enYuksek.deger }) : t('ihaleYok'));
-  $('#elBilgi').innerHTML = `<div>${t('elNo', { a: Math.min(el.evre === 'bitti' ? oyun.elNo : oyun.elNo + 1, oyun.ayar.elSayisi), b: oyun.ayar.elSayisi })} · ${t(seviye())}</div><div class="alt">${ihaleMetin}</div>`;
+  $('#elBilgi').innerHTML = `<div>${t('elNo', { a: Math.min(el.kapandi ? oyun.elNo : oyun.elNo + 1, oyun.ayar.elSayisi), b: oyun.ayar.elSayisi })} · ${t(seviye())}</div><div class="alt">${ihaleMetin}</div>`;
   kozRozetCiz();
   if (kalanRozet) kalanRozet.guncelle(kalanEl(el) + (bekleyenKazanan !== null ? 1 : 0));
   $('#bIpucu').hidden = !(kayit.ipucu > 0);
@@ -486,7 +491,7 @@ async function elOyna(id) {
         const n = await hepsiAc(0, id);
         if (n === null) return false;
         kutla(Math.min(5, Math.max(2, n)), { yazi: t('hepsiniAcYazi', { n }), sesCal: () => ses.al() });
-        await bekle(1300);
+        await bekle(2600);
         if (id !== oyunId) return false;
         continue;
       }
@@ -502,7 +507,7 @@ async function elOyna(id) {
         const n = await hepsiAc(o, id);
         if (n === null) return false;
         kutla(Math.min(5, Math.max(2, n)), { yazi: t('hepsiniAcYazi', { n }), alt: adi(o), sesCal: () => ses.al() });
-        await bekle(1300);
+        await bekle(2600);
         if (id !== oyunId) return false;
         continue;
       }

@@ -38,7 +38,7 @@ export const SOZLUK = {
     ogr_pisti: ['One card on the table and you match it: PISTI, 10 points.'],
     ogr_bitti: 'Well done! Now play a real game.',
     zorluk: 'Difficulty', kolay: 'Easy', normal: 'Normal', usta: 'Master',
-    hedefPuan: 'Target score', muzik: 'Music', efekt: 'Sound effects', acik: 'On', kapali: 'Off',
+    hedefPuan: 'Target score', muzik: 'Music', efekt: 'Sound effects', dilAd: 'Language', acik: 'On', kapali: 'Off',
     skor: 'Score', sen: 'You', rakip: 'Opponent', hedef: 'Goal {n}',
     sira: 'Your turn! Pick a card.', oynuyor: '{ad} is playing...',
     vale: 'Jack!', pisti: 'PISTI!',
@@ -89,7 +89,7 @@ export const SOZLUK = {
     ogr_pisti: ['Yerde tek kart varken aynısını atarsan: PİŞTİ, 10 puan.'],
     ogr_bitti: 'Aferin! Şimdi gerçek bir oyun oyna.',
     zorluk: 'Zorluk', kolay: 'Kolay', normal: 'Normal', usta: 'Usta',
-    hedefPuan: 'Hedef puan', muzik: 'Müzik', efekt: 'Ses efektleri', acik: 'Açık', kapali: 'Kapalı',
+    hedefPuan: 'Hedef puan', muzik: 'Müzik', efekt: 'Ses efektleri', dilAd: 'Dil', acik: 'Açık', kapali: 'Kapalı',
     skor: 'Skor', sen: 'Sen', rakip: 'Rakip', hedef: 'Hedef {n}',
     sira: 'Sıra sende! Bir kart seç.', oynuyor: '{ad} oynuyor...',
     vale: 'Vale!', pisti: 'PİŞTİ!',
@@ -113,6 +113,12 @@ export const BOT_ISIMLERI = {
   pt: { kolay: 'Vovó Rosa', normal: 'Tio Zé', usta: 'Mestre Raimundo' },
 };
 let dil = 'en';
+/** Oyuncu seçimi (tr/en) varsa o, yoksa portal dili gelir. */
+export function dilSec(secim, portalDil) {
+  const s = String(secim || '').toLowerCase().slice(0, 2);
+  if (s === 'tr' || s === 'en') return s;
+  return String(portalDil || '').toLowerCase().slice(0, 2) || 'en';
+}
 /** Dil kodunu ayarlar: sözlükte ya da bot adlarında olan 2 harfli kod; yoksa 'en'. */
 export function dilAyarla(kod) { const k = String(kod || '').toLowerCase().slice(0, 2); dil = (SOZLUK[k] || BOT_ISIMLERI[k]) ? k : 'en'; if (typeof document !== 'undefined') document.documentElement.lang = dil; return dil; }
 export const aktifDil = () => dil;

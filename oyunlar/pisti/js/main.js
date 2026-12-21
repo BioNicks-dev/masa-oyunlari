@@ -6,7 +6,7 @@ import { botSec } from './bot.js';
 import { kartEl, sembolleriKur, avatarSvg } from './kartcizim.js';
 import { ses, muzikAyarla, muzikDuraklat, efektAyarla } from './pisti_ses.js';
 import { kutla } from './kutlama.js';
-import { t as L, l as LL, dilAyarla, sayfayiCevir, botAdi } from './dil.js';
+import { t as L, l as LL, dilAyarla, dilSec, aktifDil, sayfayiCevir, botAdi } from './dil.js';
 import { platform } from './platform.js';
 
 const $ = (s) => document.querySelector(s);
@@ -14,7 +14,7 @@ const bekle = async (ms) => { await new Promise((r) => setTimeout(r, ms * HIZ));
 const ANAHTAR = 'pisti.v1';
 const HIZ = Number(new URLSearchParams(location.search).get('hiz')) || 1; // test: ?hiz=0.2 bekleme/animasyonu hızlandırır
 
-let kayit = { ayar: { zorluk: 'normal', hedef: 101, ses: true, muzik: true }, istatistik: { oynanan: 0, kazanilan: 0, pisti: 0 }, ipucu: 0 };
+let kayit = { ayar: { zorluk: 'normal', hedef: 101, ses: true, muzik: true, dil: null }, istatistik: { oynanan: 0, kazanilan: 0, pisti: 0 }, ipucu: 0 };
 let oyun = null, oyunId = 0, secimBekleyen = null;
 const RAKIP_TUR = { kolay: 'ayse', normal: 'mehmet', usta: 'riza' };
 const seviyeAdi = () => (RAKIP_TUR[kayit.ayar.zorluk] ? kayit.ayar.zorluk : 'normal');
@@ -46,13 +46,26 @@ function anaCiz() {
 }
 function ayarCiz() {
   document.querySelectorAll('.segment').forEach((g) => {
-    const v = String(kayit.ayar[g.dataset.ayar]);
+    const k = g.dataset.ayar, v = k === 'dil' ? (aktifDil() === 'tr' ? 'tr' : 'en') : String(kayit.ayar[k]);
     g.querySelectorAll('button').forEach((b) => b.classList.toggle('secili', b.dataset.v === v));
   });
+}
+function metinleriYenile() {
+  anaCiz(); kurallarCiz(); demoKur();
+  if (desteR) desteR.dilYenile();
+  if (oyun && oyun.tur) bilgiCiz();
 }
 function ayarBagla() {
   document.querySelectorAll('.segment button').forEach((b) => b.addEventListener('click', () => {
     const k = b.parentElement.dataset.ayar, v = b.dataset.v;
+    if (k === 'dil') {
+      kayit.ayar.dil = v;
+      dilAyarla(v);
+      sayfayiCevir();
+      metinleriYenile();
+      ses.tikla(); ayarCiz(); sakla();
+      return;
+    }
     kayit.ayar[k] = k === 'hedef' ? Number(v) : k === 'ses' || k === 'muzik' ? v === 'true' : v;
     efektAyarla(kayit.ayar.ses); muzikAyarla(kayit.ayar.muzik); muzikCiz(); ses.tikla(); ayarCiz(); sakla();
   }));
@@ -405,7 +418,7 @@ async function basla() {
   const k = await platform.yukle(ANAHTAR);    // 2) tüm kayıt tek storage.get ile okunur
   if (k) kayit = { ...kayit, ...k, ayar: { ...kayit.ayar, ...k.ayar }, istatistik: { ...kayit.istatistik, ...k.istatistik } };
   platform.yuklemeIlerleme(30);
-  dilAyarla(platform.dil()); sayfayiCevir();  // dil: bridge.platform.language (initialize'dan sonra bir kez)
+  dilAyarla(dilSec(kayit.ayar.dil, platform.dil())); sayfayiCevir();  // oyuncu seçimi > portal dili
   sembolleriKur();
   platform.reklamDinle((acik) => muzikDuraklat('reklam', acik));
   platform.duraklatDinle((d) => muzikDuraklat('platform', d));
@@ -416,7 +429,7 @@ async function basla() {
   platform.yuklemeIlerleme(90);
   ayarBagla(); ayarCiz(); anaCiz();
   $('#bOyna').onclick = () => { ses.tikla(); oyunBaslat(); };
-  desteR = desteRozeti({ kok: document.querySelector('.deste-kutu'), sayi: 0, dil: () => platform.dil() });
+  desteR = desteRozeti({ kok: document.querySelector('.deste-kutu'), sayi: 0, dil: aktifDil });
   demoKur(); kurallarCiz();
   $('#bNasil').onclick = () => { ses.tikla(); ogrOyundan = false; ogrBaslat(); };
   $('#bKurallar').onclick = () => { ses.tikla(); ekran('kurallar'); };

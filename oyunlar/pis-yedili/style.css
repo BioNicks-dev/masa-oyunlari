@@ -347,3 +347,68 @@ button { font-family: inherit; font-weight: inherit; cursor: pointer; }
   #ana .menu .dugme { min-height: 44px; padding: 4px 12px; font-size: 1.2rem; }
   #ana .menu .dugme.buyuk { min-height: 52px; font-size: 1.5rem; }
 }
+
+/* ---- Dar dikey ekranlar (375x667, 390x844): deste rozeti ve orta yığın sığsın, rakip kutusuyla çakışmasın ---- */
+@media (max-width: 400px) and (orientation: portrait) {
+  #desteRozetKok .deste-rozet { min-height: 30px; padding: 3px 8px 3px 6px; gap: 4px; font-size: 13px; border-width: 1.5px; }
+  #desteRozetKok .deste-rozet svg { width: 16px; height: 19px; }
+  .yigin-alan { gap: calc(var(--kp) * .25 + 4px); }
+}
+
+/* ---- Alçak ekranlar (844x390 gibi): pencereler sığsın, içerik kırpılmasın ---- */
+@media (max-height: 480px) {
+  #modal { padding: 6px; }
+  .modal-kutu { padding: 8px 12px 10px; gap: 5px; border-radius: 16px; width: min(96vw, 480px); }
+  .modal-kutu .rozet { width: 32px; height: 32px; margin-bottom: -6px; }
+  .modal-kutu h2 { padding: 0 36px; font-size: 1.25rem; line-height: 1.1; }
+  .kapat { width: 32px; height: 32px; right: 6px; top: 6px; border-radius: 10px; }
+  .kapat svg { width: 18px; height: 18px; }
+  .modal-ic { gap: 5px; padding-top: 0; }
+  .modal-kutu .dugme { min-height: 42px; padding: 6px 18px; font-size: 1.15rem; }
+  .modal-kutu .dugme.ikincil { min-height: 38px; padding: 5px 16px; font-size: 1rem; }
+  .modal-kutu .not, .modal-kutu .carpan-not { font-size: .82rem; line-height: 1.2; }
+  .tablo { font-size: .9rem; }
+  .tablo th, .tablo td { padding: 2px 4px; }
+  .tablo th { font-size: .8rem; }
+  .tablo .buyuk-sayi { font-size: 1rem; }
+  .renk-secim { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  .renk-secim button { min-height: 60px; padding: 4px; gap: 1px; border-radius: 12px; font-size: .85rem; box-shadow: 0 3px 0 #aaa; }
+  .renk-secim svg { width: 26px; height: 26px; }
+}
+
+/* ---- Öğretici balonu her ekranda kısa/kompakt düzende (taşmayı önler) ---- */
+body > .ogr-kok .ogr-balon { width: min(340px, calc(100vw - 16px)); padding: 3px 10px 3px; border-width: 2px; border-radius: 12px;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 8px; align-items: end; container-type: inline-size; }
+body > .ogr-kok .ogr-balon .ogr-adim { grid-column: 1; font-size: 12px; margin: 0; line-height: 1.05; align-self: start; }
+body > .ogr-kok .ogr-balon ul { grid-column: 1; font-size: 12px; line-height: 1.06; padding-left: 1.1em; }
+body > .ogr-kok .ogr-balon li + li { margin-top: 0; }
+body > .ogr-kok .ogr-balon .ogr-not { grid-column: 1; font-size: 12px; line-height: 1.1; margin-top: 2px; }
+body > .ogr-kok .ogr-balon .ogr-satir { grid-column: 2; grid-row: 1 / span 3; margin-top: 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: stretch; gap: 3px; }
+body > .ogr-kok .ogr-balon .ogr-dugme { min-height: 40px; min-width: 80px; padding: 4px 14px; font-size: 16px; }
+body > .ogr-kok .ogr-balon .ogr-gec-ic { position: static; min-height: 30px; min-width: 80px; padding: 0 12px; font-size: 14px; border-radius: 9px; }
+@container (max-width: 240px) {
+  .ogr-balon .ogr-satir { grid-column: 1; grid-row: auto; flex-direction: row; justify-content: flex-end; margin-top: 2px; }
+  .ogr-balon .ogr-gec-ic { min-height: 28px; min-width: 64px; padding: 0 10px; font-size: 13px; }
+}
+
+/* ---- Renk seçimi penceresi: tek sıra 4 renk, kısa kutu ---- */
+.modal-kutu:has(.renk-secim) { padding: 8px 12px 10px; gap: 5px; }
+.modal-kutu:has(.renk-secim) h2 { font-size: 1.25rem; }
+.modal-kutu:has(.renk-secim) .renk-secim { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.modal-kutu:has(.renk-secim) .renk-secim button { min-height: 64px; padding: 4px; gap: 1px; border-radius: 12px; font-size: .85rem; box-shadow: 0 3px 0 #aaa; }
+.modal-kutu:has(.renk-secim) .renk-secim svg { width: 26px; height: 26px; }
+
+@media (max-width: 400px) and (orientation: portrait) {
+  .modal-kutu:has(.renk-secim) { padding: 4px 8px 6px; gap: 4px; border-radius: 14px; }
+  .modal-kutu:has(.renk-secim) h2 { font-size: 1rem; padding: 0 30px; }
+  .modal-kutu:has(.renk-secim) .kapat { width: 28px; height: 28px; right: 4px; top: 4px; border-radius: 9px; }
+  .modal-kutu:has(.renk-secim) .kapat svg { width: 16px; height: 16px; }
+  .modal-kutu:has(.renk-secim) .renk-secim { gap: 5px; }
+  .modal-kutu:has(.renk-secim) .renk-secim button { min-height: 44px; padding: 2px; font-size: .7rem; border-radius: 10px; box-shadow: 0 2px 0 #aaa; }
+  .modal-kutu:has(.renk-secim) .renk-secim svg { width: 20px; height: 20px; }
+  body > .ogr-kok .ogr-balon { padding: 2px 8px; column-gap: 6px; }
+  body > .ogr-kok .ogr-balon .ogr-not { display: none; }
+  body > .ogr-kok .ogr-balon .ogr-adim { font-size: 10px; line-height: 1; }
+  body > .ogr-kok .ogr-balon ul { font-size: 10px; line-height: 1; }
+  body > .ogr-kok .ogr-balon .ogr-gec-ic { min-height: 26px; min-width: 60px; padding: 0 8px; font-size: 12px; }
+}

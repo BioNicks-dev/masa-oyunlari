@@ -507,14 +507,16 @@ const OGR_DAGITIMLAR = [
   { el: ['ma9', 'sn2', 'ka13', 'sn12', 'ma3', 'ka4', 'sn8'], ust: 'ku5', cekme: ['sn10', 'ka7', 'ka2'] },   // 4: oynanacak kart yok, desteden çek (ka2 uymaz)
   { el: ['ku9'], ust: 'ku5', sayilar: [3, 2, 4] },                                                 // 5: son kart: eli bitir
 ];
+const ogrKacin = () => [document.querySelector('#elSen'), document.querySelector('#kutu0')];
+const OGR_ENGELLER = ['#skorKutu', '#kutu0', '#kutu1', '#kutu2', '#kutu3', '#bKartlar', '#bIpucu', '#bMuzik', '#bSes', '#bMenu', '#deste', '#atilan', '#elSen'];
 const ogr = ogretici({
   anahtar: 'ogretici_pisyedili', sozluk: OGR_SOZLUK, dil: () => dilKodu(), gecikme: 500,
   adimlar: [
-    { id: 'uydur', metin: 'o1', hedef: ogrYasal, bekle: { olay: 'kart_oynandi' }, hazirla: () => ogrDagit(OGR_DAGITIMLAR[0]) },
-    { id: 'ozel', metin: 'o2', hedef: ogrYasal, bekle: { olay: 'kart_oynandi' }, hazirla: () => ogrDagit(OGR_DAGITIMLAR[1]) },
-    { id: 'vale', metin: 'o3', bekle: { olay: 'kart_oynandi' }, hedef: () => document.querySelector('#modal:not([hidden]) .modal-kutu') || ogrYasal(), hazirla: () => ogrDagit(OGR_DAGITIMLAR[2]) },
-    { id: 'cek', metin: 'o4', hedef: '#deste', bekle: { olay: 'cekildi' }, hazirla: () => ogrDagit(OGR_DAGITIMLAR[3]) },
-    { id: 'bitir', metin: 'o5', hedef: ogrYasal, bekle: { olay: 'kart_oynandi' }, hazirla: () => ogrDagit(OGR_DAGITIMLAR[4]) },
+    { id: 'uydur', metin: 'o1', hedef: ogrYasal, kacin: ogrKacin, engeller: OGR_ENGELLER, bekle: { olay: 'kart_oynandi' }, hazirla: () => ogrDagit(OGR_DAGITIMLAR[0]) },
+    { id: 'ozel', metin: 'o2', hedef: ogrYasal, kacin: ogrKacin, engeller: OGR_ENGELLER, bekle: { olay: 'kart_oynandi' }, hazirla: () => ogrDagit(OGR_DAGITIMLAR[1]) },
+    { id: 'vale', metin: 'o3', bekle: { olay: 'kart_oynandi' }, hedef: () => document.querySelector('#modal:not([hidden]) .modal-kutu') || ogrYasal(), kacin: ogrKacin, engeller: OGR_ENGELLER, hazirla: () => ogrDagit(OGR_DAGITIMLAR[2]) },
+    { id: 'cek', metin: 'o4', hedef: '#deste', kacin: ogrKacin, engeller: OGR_ENGELLER, bekle: { olay: 'cekildi' }, hazirla: () => ogrDagit(OGR_DAGITIMLAR[3]) },
+    { id: 'bitir', metin: 'o5', hedef: ogrYasal, kacin: ogrKacin, engeller: OGR_ENGELLER, bekle: { olay: 'kart_oynandi' }, hazirla: () => ogrDagit(OGR_DAGITIMLAR[4]) },
   ],
   onBitir: async ({ atlandi }) => {
     ogrIzin = null; secimBekleyen = null; $('#deste').classList.remove('parla'); $('#bPas').hidden = true;
