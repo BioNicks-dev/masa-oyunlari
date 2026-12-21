@@ -1,5 +1,4 @@
-durum: bekliyor
-deneme: 1
+durum: bitti
 oncelik: normal
 uygun: kod
 kaynak: kullanıcı (sohbet, 20 Ara 23:45 ET)
@@ -32,3 +31,4 @@ Pişti: Ayarlar ekranına dil seçici ekle (Türkçe / English). Kullanıcı Pla
   - `ana_menu_ingilizce_390x844.png`: `?lang=tr` ile açılıp Ayarlar'da `English` seçildikten sonra ana menü; başlıklar `Play / How to play / Rules / Settings`, demo ve istatistik İngilizce.
   - `ana_menu_ingilizce_1280x720.png`: aynı akışın 1280x720 yatay görünümü.
   - Doğrulama: seçim `pisti.v1` kaydında `ayar.dil: "en"` olarak saklandı; sayfa `?lang=tr` ile yeniden yüklendiğinde portal dili yerine kayıtlı seçim (`en`) kullanıldı.
+- Claude 21 Ara: kod `deneme` dalında (oc/50733085610, 357/357 test). Tur sonunda durum kaydı çakıştığı için elle kapatıldı.

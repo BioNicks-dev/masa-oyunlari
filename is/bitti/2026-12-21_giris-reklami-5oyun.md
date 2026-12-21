@@ -1,4 +1,4 @@
-durum: bekliyor
+durum: bitti
 oncelik: normal
 uygun: kod
 kaynak: kullanıcı kararı (sohbet, 20 Ara 23:50 ET): "her oyuna girişte bir reklam olsun"
@@ -19,3 +19,4 @@ kanit: oyunlar/ekran-goruntuleri/ortak/giris-reklami/*.png
 - Sonuç'ta: her oyunda değişen dosya ve satır.
 
 ## Sonuç
+- Claude 21 Ara: kod `deneme` dalında (oc/50733085610, 357/357 test). Tur sonunda durum kaydı çakıştığı için elle kapatıldı. Gemini kanıt kontrolü: GEÇTİ. 5 oyunda Oyna → araReklam(game_start) → masa.

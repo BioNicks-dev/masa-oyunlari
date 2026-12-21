@@ -1,4 +1,4 @@
-durum: bekliyor
+durum: bitti
 oncelik: normal
 uygun: kod
 kaynak: kullanıcı kararı (sohbet, 20 Ara 23:54 ET): ödüllü reklam "son hamleyi geri al" olsun, ipucu ödülü çok lazım değil
@@ -20,3 +20,4 @@ kanit: oyunlar/ekran-goruntuleri/ortak/geri-al/*.png
 - Sonuç'ta değişen dosyalar ve her oyunda geri almanın neyi kapsadığı.
 
 ## Sonuç
+- Claude 21 Ara: 25 dk süre doldu; yarım. Motor 5 oyunda, ekran bağlantısı yalnız Pişti ve Batak’ta. Kalanı: 2026-12-21_geri-al-{duz-okey,okey101,pis-yedili,pisti-batak}.md
