@@ -1,4 +1,4 @@
-durum: yapiliyor:oc-50901862419
+durum: yapiliyor:oc-50929531468
 oncelik: normal
 uygun: kod
 kaynak: kullanıcı (sohbet, 20 Ara 23:45 ET)
