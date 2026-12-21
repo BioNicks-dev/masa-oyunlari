@@ -74,8 +74,9 @@ jobs:
             [ -f "$F" ] || continue
             M=$(grep -m1 "^model:" "$F" | sed 's/^model: *//'); M=${M:-$MODEL}
             echo "=== $F ($M)"
-            timeout 45m opencode run -m "$M" "AGENTS.md dosyasini oku ve oradaki akisa gore SADECE $F isini yap. Ajan adin: opencode/${M##*/}. git commit ve push yapma; dosya degisikliklerini yapman yeterli, kaydi is akisi yapar. Is dosyasinda 'kanit:' satiri varsa o yola ekran goruntusu uretmeden is bitmis sayilmaz. Isi bitirince Sonuc bolumunu yaz ve durum satirini 'durum: bitti' yap." > /tmp/ajan.log 2>&1
-            KOD=$?
+            # 21 Ara: adim "bash -e" ile kosuyor; sure dolunca (124) tum tur dusuyordu -> kodu yakala, sonraki ise gec
+            KOD=0
+            timeout 45m opencode run -m "$M" "AGENTS.md dosyasini oku ve oradaki akisa gore SADECE $F isini yap. Ajan adin: opencode/${M##*/}. git commit ve push yapma; dosya degisikliklerini yapman yeterli, kaydi is akisi yapar. Is dosyasinda 'kanit:' satiri varsa o yola ekran goruntusu uretmeden is bitmis sayilmaz. Isi bitirince Sonuc bolumunu yaz ve durum satirini 'durum: bitti' yap." > /tmp/ajan.log 2>&1 || KOD=$?
             tail -60 /tmp/ajan.log
             [ "$KOD" = 0 ] || echo "::warning::$F: ajan cikis kodu $KOD (124 = sure doldu)"
             bash /tmp/is_durum.sh "$F" "$KOD"
