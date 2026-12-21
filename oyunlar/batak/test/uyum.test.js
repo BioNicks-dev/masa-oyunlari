@@ -101,7 +101,7 @@ test('ödüllü reklam düğmesi metni reklamı ve ödülü açıkça söyler (T
   assert.match(SOZLUK.tr.reklamDugme, /reklam/i); assert.match(SOZLUK.tr.reklamDugme, /ipucu/i); assert.match(SOZLUK.tr.reklamNot, /reklam/i);
 });
 
-test('geçiş reklamı yalnız doğal duraklarda (oyun sonu / ana menüye dönüş), yerleşim kimlikleri yapılandırmada var, kendi sayaç yok', () => {
+test('geçiş reklamı oyun girişi + doğal duraklarda (oyun sonu / ana menüye dönüş), yerleşim kimlikleri yapılandırmada var, kendi sayaç yok', () => {
   const m = oku(join(KOK, 'js/main.js'));
   const cfg = JSON.parse(oku(join(KOK, 'playgama-bridge-config.json')));
   const kimlikler = cfg.advertisement.interstitial.placements.map((p) => p.id);
@@ -110,7 +110,7 @@ test('geçiş reklamı yalnız doğal duraklarda (oyun sonu / ana menüye dönü
   for (const c of cagrilar) assert.ok(kimlikler.includes(c[1]), 'yapılandırmada yok: ' + c[1]);
   const fnAd = (i) => m.slice(m.lastIndexOf('async function', i), i).match(/async function (\w+)/)[1];
   const gec = cagrilar.map((c) => c[1] + '@' + fnAd(c.index)).sort();
-  assert.deepEqual(gec, ['back_to_menu@anaGit', 'game_end@oyunSonuModal']);
+  assert.deepEqual(gec, ['back_to_menu@anaGit', 'game_end@oyunSonuModal', 'game_start@oyunBaslat', 'hand_end@elSonuModal']);
   assert.doesNotMatch(m, /setInterval\([^)]*[Rr]eklam|reklamSayac|sonReklam|Date\.now\(\)\s*-\s*son/);
 });
 
@@ -137,7 +137,8 @@ test('açılış sırası: bridge.initialize (platform.init) ilk iş, game_ready
 test('ödüllü reklam düğmesi yalnız platform destekliyorsa görünür; ödül yalnız true dönünce verilir', () => {
   const m = oku(join(KOK, 'js/main.js'));
   assert.match(m, /platform\.odulluDestek/);
-  assert.match(m, /if \(await platform\.odulluReklam\(\)\) \{ kayit\.ipucu \+= 3;/);
+  assert.match(m, /ok = await platform\.odulluReklam\(\)/);
+  assert.match(m, /if \(ok && geriAl\(oyun, true\)\)/);
   assert.match(oku(join(KOK, 'js/platform.js')), /s === 'rewarded'/);
 });
 
