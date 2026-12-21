@@ -1,4 +1,5 @@
-durum: yapiliyor:oc-50730384039
+durum: bekliyor
+deneme: 1
 oncelik: normal
 uygun: kod
 kaynak: kullanıcı (sohbet, 20 Ara 23:45 ET)
