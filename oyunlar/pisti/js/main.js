@@ -39,14 +39,17 @@ function geriAlDugmeCiz() {
 }
 async function geriAlTikla() {
   if (geriAlIsliyor || !geriAlHazir || !oyun || !geriAlinabilir(oyun)) return;
+  const id = oyunId;
   geriAlIsliyor = true; geriAlDugmeCiz();
+  platform.oyuncuSirasi(false);   // oyuncunun başlattığı ödüllü reklam; sıra koruması reklamı engellemesin
   let ok = false;
   try { ok = await platform.odulluReklam(); } catch { ok = false; }
-  if (ok && geriAl(oyun, true)) {
+  if (ok && id === oyunId && geriAl(oyun, true)) {
     geriAlHazir = false; geriAlKaydedildi = false;
     hepsiniCiz(); seritYaz(L('sira'));
     document.querySelectorAll('.ipucu').forEach((e) => e.classList.remove('ipucu'));
   }
+  if (id === oyunId) platform.oyuncuSirasi(true);   // geri alma sonrası oyuncu hâlâ kart seçiyor
   geriAlIsliyor = false; geriAlDugmeCiz();
 }
 

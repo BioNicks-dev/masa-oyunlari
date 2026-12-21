@@ -1,4 +1,4 @@
-import { yeniOyun, elBaslat, gorunum, cek, at, bitisTasi, sonrakiEl, yer, gostergeGosterebilir, gostergeGoster } from './mantik.js';
+import { yeniOyun, elBaslat, gorunum, cek, at, bitisTasi, sonrakiEl, yer, gostergeGosterebilir, gostergeGoster, geriAlKaydet, geriAlinabilir, geriAl, geriAlTemizle } from './mantik.js';
 import { botCek, botAt, ipucuHamle } from './bot.js';
 import { tasEl, perTasEl, IKON, modalAc, modalKapat, konfeti, yerlesimHesapla, IstakaUI, bekle, $, dokunmatikMi } from './motor/arayuz.js';
 import * as MS from './motor/masa.js';
@@ -20,10 +20,39 @@ let kayit = { ayar: { zorluk: 'normal', ses: true, muzik: true, hizliDagitim: fa
 let oyun = null, oyunId = 0, bekleyen = null, secili = null, ist = yeniIstaka(11, 2), duraklatildi = false, ipucuTas = null, ipucuKaynak = null, ipucuGost = false;
 let rackUI = null, rozet = null, dagitiliyor = false, og = null, egitimde = false;
 let parlayanYuva = null, parlayanZaman = null;
+let geriAlHazir = false, geriAlKaydedildi = false, geriAlIsliyor = false;
 const OW = { ust: 20, yan: 22, altUst: 200, altYan: 200 };
 const KISILER = { kolay: 'ayse', normal: 'mehmet', usta: 'riza' };
 const SIRA_KISI = ['ayse', 'mehmet', 'riza'];
 const sakla = () => platform.kaydet(ANAHTAR, kayit);
+
+/* ---------- Geri al (reklam ödülü) ---------- */
+function geriAlDugmeCiz() {
+  const b = $('#bGeriAl'); if (!b) return;
+  const e = oyun && oyun.el;
+  const goster = !HIZLI && !!platform.odulluDestek && !egitimde && !oyun?.bitti && !!e && !e.bitti
+    && e.sira === 0 && e.asama === 'cek' && geriAlHazir && geriAlinabilir(oyun) && $('#modal').hidden;
+  b.hidden = !goster; b.disabled = geriAlIsliyor;
+  b.textContent = t('geriAlDugme');
+}
+async function geriAlTikla() {
+  if (geriAlIsliyor || !geriAlHazir || !oyun || !geriAlinabilir(oyun)) return;
+  const id = oyunId;
+  geriAlIsliyor = true; geriAlDugmeCiz();
+  platform.oyuncuSirasi(false);   // oyuncunun başlattığı ödüllü reklam; sıra koruması reklamı engellemesin
+  let ok = false;
+  try { ok = await platform.odulluReklam(); } catch { ok = false; }
+  if (ok && id === oyunId && geriAl(oyun, true)) {
+    geriAlHazir = false; geriAlKaydedildi = false;
+    const r = bekleyen && bekleyen.res; bekleyen = null;
+    secili = null; ipucuTas = null; ipucuKaynak = null; ipucuGost = false;
+    elHazirla();
+    if (r) r(null);
+  } else if (id === oyunId) {
+    platform.oyuncuSirasi(true);
+  }
+  geriAlIsliyor = false; geriAlDugmeCiz();
+}
 
 /** Koltuk 1 sağ, 2 karşı, 3 sol. Seçilen zorluğun kişisi karşıda oturur. */
 function koltukKisi(s) {
@@ -139,6 +168,7 @@ function bilgiCiz() {
   else $('#gostergeBuyuk').innerHTML = '';
   $('#ipucuSay').textContent = kayit.ipucu; $('#bIpucu').classList.toggle('kapali', kayit.ipucu <= 0 || egitimde);
   $('#istaka').classList.toggle('sirada', e.sira === 0 && !e.bitti);
+  geriAlDugmeCiz();
 }
 function pileCiz() {
   if (!oyun || !oyun.el) return;
@@ -243,6 +273,7 @@ async function insanTur() {
     seritK(egitimde && EG.ikinciTur(e) ? 'sirada1d' : 'sirada1'); bilgiCiz();
     const kaynak = await bekleAksiyon('cek');
     if (!oyun || oyun.el !== e) return;
+    if (!egitimde && !HIZLI) { geriAlKaydet(oyun); geriAlKaydedildi = true; geriAlHazir = false; geriAlDugmeCiz(); }
     const kay = kaynak === 'atik' ? $('#pile3') : $('#deste');
     const r = cek(oyun, kaynak);
     ses.cek();
@@ -263,6 +294,8 @@ async function insanTur() {
   if (og) { og.bildir('atti'); if (olay.bitti) og.bildir('bitti'); }
   await ucur(id, baslangic || $('#istaka'), $('#atikBolge'), 240);   // ıstakadaki taşın yerinden atık yere uç
   pileCiz(); desteCiz(); bilgiCiz();
+  if (geriAlKaydedildi && !oyun.bitti && !e.bitti) geriAlHazir = true;
+  geriAlDugmeCiz();
   return olay;
 }
 async function botTur(s) {
@@ -311,18 +344,19 @@ async function dagitimGoster() {
   $('#istaka').style.visibility = ''; rackCiz(); pileCiz();
 }
 async function elOyna(id, ilk) {
+  geriAlTemizle(oyun); geriAlHazir = false; geriAlKaydedildi = false; geriAlIsliyor = false;
   const e = egitimde ? oyun.el : (ilk ? elBaslat(oyun) : sonrakiEl(oyun));
   elHazirla(); seritK();
   window.__okey = { oyun, durum: () => ({ elNo: oyun.elNo, bitti: oyun.bitti }) };
   if (!egitimde) { await dagitimGoster(); if (id !== oyunId) return null; ses.dagit(); }
   await gecikme(400);
-  while (!e.bitti && id === oyunId) {
-    const s = e.sira;
+  while (!oyun.el.bitti && id === oyunId) {
+    const s = oyun.el.sira;
     if (s === 0) await insanTur(); else await botTur(s);
     if (id !== oyunId) return null;
     await beklePause();
   }
-  return e;
+  return oyun.el;
 }
 
 /* ---------- El sonu ---------- */
@@ -356,6 +390,7 @@ function ozetMaddeleri() {
   return m;
 }
 async function elSonuModal() {
+  geriAlHazir = false; geriAlDugmeCiz();
   const e = oyun.el, r = e.sonuc, sonOyun = oyun.bitti;
   const dizi = r.tur === 'bitis' ? kazananDizi(r.kazanan) : '';
   const maddeler = '<ul class="ozet">' + ozetMaddeleri().map((x) => '<li>' + x + '</li>').join('') + '</ul>';
@@ -428,6 +463,7 @@ async function gercekOyun() {
   const id = ++oyunId; egitimde = false;
   const tp = PARAM.get('tohum');
   oyun = yeniOyun({}, tp ? Number(tp) : (Date.now() ^ (Math.random() * 1e9)) >>> 0);
+  geriAlTemizle(oyun); geriAlHazir = false; geriAlKaydedildi = false; geriAlIsliyor = false; geriAlDugmeCiz();
   const hizBaslangic = PARAM.get('baslangic'); if (hizBaslangic) { oyun.ayar.baslangic = Number(hizBaslangic); oyun.skor.fill(Number(hizBaslangic)); }
   modalKapat(); ekran('masa');
   let ilk = true;
@@ -443,7 +479,9 @@ async function gercekOyun() {
   if (id === oyunId) await oyunSonuModal();
 }
 async function anaGit(reklam) {
-  oyunId++; bekleyen = null; egitimde = false; if (og) og.yokEt(); platform.oyuncuSirasi(false); anaCiz(); ekran('ana');
+  oyunId++; bekleyen = null; egitimde = false; if (og) og.yokEt(); platform.oyuncuSirasi(false);
+  geriAlTemizle(oyun); geriAlHazir = false; geriAlKaydedildi = false; geriAlIsliyor = false; geriAlDugmeCiz();
+  anaCiz(); ekran('ana');
   if (reklam) await platform.araReklam('back_to_menu'); // oyun ortasında ana menüye dönüş (doğal durak)
 }
 
@@ -544,6 +582,7 @@ async function basla() {
   $('#bMenu').onclick = menuAc;
   $('#bSkor').onclick = skorTablosu;
   $('#bIpucu').onclick = ipucuVer;
+  $('#bGeriAl').onclick = geriAlTikla;
   const dizTikla = (mod) => { if (!oyun || !oyun.el || dagitiliyor) return; diz(ist, oyun.el.okey, mod, SEC_DUZ); ses.tikla(); secili = null; rackCiz(); if (og) og.bildir('dizildi'); };
   $('#bRenk').onclick = () => dizTikla('renk');
   $('#bSayi').onclick = () => dizTikla('sayi');

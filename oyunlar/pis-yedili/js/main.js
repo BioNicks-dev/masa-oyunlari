@@ -1,4 +1,4 @@
-import { yeniOyun, elBaslat, elKur, oyna, cek, pas, elBitir, gorunum, yasalKartlar, RENKLER } from './mantik.js';
+import { yeniOyun, elBaslat, elKur, oyna, cek, pas, elBitir, gorunum, yasalKartlar, RENKLER, geriAlKaydet, geriAlinabilir, geriAl, geriAlTemizle } from './mantik.js';
 import { karar } from './bot.js';
 import { kartEl, sembolleriKur, avatarSvg, kartIpucuAyarla } from './kartcizim.js';
 import { ses, muzikAyarla, muzikDuraklat, efektAyarla } from './yedili_ses.js';
@@ -20,6 +20,7 @@ const DOKUNMATIK = typeof matchMedia === 'function' && matchMedia('(pointer: coa
 let kayit = { ayar: { zorluk: 'normal', hedef: 100, ses: true, muzik: true, kartIpucu: true }, istatistik: { oynanan: 0, kazanilan: 0, enIyi: 0 }, ipucu: 0 };
 let oyun = null, oyunId = 0, secimBekleyen = null, modalKapatFn = null, desteR = null;
 let ogrIzin = null, ogrBitisFn = null;   // öğretici: oynanabilir kart kısıtı, bitince çözülen söz
+let geriAlHazir = false, geriAlKaydedildi = false, geriAlIsliyor = false;
 
 /* Koltuklar (masanın kenarları): 0 sen (alt), 1 sol, 2 üst, 3 sağ. Yön: 0 -> 1 -> 2 -> 3 ekranda saat yönü. */
 const KOLTUK = [{ tur: 'sen' }, { tur: 'mehmet' }, { tur: 'ayse' }, { tur: 'riza' }];
@@ -36,6 +37,36 @@ const renkSvg = (renk) => `<svg viewBox="0 0 100 100" class="${renk === 'kupa' |
 
 const sakla = () => platform.kaydet(ANAHTAR, kayit);
 
+/* ---------- Geri al (reklam ödülü) ---------- */
+function geriAlDugmeCiz() {
+  const b = $('#bGeriAl'); if (!b) return;
+  const el = oyun && oyun.el;
+  const goster = !!platform.odulluDestek && !ogr.aktif && !oyun?.bitti && !!el && !el.bitti && el.sira === 0
+    && geriAlHazir && geriAlinabilir(oyun) && $('#modal').hidden;
+  b.hidden = !goster; b.disabled = geriAlIsliyor;
+  b.textContent = t('geriAlDugme');
+}
+async function geriAlTikla() {
+  if (geriAlIsliyor || !geriAlHazir || !oyun || !geriAlinabilir(oyun)) return;
+  const id = oyunId;
+  geriAlIsliyor = true; geriAlDugmeCiz();
+  platform.oyuncuSirasi(false);   // oyuncunun başlattığı ödüllü reklam; sıra koruması reklamı engellemesin
+  let ok = false;
+  try { ok = await platform.odulluReklam(); } catch { ok = false; }
+  if (ok && id === oyunId && geriAl(oyun, true)) {
+    geriAlHazir = false; geriAlKaydedildi = false;
+    const iptal = secimBekleyen; secimBekleyen = null;
+    if (iptal) iptal({ tur: 'iptal' }); else { $('#deste').onclick = null; $('#bPas').onclick = null; }
+    insanIpucuTemizle();
+    $('#bPas').hidden = true; $('#deste').classList.remove('parla');
+    seritYaz('');
+    hepsiniCiz(); bilgiCiz();
+  } else if (id === oyunId) {
+    platform.oyuncuSirasi(true);
+  }
+  geriAlIsliyor = false; geriAlDugmeCiz();
+}
+
 /* ---------- Ekranlar ve pencereler ---------- */
 function ekran(ad) { document.querySelectorAll('.ekran').forEach((e) => e.classList.toggle('acik', e.id === ad)); }
 /** Pencere aç. kapat: X düğmesinin yaptığı iş (her pencerede X vardır). */
@@ -43,9 +74,10 @@ function modalAc(html, kapat) {
   $('#modalIc').innerHTML = html; $('#modal').hidden = false;
   modalKapatFn = kapat || modalKapat;
   $('#modal .modal-kutu').scrollTop = 0;
+  geriAlDugmeCiz();
   return $('#modalIc');
 }
-function modalKapat() { $('#modal').hidden = true; modalKapatFn = null; duraklat = false; }
+function modalKapat() { $('#modal').hidden = true; modalKapatFn = null; duraklat = false; geriAlDugmeCiz(); }
 
 function anaCiz() {
   const s = kayit.istatistik;
@@ -168,6 +200,7 @@ function bilgiCiz() {
   $('#skorKutu').innerHTML = `<div>${t('elNo', { a: oyun.elNo + 1 })}</div><div class="alt">${t('hedef', { n: oyun.ayar.hedef })}</div>`;
   $('#bIpucu').hidden = !(kayit.ipucu > 0) || ogr.aktif;
   $('#ipucuSay').textContent = kayit.ipucu;
+  geriAlDugmeCiz();
 }
 function sesCiz() { $('#bSes').innerHTML = kayit.ayar.ses ? SES_ACIK : SES_KAPALI; $('#bSes').classList.toggle('kapali', !kayit.ayar.ses); }
 function muzikCiz() { $('#bMuzik').innerHTML = kayit.ayar.muzik ? MUZIK_ACIK : MUZIK_KAPALI; $('#bMuzik').classList.toggle('kapali', !kayit.ayar.muzik); }
@@ -370,6 +403,13 @@ function insanIpucuTemizle() {
 
 async function insanTur(id) {
   platform.oyuncuSirasi(true);
+  let ilkHamle = true;
+  const geriAlNoktasi = () => {
+    if (!ilkHamle) return;
+    ilkHamle = false;
+    if (ogr.aktif) return;
+    geriAlKaydet(oyun); geriAlKaydedildi = true; geriAlHazir = false; geriAlDugmeCiz();
+  };
   try {
     for (;;) {
       const el = oyun.el, yasal = yasalKartlar(el, 0);
@@ -385,6 +425,7 @@ async function insanTur(id) {
       bilgiCiz();
       const s = await secimBekle();
       if (id !== oyunId) return;
+      if (s.tur === 'iptal') return;
       insanIpucuTemizle();
       $('#bPas').hidden = true; $('#deste').classList.remove('parla');
       if (s.tur === 'oyna') {
@@ -392,15 +433,17 @@ async function insanTur(id) {
         let renk;
         if (kart.deger === 11) { renk = await renkSec(); if (!renk) { continue; } }
         if (id !== oyunId) return;
+        geriAlNoktasi();
         seritYaz('');
         await oynaAnim(0, s.id, renk, s.el.getBoundingClientRect(), id);
         return;
       }
-      if (s.tur === 'pas') { pas(oyun, 0); seritYaz(''); bilgiCiz(); return; }
+      if (s.tur === 'pas') { geriAlNoktasi(); pas(oyun, 0); seritYaz(''); bilgiCiz(); return; }
       if (s.tur === 'cek') {
         if (!cekmeZorunlu && yasal.length) { // atacak kart varken çekilemez
           seritYaz(t('kartVar')); const d = $('#deste'); d.classList.remove('titre'); void d.offsetWidth; d.classList.add('titre'); continue;
         }
+        geriAlNoktasi();
         seritYaz('');
         const olay = cek(oyun, 0);
         await cekAnim(0, olay, id);
@@ -409,7 +452,7 @@ async function insanTur(id) {
         return;
       }
     }
-  } finally { platform.oyuncuSirasi(false); $('#bPas').hidden = true; $('#deste').classList.remove('parla'); }
+  } finally { platform.oyuncuSirasi(false); $('#bPas').hidden = true; $('#deste').classList.remove('parla'); geriAlDugmeCiz(); }
 }
 
 async function botTur(o, id) {
@@ -432,11 +475,18 @@ async function botTur(o, id) {
 
 async function elOyna(id) {
   elBaslat(oyun);
+  geriAlTemizle(oyun); geriAlHazir = false; geriAlKaydedildi = false; geriAlIsliyor = false;
+  window.__pisyedili = { oyun: () => oyun };
   hepsiniCiz(true); ses.dagit();
   await bekle(600);
   while (!oyun.el.bitti && id === oyunId) {
     const o = oyun.el.sira;
-    if (o === 0) await insanTur(id); else await botTur(o, id);
+    if (o === 0) {
+      await insanTur(id);
+      if (id !== oyunId) return false;
+      if (geriAlKaydedildi && oyun.el && !oyun.el.bitti && !oyun.bitti) geriAlHazir = true;
+      geriAlDugmeCiz();
+    } else await botTur(o, id);
     if (id !== oyunId) return false;
     bilgiCiz();
   }
@@ -564,7 +614,10 @@ async function oyunBaslat() {
 
 async function anaGit(reklam) {
   oyunId++; secimBekleyen = null; platform.oyuncuSirasi(false); ogr.yokEt();
+  geriAlHazir = false; geriAlKaydedildi = false; geriAlIsliyor = false;
+  if (oyun) geriAlTemizle(oyun);
   anaCiz(); ekran('ana');
+  geriAlDugmeCiz();
   if (reklam) await platform.araReklam('back_to_menu'); // oyun ortasında ana menüye dönüş (doğal durak)
 }
 
@@ -618,6 +671,7 @@ async function basla() {
   $('#bAyarlar').onclick = () => { ses.tikla(); ayarlarAc(); };
   $('#modalKapat').onclick = () => { ses.tikla(); (modalKapatFn || modalKapat)(); };
   $('#bMenu').onclick = menuAc;
+  $('#bGeriAl').onclick = geriAlTikla;
   $('#bIpucu').onclick = () => {
     if (kayit.ipucu <= 0 || !secimBekleyen) return;
     const d = karar(gorunum(oyun, 0), 'usta', Math.random);

@@ -138,7 +138,7 @@ test('ödüllü reklam düğmesi yalnız platform destekliyorsa görünür; öd�
   const m = oku(join(KOK, 'js/main.js'));
   assert.match(m, /platform\.odulluDestek/);
   assert.match(m, /ok = await platform\.odulluReklam\(\)/);
-  assert.match(m, /if \(ok && geriAl\(oyun, true\)\)/);
+  assert.match(m, /if \(ok && id === oyunId && geriAl\(oyun, true\)\)/);
   assert.match(oku(join(KOK, 'js/platform.js')), /s === 'rewarded'/);
 });
 

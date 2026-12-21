@@ -11,7 +11,7 @@ import { dil, t, uygula } from './dil.js';
 import { ogretici } from './ogretici.js';
 import * as EG from './egitim.js';
 
-const { yeniOyun, elBaslat, sonrakiEl, gorunum, cek, at, ac, isle, perKoy, atikKullanilabilir, acisDene, isleAdaylari, atisCezasi, ciftGecerliMi, yer } = M;
+const { yeniOyun, elBaslat, sonrakiEl, gorunum, cek, at, ac, isle, perKoy, atikKullanilabilir, acisDene, isleAdaylari, atisCezasi, ciftGecerliMi, yer, geriAlKaydet, geriAlinabilir, geriAl, geriAlTemizle } = M;
 
 const ANAHTAR = 'okey101.v2';
 const PARAM = new URLSearchParams(location.search);
@@ -22,10 +22,39 @@ let kayit = { ayar: { zorluk: 'normal', elSayisi: 3, ses: true, muzik: true, hiz
 let oyun = null, oyunId = 0, bekleyen = null, secili = null, ist = yeniIstaka(12, 2), duraklatildi = false, ipucuTas = null, ipucuKaynak = null, ipucuAc = false, ipucuMasa = null;
 let rackUI = null, rozet = null, dagitiliyor = false, og = null, egitimde = false, seritAnahtar = null, ogBitis = null;
 let parlayanYuva = null, parlayanZaman = null;
+let geriAlHazir = false, geriAlKaydedildi = false, geriAlIsliyor = false;
 const OW = { ust: 16, yan: 16, altUst: 200, altYan: 200 };
 const KISILER = { kolay: 'ayse', normal: 'mehmet', usta: 'riza' };
 const SIRA_KISI = ['ayse', 'mehmet', 'riza'];
 const sakla = () => platform.kaydet(ANAHTAR, kayit);
+
+/* ---------- Geri al (reklam ödülü) ---------- */
+function geriAlDugmeCiz() {
+  const b = $('#bGeriAl'); if (!b) return;
+  const e = oyun && oyun.el;
+  const goster = !HIZLI && !!platform.odulluDestek && !egitimde && !dagitiliyor && !oyun?.bitti && !!e && !e.bitti
+    && e.sira === 0 && e.asama === 'cek' && geriAlHazir && geriAlinabilir(oyun) && $('#modal').hidden;
+  b.hidden = !goster; b.disabled = geriAlIsliyor;
+  b.textContent = t('geriAlDugme');
+}
+async function geriAlTikla() {
+  if (geriAlIsliyor || !geriAlHazir || !oyun || !geriAlinabilir(oyun)) return;
+  const id = oyunId;
+  geriAlIsliyor = true; geriAlDugmeCiz();
+  platform.oyuncuSirasi(false);   // oyuncunun başlattığı ödüllü reklam; sıra koruması reklamı engellemesin
+  let ok = false;
+  try { ok = await platform.odulluReklam(); } catch { ok = false; }
+  if (ok && id === oyunId && geriAl(oyun, true)) {
+    geriAlHazir = false; geriAlKaydedildi = false;
+    const r = bekleyen && bekleyen.res; bekleyen = null;
+    secili = null; ipucuTas = null; ipucuKaynak = null; ipucuAc = false; ipucuMasa = null;
+    elHazirla();
+    if (r) r(null);
+  } else if (id === oyunId) {
+    platform.oyuncuSirasi(true);
+  }
+  geriAlIsliyor = false; geriAlDugmeCiz();
+}
 
 function koltukKisi(s) { // koltuk 1 sağ, 2 karşı, 3 sol; seçilen zorluğun kişisi karşıda oturur
   const secilen = SIRA_KISI.indexOf(KISILER[kayit.ayar.zorluk]);
@@ -150,6 +179,7 @@ function bilgiCiz() {
   else $('#gostergeBuyuk').innerHTML = '';
   $('#ipucuSay').textContent = kayit.ipucu; $('#bIpucu').classList.toggle('kapali', kayit.ipucu <= 0 || egitimde);
   $('#istaka').classList.toggle('sirada', e.sira === 0 && !e.bitti);
+  geriAlDugmeCiz();
 }
 function pileCiz() {
   if (!oyun || !oyun.el) return;
@@ -323,6 +353,7 @@ async function insanTur() {
       seritK(egitimde ? 'sirada1d' : 'sirada1'); bilgiCiz();
       const kaynak = await bekleAksiyon('cek');
       if (!oyun || oyun.el !== e) return;
+      if (!egitimde && !HIZLI) { geriAlKaydet(oyun); geriAlKaydedildi = true; geriAlHazir = false; geriAlDugmeCiz(); }
       const kay = kaynak === 'atik' ? $('#pile3') : $('#deste');
       const r = cek(oyun, kaynak); ses.cek();
       await ucur(kaynak === 'atik' ? r.tas : null, kay, $('#istaka'), 300);
@@ -342,6 +373,8 @@ async function insanTur() {
     if (olay.ceza) { mesaj(t('msjCeza')); }
     await ucur(x.id, baslangic || $('#istaka'), $('#atikBolge'), 240);   // ıstakadaki taşın yerinden atık yere uç
     pileCiz(); desteCiz(); masaCiz(); bilgiCiz();
+    if (geriAlKaydedildi && !oyun.bitti && !e.bitti) geriAlHazir = true;
+    geriAlDugmeCiz();
     return olay;
   }
 }
@@ -418,18 +451,19 @@ async function dagitimGoster() {
   $('#istaka').style.visibility = ''; rackCiz(); pileCiz();
 }
 async function elOyna(id, ilk) {
+  geriAlTemizle(oyun); geriAlHazir = false; geriAlKaydedildi = false; geriAlIsliyor = false;
   const e = egitimde ? oyun.el : (ilk ? elBaslat(oyun) : sonrakiEl(oyun));
   elHazirla(); seritK();
   window.__okey = { oyun: () => oyun, yenile: () => { istakayiEsle(); pileCiz(); desteCiz(); masaCiz(); bilgiCiz(); } };
   if (!egitimde) { await dagitimGoster(); if (id !== oyunId) return null; }
   await gecikme(400);
-  while (!e.bitti && id === oyunId) {
-    const s = e.sira;
+  while (!oyun.el.bitti && id === oyunId) {
+    const s = oyun.el.sira;
     if (s === 0 && !HIZLI) await insanTur(); else if (s === 0) await hizliInsanTur(); else await botTur(s);
     if (id !== oyunId) return null;
     await beklePause();
   }
-  return e;
+  return oyun.el;
 }
 
 /* ---------- El sonu ---------- */
@@ -456,10 +490,11 @@ function kazananDizi(s) {
   return son !== undefined ? kap.outerHTML : '';
 }
 async function elSonuModal() {
+  geriAlHazir = false; geriAlDugmeCiz();
   const e = oyun.el, r = e.sonuc, sonOyun = oyun.bitti;
   const maddeler = '<ul class="ozet">' + ozetMaddeleri().map((x) => '<li>' + x + '</li>').join('') + '</ul>';
   let res; const bekle2 = new Promise((x) => { res = x; });
-  const devam = () => { modalKapat(); res(); };
+  const devam = () => { modalKapat(); geriAlDugmeCiz(); res(); };
   const kutu = modalAc(`${IKON.yildiz}<h2>${t('elBitti')}</h2>${maddeler}
     <button class="dugme" id="bDevam" disabled>${sonOyun ? t('sonuc') : t('devam')}</button>
     <button class="dugme ikincil" id="bOdul" ${sonOyun || !platform.odulluDestek ? 'hidden' : ''}>${t('reklamIzle')}</button>`, devam);
@@ -494,9 +529,10 @@ function skorTablosu() {
   for (const g of oyun.gecmis) satir += `<tr><td>${t('elK', g.el)}</td>${g.deltalar.map((d) => `<td class="${d < 0 ? 'iyi' : d > 0 ? 'kotu' : ''}">${isar(d)}</td>`).join('')}</tr>`;
   satir += `<tr class="toplam"><td>${t('toplamCol')}</td>${oyun.skor.map((x) => `<td>${x}</td>`).join('')}</tr>`;
   duraklatildi = true;
-  const kapat = () => { duraklatildi = false; modalKapat(); };
+  const kapat = () => { duraklatildi = false; modalKapat(); geriAlDugmeCiz(); };
   const kutu = modalAc(`<h2>${t('skorTablosu')}</h2><table class="tablo skor-tablo"><tr><th></th>${[0, 1, 2, 3].map((s) => `<th>${ad(s)}</th>`).join('')}</tr>${satir}</table>
     <p class="not">${t('skorNot')}</p><button class="dugme ikincil" id="bTamam">${t('close')}</button>`, kapat);
+  geriAlDugmeCiz();
   kutu.querySelector('#bTamam').onclick = kapat;
 }
 async function bitisKutla(e) {
@@ -522,6 +558,7 @@ async function gercekOyun() {
   const id = ++oyunId; egitimde = false;
   const tp = PARAM.get('tohum');
   oyun = yeniOyun({ elSayisi: Number(PARAM.get('el')) || kayit.ayar.elSayisi }, tp ? Number(tp) : (Date.now() ^ (Math.random() * 1e9)) >>> 0);
+  geriAlTemizle(oyun); geriAlHazir = false; geriAlKaydedildi = false; geriAlIsliyor = false; geriAlDugmeCiz();
   modalKapat(); ekran('masa');
   let ilk = true;
   while (!oyun.bitti && id === oyunId) {
@@ -536,14 +573,18 @@ async function gercekOyun() {
   if (id === oyunId) await oyunSonuModal();
 }
 async function anaGit(reklam) {
-  oyunId++; bekleyen = null; egitimde = false; if (og) og.yokEt(); platform.oyuncuSirasi(false); anaCiz(); ekran('ana');
+  oyunId++; bekleyen = null; egitimde = false; if (og) og.yokEt(); platform.oyuncuSirasi(false);
+  geriAlTemizle(oyun); geriAlHazir = false; geriAlKaydedildi = false; geriAlIsliyor = false; geriAlDugmeCiz();
+  anaCiz(); ekran('ana');
   if (reklam) await platform.araReklam('back_to_menu');
 }
 
 /* ---------- Öğretici ---------- */
 async function egitimOyna(sonrasiOyun) {
   const id = ++oyunId; egitimde = true;
-  oyun = EG.egitimOyunu(); modalKapat(); ekran('masa');
+  oyun = EG.egitimOyunu();
+  geriAlTemizle(oyun); geriAlHazir = false; geriAlKaydedildi = false; geriAlIsliyor = false; geriAlDugmeCiz();
+  modalKapat(); ekran('masa');
   ogBitis = null;
   const bitti = new Promise((r) => { ogBitis = r; });
   elOyna(id, true);
@@ -581,13 +622,14 @@ function ipucuVer() {
 /* ---------- Menü ---------- */
 function menuAc() {
   duraklatildi = true;
-  const devam = () => { duraklatildi = false; modalKapat(); };
+  const devam = () => { duraklatildi = false; modalKapat(); geriAlDugmeCiz(); };
   const kutu = modalAc(`<h2>${t('duraklat')}</h2>
     <button class="dugme" id="bDev">${t('devamEt')}</button>
     <button class="dugme ikincil" id="bSkorM">${t('skorTablosu')}</button>
     <div class="satir"><span>${t('sesEfekt')}</span><div class="segment" id="mSes"><button data-v="true">${t('acik')}</button><button data-v="false">${t('kapali')}</button></div></div>
     <div class="satir"><span>${t('muzik')}</span><div class="segment" id="mMuzik"><button data-v="true">${t('acik')}</button><button data-v="false">${t('kapali')}</button></div></div>
     <button class="dugme ikincil" id="bAnaM">${t('ana')}</button>`, devam);
+  geriAlDugmeCiz();
   const isleT = (id, k) => {
     const g = kutu.querySelector(id);
     const ciz = () => g.querySelectorAll('button').forEach((b) => b.classList.toggle('secili', b.dataset.v === String(kayit.ayar[k])));
@@ -636,6 +678,7 @@ async function basla() {
   $('#bMenu').onclick = menuAc;
   $('#bSkor').onclick = skorTablosu;
   $('#bIpucu').onclick = ipucuVer;
+  $('#bGeriAl').onclick = geriAlTikla;
   const dizTikla = (mod) => { if (!oyun || !oyun.el || dagitiliyor) return; diz(ist, oyun.el.okey, mod, SEC_101); ses.tikla(); secili = null; ipucuAc = false; rackCiz(); };
   $('#bRenk').onclick = () => dizTikla('renk');
   $('#bSayi').onclick = () => dizTikla('sayi');

@@ -384,6 +384,9 @@ button { font-family: inherit; font-weight: inherit; cursor: pointer; }
 .geri-al-dugme:disabled { opacity: .55; }
 .geri-al-dugme[hidden] { display: none; }
 #masa > .geri-al-dugme { position: absolute; left: 0; right: 0; margin: 0 auto; top: calc(var(--cerceve, 10px) + 8px); }
+@media (orientation: portrait) {
+  #masa > .geri-al-dugme { top: calc(var(--cerceve, 10px) + 128px); }   /* üst bilgi ve karşı oyuncu kutusunun altında boş alan */
+}
 
 /* El sonu / oyun sonu özeti kısa ekranlara sığsın: taşma yok */
 @media (max-height: 720px) {

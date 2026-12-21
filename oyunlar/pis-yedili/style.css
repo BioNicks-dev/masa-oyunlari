@@ -354,4 +354,7 @@ button { font-family: inherit; font-weight: inherit; cursor: pointer; }
 .geri-al-dugme:active { transform: translateY(2px); box-shadow: 0 1px 0 #2e239e; }
 .geri-al-dugme:disabled { opacity: .55; }
 .geri-al-dugme[hidden] { display: none; }
-#masa > .geri-al-dugme { position: absolute; left: 0; right: 0; margin: 0 auto; top: 10px; }
+#masa > .geri-al-dugme { position: absolute; left: auto; right: 14px; top: 60px; margin: 0; width: var(--yan); max-width: none; padding: 5px 6px; white-space: normal; text-align: center; }
+@media (min-aspect-ratio: 6/5) {
+  #masa > .geri-al-dugme { right: calc(50% + 73px); top: 14px; width: max-content; padding: 5px 10px; white-space: nowrap; text-align: left; }
+}

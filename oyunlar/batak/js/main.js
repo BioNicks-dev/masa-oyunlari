@@ -45,10 +45,12 @@ function geriAlDugmeCiz() {
 }
 async function geriAlTikla() {
   if (geriAlIsliyor || !geriAlHazir || !oyun || !geriAlinabilir(oyun)) return;
+  const id = oyunId;
   geriAlIsliyor = true; geriAlDugmeCiz();
+  platform.oyuncuSirasi(false);   // oyuncunun başlattığı ödüllü reklam; sıra koruması reklamı engellemesin
   let ok = false;
   try { ok = await platform.odulluReklam(); } catch { ok = false; }
-  if (ok && geriAl(oyun, true)) {
+  if (ok && id === oyunId && geriAl(oyun, true)) {
     geriAlHazir = false; geriAlKaydedildi = false; bekleyenKazanan = null;
     merkez('tahta'); masaCiz(); elCiz(); bilgiCiz();
     const b = $('#bHepsiniAc');
@@ -57,6 +59,7 @@ async function geriAlTikla() {
       b.textContent = t('hepsiniAc', { n }); b.hidden = !kesin;
     }
   }
+  if (id === oyunId) platform.oyuncuSirasi(true);   // geri alma sonrası oyuncu hâlâ kart seçiyor
   geriAlIsliyor = false; geriAlDugmeCiz();
 }
 const beklePesinde = async (kosul, ms = 20000) => { const t0 = Date.now(); while (!kosul() && Date.now() - t0 < ms) await new Promise((r) => setTimeout(r, 100)); };
