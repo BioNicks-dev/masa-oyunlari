@@ -1,4 +1,4 @@
-durum: yapiliyor:oc-50961931392
+durum: bitti
 oncelik: normal
 uygun: kod
 kaynak: kullanıcı (sohbet, 20 Ara 23:45 ET)
@@ -24,7 +24,9 @@ Yalnız `oyunlar/duz-okey/` içinde çalış. Ortak dosya değişirse `ortak/sen
 - Sonuç bölümünde 5 maddenin her biri GEÇTİ/KALDI, düzeltilenler dosya + önce → sonra.
 
 ## Sonuç
-1. **GEÇTİ — Üst üste binme / kırpılma yok.** 6 boyut × 4 ekran (oyun içi, öğretici, el sonu, oyun sonu) = 24 PNG `oyunlar/ekran-goruntuleri/duz-okey/playgama-hazirlik/` altında; `getBoundingClientRect` ölçümüyle kesişen alan 0, kırpılma 0, modal taşması/kaydırması 0. Düzeltmeler:
+1. **GEÇTİ — Üst üste binme / kırpılma yok.** 6 boyut × 4 ekran (oyun içi, öğretici, el sonu, oyun sonu) = 24 PNG + ek uç genişlikler `oyun_ici_360x640.png` ve `oyun_ici_430x932.png` = 26 PNG `oyunlar/ekran-goruntuleri/duz-okey/playgama-hazirlik/` altında. `getBoundingClientRect` ölçümüne üst şerit metinleri (`#kutu0`, `.ad-metin`, `.puan`, `.say-tas`, `#elNo`), geri al düğmesi ve simge düğmeleri dahil; 360–430 px taraması 844 px yükseklikte 1 px, 667 px yükseklikte 5 px adımla TR+EN yapıldı: kesişen alan 0, kırpılma 0, modal taşması/kaydırması 0. Düzeltmeler:
+   - **Denetim düzeltmesi (22 Ara)** — `oyunlar/duz-okey/style.css`: `@media (max-width: 430px)` altında `#masa.geri-acik .ust-serit` grid düzeni (`grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "bilgi ikonlar" "geri geri"; gap: 4px 6px`), `.el-bilgi` bilgi, `.ikonlar` ikonlar, `.geri-al-dugme` geri alanında. Önce: 390x844'te `#elNo` 127–153.9 px iken `#bGeriAl` 141.5–256 px (12.4 px kesişim), 360–406 px'te üst şerit sıkışıyordu → Sonra: `El 1` ile `Geri al (reklam)` kesişimi 0; 360–430 px'te tüm üst şerit metinleri tam okunur.
+   - **Denetim düzeltmesi (22 Ara)** — `oyunlar/duz-okey/style.css`: `@media (max-width: 370px)` altında rakip plakalarında padding/gap daraltıldı, `.ad` 13 px, `.say-tas` min 20 px. Önce: 360x640'ta `Mehmet Abi` → `Mehmet A…` kırpılıyordu → Sonra: adlar tam görünür.
    - `oyunlar/duz-okey/js/main.js`: `geriAlDugmeCiz()` artık `#masa` üzerinde `geri-acik` sınıfını açıp kapatıyor (`$('#masa')?.classList.toggle('geri-acik', goster)`).
    - `oyunlar/duz-okey/style.css`: `@media (max-width: 420px)` altında `#masa.geri-acik .ust-serit` gap 6px, `.el-bilgi .av-kap` gizli, `.geri-al-dugme` padding 4px 7px / font .72rem, `.ikonlar` gap 6px, `.ikon-dugme` 36×36, svg 20×20. Önce: 390x844'te `#kutu0`–`#bGeriAl` kesişiyor, 375x667'de taşıyordu → Sonra: 0 kesişme/taşma.
    - `oyunlar/duz-okey/style.css`: `@media (max-height: 460px) and (orientation: landscape)` ile modal sıkıştırıldı (`#modal` padding 6px; `.modal-kutu` `min(94vw, 680px)`, `max-height: calc(100% - 2px)`, padding 8px 14px 10px; h2 1.25rem; rozet/kapat 30px; `.kazanan-dizi` `--mw: 16px`; `.ozet` 2 sütun 13px/1.25; düğmeler 38/34px). Önce: 844x390 el sonu içeriği 418px > 351px kutu, oyun sonu taşıyordu → Sonra: ikisi de kaydırmadan sığıyor.
@@ -33,7 +35,15 @@ Yalnız `oyunlar/duz-okey/` içinde çalış. Ortak dosya değişirse `ortak/sen
 4. **GEÇTİ — Bridge duraklatma ve ses.** Runtime: pause gelince `#uygulama`/oyun `pointer-events: none`, devam edince eski haline dönüyor; ses kapatma `muzikDuraklat` ile kaynak sayısını 0'a indiriyor, açmada yeniden başlıyor. Davranış `ortak/js/platform.js` ile aynı; ortak dosya değiştirilmedi, senkron gerekmedi.
 5. **GEÇTİ — Ayar ve istatistik kalıcılığı.** Runtime: ayar değişikliği reload sonrası korunuyor; bir el/oyun sonrası istatistik reload sonrası `Oynanan 1 · Kazanılan 1` olarak duruyor. Depolama anahtarı `duzokey.v2`; localStorage/cookie/IndexedDB dışı ek kayıt yok.
 
-**Test:** `cd oyunlar && node --test $(find . -name '*.test.js' -not -path '*/node_modules/*' -not -path './test_paket/*' | sort)` → **391/391 pass, 0 fail** (yeni `oyunlar/duz-okey/test/uyum.test.js` 16 test dahil). Runtime betiği `/tmp/opencode/runtime.mjs`, düzen/kanıt betiği `/tmp/opencode/kanit.mjs`; 24 PNG doğrulandı. Yalnız `oyunlar/duz-okey/` ve kanıt klasörü değişti; commit/push yapılmadı.
+**Test:** `cd oyunlar && node --test $(find . -name '*.test.js' -not -path '*/node_modules/*' -not -path './test_paket/*' | sort)` → **402/402 pass, 0 fail** (`oyunlar/duz-okey/test/uyum.test.js` içinde 430 px grid ve 370 px ad kuralı denetimleri dahil). Düzen/kanıt betiği `/tmp/opencode/kanit.mjs`; 26 PNG ve 360–430 px TR+EN ölçüm taraması doğrulandı. Bu denetim turunda yalnız `oyunlar/duz-okey/style.css`, `oyunlar/duz-okey/test/uyum.test.js` ve kanıt klasörü değişti; commit/push yapılmadı.
 
 ## Denetim (Claude, 21 Ara): yeniden açıldı
 390x844 oyun içinde "Geri al (reklam)" düğmesi üst şeritteki "El 1" yazısının üstüne biniyor (kanit: oyun_ici_390x844.png). Düzelt; 360-430 px genişliklerde düğme görünürken yazı tam okunsun. Ölçüme üst şerit metinlerini de kat. Ekran görüntülerini yenile, Sonuç'a yaz.
+
+
+## Kontrol (gemini-3.8-flash): GECTI
+- Üst üste binme ve kırpılma kontrolü (390x844, 375x667, 412x915, 844x390, 640x640, 1280x720): tamam — Tüm ekran boyutlarında ıstaka, skor panelleri, üst düğmeler, öğretici balonu ('Geç' düğmesi içeride) ve el sonu kutusu sorunsuz, çakışma yok.
+- İlk açılışta varsayılan İngilizce ve ?lang=tr dil desteği: gorulmuyor — Görüntüler Türkçe arayüzü gösteriyor; varsayılan İngilizce açılış ve URL parametresi statik resimlerden doğrulanamıyor.
+- Reklam çağrılarının doğal duraklarda olması ve ödüllü reklam kuralı: gorulmuyor — El sonu kutusunda ödüllü reklam butonu görülüyor ancak reklam tetikleme mantığı ve platform desteği resimden doğrulanamıyor.
+- Bridge duraklatma ve ses kapatma sinyallerine uyum: gorulmuyor — Platform bridge olayları ve sinyal tepkileri ekran görüntülerinden test edilemez.
+- Ayar ve istatistiklerin yeniden yüklemede korunması: gorulmuyor — Kalıcı veri ve localStorage davranışı resimlerden doğrulanamıyor.
