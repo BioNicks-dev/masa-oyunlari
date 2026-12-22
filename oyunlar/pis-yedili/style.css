@@ -362,6 +362,8 @@ button { font-family: inherit; font-weight: inherit; cursor: pointer; }
 /* ---- Alçak yatay ekran: el kartları küçülür, alt oyuncu yataylaşır, orta alan (deste/sıra) sığar ---- */
 @media (min-aspect-ratio: 6/5) and (max-height: 470px) {
   #uygulama { --kg: min(7vw, 12.5vh); }
+  .masa-orta .deste-kolon { flex-direction: row; align-items: center; gap: 4px; }
+  .masa-orta .deste-rozet-kok { flex: none; }
   .alt-bolge .oyuncu-kutu.yatay { flex-direction: row; align-items: center; text-align: left; gap: 8px; padding: 2px 8px 2px 4px; }
   .alt-bolge .oyuncu-kutu.yatay .metin { align-items: flex-start; }
   .alt-bolge .oyuncu-kutu.yatay .av { width: 34px; height: 34px; }

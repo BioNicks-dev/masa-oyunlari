@@ -175,6 +175,11 @@ test('ayar ve istatistik kaydı kaydedilir/yüklenir; ayar değişimleri ve oyun
 test('dar ekranda geri al şeridi, kısa yatayda el sonu/oyun sonu penceresi sıkıştırılır', () => {
   assert.match(main, /\$\('#masa'\)\?\.classList\.toggle\('geri-acik', goster\)/);
   assert.match(css, /@media \(max-width: 420px\) \{[\s\S]*?#masa\.geri-acik \.el-bilgi \.av-kap \{ display: none; \}/);
+  assert.match(css, /@media \(max-width: 430px\) \{[\s\S]*?#masa\.geri-acik \.ust-serit \{[^}]*display: grid;[^}]*grid-template-areas: "bilgi ikonlar" "geri geri"/);
+  assert.match(css, /#masa\.geri-acik \.el-bilgi \{ grid-area: bilgi; \}/);
+  assert.match(css, /#masa\.geri-acik \.ikonlar \{ grid-area: ikonlar; justify-self: end; \}/);
+  assert.match(css, /#masa\.geri-acik \.geri-al-dugme \{ grid-area: geri; justify-self: end; \}/);
+  assert.match(css, /@media \(max-width: 370px\) \{[\s\S]*?#masa\.minik \.plaka-serit \.oyuncu-kutu \.ad \{ font-size: 13px; \}/);
   assert.match(css, /@media \(max-height: 460px\) and \(orientation: landscape\) \{[\s\S]*?\.modal-kutu \{[^}]*max-height: calc\(100% - 2px\)/);
   assert.match(css, /@media \(max-height: 460px\) and \(orientation: landscape\) \{[\s\S]*?\.modal-kutu \.ozet \{[^}]*grid-template-columns: 1fr 1fr/);
 });

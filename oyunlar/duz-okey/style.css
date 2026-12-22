@@ -67,6 +67,19 @@
   #masa.geri-acik .ikon-dugme { width: 36px; height: 36px; }
   #masa.geri-acik .ikon-dugme svg { width: 20px; height: 20px; }
 }
+/* Dar ekranda geri al düğmesi ikinci satıra insin; "Sen" kutusu, "El N" ve simgeler üst satırda okunur kalsın. */
+@media (max-width: 430px) {
+  #masa.geri-acik .ust-serit { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "bilgi ikonlar" "geri geri"; gap: 4px 6px; }
+  #masa.geri-acik .el-bilgi { grid-area: bilgi; }
+  #masa.geri-acik .ikonlar { grid-area: ikonlar; justify-self: end; }
+  #masa.geri-acik .geri-al-dugme { grid-area: geri; justify-self: end; }
+}
+/* 360 px'te rakip adları kesilmesin. */
+@media (max-width: 370px) {
+  #masa.minik .plaka-serit .oyuncu-kutu { padding: 2px 4px; gap: 2px; }
+  #masa.minik .plaka-serit .oyuncu-kutu .ad { font-size: 13px; }
+  #masa.minik .plaka-serit .oyuncu-kutu .say-tas { min-width: 20px; padding: 0 4px; }
+}
 /* Kısa yatay ekranda el sonu / oyun sonu penceresi kaydırmadan sığsın. */
 @media (max-height: 460px) and (orientation: landscape) {
   #modal { padding: 6px; }
