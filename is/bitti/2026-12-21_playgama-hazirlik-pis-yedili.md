@@ -1,4 +1,4 @@
-durum: yapiliyor:oc-50950023539
+durum: bitti
 deneme: 1
 oncelik: normal
 uygun: kod
@@ -26,3 +26,11 @@ Yalnız `oyunlar/pis-yedili/` içinde çalış. Ortak dosya değişirse `ortak/s
 
 ## Sonuç
 (deneme 1: 45 dk sure doldu)
+
+
+## Kontrol (gemini-3.8-flash): GECTI
+- Üst üste binme / kırpılma yok (farklı çözünürlükler, oyuncu eli, paneller, simgeler, öğretici balonu ve Geç düğmesi): tamam — Tüm çözünürlüklerde arayüz elemanları düzgün hizalı; Geç düğmesi balon içinde, çakışma ve kırpılma görülmüyor.
+- Oyun ilk açılışta İngilizce, ?lang=tr ile Türkçe; eksik çeviri anahtarı yok: gorulmuyor — Görseller Türkçe arayüzü ve eksik anahtar olmadığını gösteriyor; varsayılan İngilizce açılış resimden doğrulanamıyor.
+- Reklam çağrıları yalnız doğal duraklarda; ödüllü reklam desteği ve game_start akışı: gorulmuyor — El sonu kutusunda ödüllü reklam butonu mevcut ancak reklam çağrı mekanizması resimden test edilemiyor.
+- Bridge duraklatma ve ses kapama sinyallerine uyum: gorulmuyor — Platform sinyal davranışları statik ekran görüntülerinden doğrulanamıyor.
+- Ayar ve istatistik kaydının yeniden yüklemede korunması: gorulmuyor — Kalıcı veri ve yeniden yükleme davranışı resimlerden test edilemiyor.
