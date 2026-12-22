@@ -347,6 +347,8 @@ button { font-family: inherit; font-weight: inherit; cursor: pointer; }
 @media (max-width: 460px) and (orientation: portrait) {
   .skor-panel { top: auto; bottom: calc(var(--cf) + 6px); }
   .oyuncu .oyuncu-kutu { margin-left: 120px; }
+  /* QA 20 Ara (390x844): el kartları puan paneline biniyordu → eli panelin üstüne kaldır */
+  #elSen { margin-bottom: 58px; }
 }
 @media (max-height: 480px) and (orientation: portrait) {
   #uygulama { --kg: min(22vw, 10vh); }
@@ -354,4 +356,15 @@ button { font-family: inherit; font-weight: inherit; cursor: pointer; }
   .sira-serit { min-height: 1.7em; padding: 2px 14px; font-size: 1rem; }
   .rakip { gap: 4px; padding-top: 0; } .oyuncu { gap: 2px; }
   #elSen { min-height: calc(var(--kg) * 1.45); padding-top: calc(var(--kg) * .2); }
+}
+
+/* Geri al (reklam): masada küçük, yalnız oyuncu sırasında görünür */
+.geri-al-dugme { border: 0; border-radius: 999px; padding: 5px 10px; font: inherit; font-size: .78rem; font-weight: 700; line-height: 1.15; min-height: 0; width: max-content; white-space: nowrap; color: #fff;
+  background: linear-gradient(#7b6cff, #4a3ad6); box-shadow: 0 3px 0 #2e239e, 0 5px 8px rgba(0,0,0,.35); cursor: pointer; z-index: 8; }
+.geri-al-dugme:active { transform: translateY(2px); box-shadow: 0 1px 0 #2e239e; }
+.geri-al-dugme:disabled { opacity: .55; }
+.geri-al-dugme[hidden] { display: none; }
+#masa .geri-al-dugme { position: absolute; left: 0; right: 0; margin: 0 auto; top: calc(var(--cf, 8px) + 10px); }
+@media (orientation: portrait) {
+  #masa .geri-al-dugme { top: calc(var(--cf, 8px) + 78px); }   /* rakip bilgi kutusunun altında, kartların üstünde boş alan */
 }
