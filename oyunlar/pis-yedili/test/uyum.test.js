@@ -110,7 +110,7 @@ test('geçiş reklamı oyun girişi + doğal duraklarda (oyun sonu / ana menüye
   for (const c of cagrilar) assert.ok(kimlikler.includes(c[1]), 'yapılandırmada yok: ' + c[1]);
   const fnAd = (i) => m.slice(m.lastIndexOf('async function', i), i).match(/async function (\w+)/)[1];
   const gec = cagrilar.map((c) => c[1] + '@' + fnAd(c.index)).sort();
-  assert.deepEqual(gec, ['back_to_menu@anaGit', 'game_end@oyunSonuModal', 'game_start@oyunBaslat']);
+  assert.deepEqual(gec, ['back_to_menu@anaGit', 'game_end@oyunSonuModal', 'game_start@oyunBaslat', 'hand_end@elSonuModal']);
   assert.doesNotMatch(m, /setInterval\([^)]*[Rr]eklam|reklamSayac|sonReklam|Date\.now\(\)\s*-\s*son/);
 });
 

@@ -117,15 +117,28 @@ export function balonYerlesim({ vw, vh, kutu: k, bw, bh, bosluk: b = 8, tercih =
     if (gecEngel(x, y)) continue;
     return { x, y, yukseklik: h < bh ? h : null, yer };
   }
-  // hiçbiri tam sığmıyor: daha geniş dikey boşluğa, balonu o boşluğa sığacak kadar küçülterek koy
+  // hiçbiri tam sığmıyor: hedef ile kacin arasındaki (kacin'i dışarıda bırakan) en geniş dikey boşluğa, balonu sığacak kadar küçülterek koy
   const sigdir = (yer) => {
-    const bos = Math.max(0, Math.min(yer === 'ust' ? ust : alt, sinir) - g);
-    let hh = Math.min(h, bos), y = yer === 'ust' ? k.ust - g - hh : k.alt + g;
-    if (kacinEngel(yatay(), y, bw, hh)) {
-      if (yer === 'ust') { const yeniAlt = Math.min(k.ust - g, kacin.ust - 4); hh = Math.max(0, Math.min(hh, yeniAlt - b)); y = yeniAlt - hh; }
-      else { const yeniUst = Math.max(k.alt + g, kacin.alt + 4); hh = Math.max(0, Math.min(hh, vh - b - yeniUst)); y = yeniUst; }
+    const x = yatay(), lo = yer === 'alt' ? k.alt + g : b, hi = yer === 'ust' ? k.ust - g : vh - b;
+    if (hi <= lo) return { yer, hh: 0, y: lo };
+    let parcalar = [{ a: lo, c: hi }];
+    if (kacin && x < kacin.sag + 4 && x + bw > kacin.sol - 4) {
+      const kaA = kacin.ust - 4, kaB = kacin.alt + 4, yeni = [];
+      for (const p of parcalar) {
+        if (kaB <= p.a || kaA >= p.c) { yeni.push(p); continue; }
+        if (kaA > p.a) yeni.push({ a: p.a, c: Math.min(p.c, kaA) });
+        if (kaB < p.c) yeni.push({ a: Math.max(p.a, kaB), c: p.c });
+      }
+      parcalar = yeni;
     }
-    return { yer, hh, y };
+    let en = { yer, hh: 0, y: lo };
+    for (const p of parcalar) {
+      const hh = Math.max(0, Math.min(h, sinir, p.c - p.a));
+      let y = yer === 'alt' ? p.a : p.c - hh;
+      y = kenar(y, b, vh - b - hh);
+      if (hh > en.hh) en = { yer, hh, y };
+    }
+    return en;
   };
   const a1 = sigdir('ust'), a2 = sigdir('alt'), sec = a1.hh > a2.hh ? a1 : a2;
   h = sec.hh;

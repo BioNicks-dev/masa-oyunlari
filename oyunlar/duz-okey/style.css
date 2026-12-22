@@ -58,3 +58,26 @@
 
 @media (max-width: 420px) { .oyuncu-kutu .av { width: 34px; height: 34px; border-width: 2px; } .kucuk-dugme { padding: 6px 8px; font-size: 1rem; } }
 @media (max-height: 460px) { .ust-serit { min-height: 38px; } .ikon-dugme { width: 36px; height: 36px; } .oyuncu-kutu .av { width: 30px; height: 30px; } .oyuncu-kutu .alt { display: none; } .sira-serit { font-size: .9rem; min-height: 1.8em; } .kucuk-dugme { min-height: 34px; } }
+/* Geri al görünürken dar ekranlarda başlık şeridi taşmasın. */
+@media (max-width: 420px) {
+  #masa.geri-acik .ust-serit { gap: 6px; }
+  #masa.geri-acik .el-bilgi .av-kap { display: none; }
+  #masa.geri-acik .geri-al-dugme { padding: 4px 7px; font-size: .72rem; }
+  #masa.geri-acik .ikonlar { gap: 6px; }
+  #masa.geri-acik .ikon-dugme { width: 36px; height: 36px; }
+  #masa.geri-acik .ikon-dugme svg { width: 20px; height: 20px; }
+}
+/* Kısa yatay ekranda el sonu / oyun sonu penceresi kaydırmadan sığsın. */
+@media (max-height: 460px) and (orientation: landscape) {
+  #modal { padding: 6px; }
+  .modal-kutu { width: min(94vw, 680px); max-height: calc(100% - 2px); padding: 8px 14px 10px; gap: 5px; border-radius: 16px; }
+  .modal-kutu h2 { font-size: 1.25rem; margin: 0 34px; }
+  .modal-kutu .rozet { width: 30px; height: 30px; margin: 0 auto -2px; }
+  .modal-x { width: 30px; height: 30px; right: 6px; top: 6px; }
+  .modal-x svg { width: 16px; height: 16px; }
+  .modal-kutu .kazanan-dizi { --mw: 16px; gap: 2px 4px; padding: 3px; border-radius: 8px; }
+  .modal-kutu .ozet { display: grid; grid-template-columns: 1fr 1fr; column-gap: 18px; font-size: 13px; line-height: 1.25; padding-left: 1em; }
+  .modal-kutu .ozet li + li { margin-top: 0; }
+  .modal-kutu .dugme { min-height: 38px; padding: 4px 16px; font-size: 1.05rem; }
+  .modal-kutu .dugme.ikincil { min-height: 34px; font-size: .95rem; }
+}

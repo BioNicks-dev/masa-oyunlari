@@ -81,14 +81,16 @@ export function balonYerlesim({ vw, vh, kutu: k, bw, bh, bosluk: b = 8, tercih =
   const sinir = vh < KUCUK_YUKSEKLIK ? Math.floor(vh * 0.38) : vh - 2 * b;   // alçak ekranda en fazla %38
   let h = Math.min(bh, sinir);
   const gecEngel = (x, y) => gec && x < gec.sag + 4 && x + bw > gec.sol - 4 && y < gec.alt + 4 && y + h > gec.ust - 4;
-  const kacinEngel = (x, y, w = bw, hh = h) => kacin && x < kacin.sag + 4 && x + w > kacin.sol - 4 && y < kacin.alt + 4 && y + hh > kacin.ust - 4;
+  const engeller = kacin ? (Array.isArray(kacin) ? kacin : [kacin]) : [];
+  const kacinTek = engeller.length ? { sol: Math.min(...engeller.map((e) => e.sol)), ust: Math.min(...engeller.map((e) => e.ust)), sag: Math.max(...engeller.map((e) => e.sag)), alt: Math.max(...engeller.map((e) => e.alt)) } : null;
+  const kacinEngel = (x, y, w = bw, hh = h) => engeller.some((e) => x < e.sag + 4 && x + w > e.sol - 4 && y < e.alt + 4 && y + hh > e.ust - 4);
   if (!k) {
     let x = kenar((vw - bw) / 2, b, vw - bw - b), y = kenar((vh - h) / 2, b, vh - h - b), yer = 'orta';
     if (kacinEngel(x, y)) {
-      const ortaY = kenar((kacin.ust + kacin.alt) / 2 - h / 2, b, vh - h - b);
+      const ortaY = kenar((kacinTek.ust + kacinTek.alt) / 2 - h / 2, b, vh - h - b);
       const adaylar = [
-        { x, y: kacin.ust - 4 - h, yer: 'ust' }, { x, y: kacin.alt + 4, yer: 'alt' },
-        { x: kacin.sol - 4 - bw, y: ortaY, yer: 'sol' }, { x: kacin.sag + 4, y: ortaY, yer: 'sag' },
+        { x, y: kacinTek.ust - 4 - h, yer: 'ust' }, { x, y: kacinTek.alt + 4, yer: 'alt' },
+        { x: kacinTek.sol - 4 - bw, y: ortaY, yer: 'sol' }, { x: kacinTek.sag + 4, y: ortaY, yer: 'sag' },
       ].find((p) => p.x >= b && p.x + bw <= vw - b && p.y >= b && p.y + h <= vh - b && !kacinEngel(p.x, p.y));
       if (adaylar) { x = adaylar.x; y = adaylar.y; yer = adaylar.yer; }
     }
@@ -117,15 +119,29 @@ export function balonYerlesim({ vw, vh, kutu: k, bw, bh, bosluk: b = 8, tercih =
     if (gecEngel(x, y)) continue;
     return { x, y, yukseklik: h < bh ? h : null, yer };
   }
-  // hiçbiri tam sığmıyor: daha geniş dikey boşluğa, balonu o boşluğa sığacak kadar küçülterek koy
+  // hiçbiri tam sığmıyor: hedef ile kacin arasındaki (kacin'i dışarıda bırakan) en geniş dikey boşluğa, balonu sığacak kadar küçülterek koy
   const sigdir = (yer) => {
-    const bos = Math.max(0, Math.min(yer === 'ust' ? ust : alt, sinir) - g);
-    let hh = Math.min(h, bos), y = yer === 'ust' ? k.ust - g - hh : k.alt + g;
-    if (kacinEngel(yatay(), y, bw, hh)) {
-      if (yer === 'ust') { const yeniAlt = Math.min(k.ust - g, kacin.ust - 4); hh = Math.max(0, Math.min(hh, yeniAlt - b)); y = yeniAlt - hh; }
-      else { const yeniUst = Math.max(k.alt + g, kacin.alt + 4); hh = Math.max(0, Math.min(hh, vh - b - yeniUst)); y = yeniUst; }
+    const x = yatay(), lo = yer === 'alt' ? k.alt + g : b, hi = yer === 'ust' ? k.ust - g : vh - b;
+    if (hi <= lo) return { yer, hh: 0, y: lo };
+    let parcalar = [{ a: lo, c: hi }];
+    for (const e of engeller) {
+      if (!(x < e.sag + 4 && x + bw > e.sol - 4)) continue;
+      const kaA = e.ust - 4, kaB = e.alt + 4, yeni = [];
+      for (const p of parcalar) {
+        if (kaB <= p.a || kaA >= p.c) { yeni.push(p); continue; }
+        if (kaA > p.a) yeni.push({ a: p.a, c: Math.min(p.c, kaA) });
+        if (kaB < p.c) yeni.push({ a: Math.max(p.a, kaB), c: p.c });
+      }
+      parcalar = yeni;
     }
-    return { yer, hh, y };
+    let en = { yer, hh: 0, y: lo };
+    for (const p of parcalar) {
+      const hh = Math.max(0, Math.min(h, sinir, p.c - p.a));
+      let y = yer === 'alt' ? p.a : p.c - hh;
+      y = kenar(y, b, vh - b - hh);
+      if (hh > en.hh) en = { yer, hh, y };
+    }
+    return en;
   };
   const a1 = sigdir('ust'), a2 = sigdir('alt'), sec = a1.hh > a2.hh ? a1 : a2;
   h = sec.hh;
@@ -195,6 +211,17 @@ export function ogretici(ayar = {}) {
     }
     return k;
   }
+  function kacinKutulari(h) {
+    if (!h) return [];
+    const liste = [].concat(typeof h === 'function' ? h() : h), out = [];
+    for (const x of liste) {
+      const n = typeof x === 'string' ? document.querySelector(x) : x;
+      if (!n || !n.getBoundingClientRect) continue;
+      const r = n.getBoundingClientRect(); if (r.width <= 0 || r.height <= 0) continue;
+      out.push({ sol: r.left, ust: r.top, sag: r.right, alt: r.bottom });
+    }
+    return out;
+  }
   function yerles() {
     if (!el) return;
     const a = adim(); if (!a) return;
@@ -210,8 +237,8 @@ export function ogretici(ayar = {}) {
     } else {
       halka.style.display = 'none'; engel.style.display = 'none';
     }
-    const ka0 = hedefKutu(a.kacin), ka = ka0 && { sol: ka0.sol, ust: ka0.ust, sag: ka0.sag, alt: ka0.alt };
-    const maskeler = maskeAlanlari(vw, vh, k ? [k, ka] : [ka]);
+    const ka = kacinKutulari(a.kacin);
+    const maskeler = maskeAlanlari(vw, vh, k ? [k, ...ka] : ka);
     kutular.forEach((n, i) => { const m = maskeler[i]; if (m) koy(n, m.sol, m.ust, m.sag - m.sol, m.alt - m.ust); else koy(n, 0, 0, 0, 0); });
     // balon: hedefin karşı tarafı (hedef altta ise üst, üstte ise alt; yatayda karşı yan); hedef asla örtülmez
     const olc = () => {

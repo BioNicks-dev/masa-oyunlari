@@ -494,7 +494,8 @@ async function elOyna(id) {
   return id === oyunId;
 }
 
-function elSonuModal(r, sonOyun) {
+async function elSonuModal(r, sonOyun) {
+  if (!sonOyun) await platform.araReklam('hand_end'); // el sonu (doğal durak, oyuncu sırasında değil); sıklığı Bridge belirler
   const enIyi = oyun.toplam.reduce((a, b, i) => (oyun.toplam[i] < oyun.toplam[a] || (oyun.toplam[i] === oyun.toplam[a] && r.delta[i] < r.delta[a]) ? i : a), 0);
   const satirlar = [0, 1, 2, 3].map((i) => {
     const sinif = [i === 0 ? 'ben' : '', i === enIyi ? 'en-iyi' : '', i === r.kazanan ? 'kazanan' : ''].filter(Boolean).join(' ');
@@ -560,13 +561,15 @@ const OGR_DAGITIMLAR = [
 const ogr = ogretici({
   anahtar: 'ogretici_pisyedili', sozluk: OGR_SOZLUK, dil: () => dilKodu(), gecikme: 500,
   adimlar: [
-    { id: 'uydur', metin: 'o1', hedef: ogrYasal, bekle: { olay: 'kart_oynandi' }, hazirla: () => ogrDagit(OGR_DAGITIMLAR[0]) },
-    { id: 'ozel', metin: 'o2', hedef: ogrYasal, bekle: { olay: 'kart_oynandi' }, hazirla: () => ogrDagit(OGR_DAGITIMLAR[1]) },
-    { id: 'vale', metin: 'o3', bekle: { olay: 'kart_oynandi' }, hedef: () => document.querySelector('#modal:not([hidden]) .modal-kutu') || ogrYasal(), hazirla: () => ogrDagit(OGR_DAGITIMLAR[2]) },
-    { id: 'cek', metin: 'o4', hedef: '#deste', bekle: { olay: 'cekildi' }, hazirla: () => ogrDagit(OGR_DAGITIMLAR[3]) },
-    { id: 'bitir', metin: 'o5', hedef: ogrYasal, bekle: { olay: 'kart_oynandi' }, hazirla: () => ogrDagit(OGR_DAGITIMLAR[4]) },
+    { id: 'uydur', metin: 'o1', hedef: ogrYasal, kacin: '.alt-bolge', bekle: { olay: 'kart_oynandi' }, hazirla: () => ogrDagit(OGR_DAGITIMLAR[0]) },
+    { id: 'ozel', metin: 'o2', hedef: ogrYasal, kacin: '.alt-bolge', bekle: { olay: 'kart_oynandi' }, hazirla: () => ogrDagit(OGR_DAGITIMLAR[1]) },
+    { id: 'vale', metin: 'o3', kacin: '.alt-bolge', bekle: { olay: 'kart_oynandi' }, hedef: () => document.querySelector('#modal:not([hidden]) .modal-kutu') || ogrYasal(), hazirla: () => ogrDagit(OGR_DAGITIMLAR[2]) },
+    { id: 'cek', metin: 'o4', hedef: '#deste', kacin: '.alt-bolge', bekle: { olay: 'cekildi' }, hazirla: () => ogrDagit(OGR_DAGITIMLAR[3]) },
+    { id: 'bitir', metin: 'o5', hedef: ogrYasal, kacin: '.alt-bolge', bekle: { olay: 'kart_oynandi' }, hazirla: () => ogrDagit(OGR_DAGITIMLAR[4]) },
   ],
+  onBasla: () => { const s = $('#siraSerit'); if (s) s.hidden = true; $('#uygulama').classList.add('ogr-acik'); },   // öğretici boyunca sıra şeridi balonun gerisinde görünmesin
   onBitir: async ({ atlandi }) => {
+    const s = $('#siraSerit'); if (s) s.hidden = false; $('#uygulama').classList.remove('ogr-acik');
     ogrIzin = null; secimBekleyen = null; $('#deste').classList.remove('parla'); $('#bPas').hidden = true;
     if (!atlandi && oyun && oyun.el && oyun.el.bitti) { etkiYazi(oyun.el.atilan[oyun.el.atilan.length - 1], t('ogrBitti')); await bekle(1500); }
     if (ogrBitisFn) { const f = ogrBitisFn; ogrBitisFn = null; f(); }
@@ -613,7 +616,7 @@ async function oyunBaslat() {
 }
 
 async function anaGit(reklam) {
-  oyunId++; secimBekleyen = null; platform.oyuncuSirasi(false); ogr.yokEt();
+  oyunId++; secimBekleyen = null; platform.oyuncuSirasi(false); ogr.yokEt(); $('#uygulama').classList.remove('ogr-acik');
   geriAlHazir = false; geriAlKaydedildi = false; geriAlIsliyor = false;
   if (oyun) geriAlTemizle(oyun);
   anaCiz(); ekran('ana');

@@ -358,3 +358,43 @@ button { font-family: inherit; font-weight: inherit; cursor: pointer; }
 @media (min-aspect-ratio: 6/5) {
   #masa > .geri-al-dugme { right: calc(50% + 73px); top: 14px; width: max-content; padding: 5px 10px; white-space: nowrap; text-align: left; }
 }
+
+/* ---- Alçak yatay ekran: el kartları küçülür, alt oyuncu yataylaşır, orta alan (deste/sıra) sığar ---- */
+@media (min-aspect-ratio: 6/5) and (max-height: 470px) {
+  #uygulama { --kg: min(7vw, 12.5vh); }
+  .alt-bolge .oyuncu-kutu.yatay { flex-direction: row; align-items: center; text-align: left; gap: 8px; padding: 2px 8px 2px 4px; }
+  .alt-bolge .oyuncu-kutu.yatay .metin { align-items: flex-start; }
+  .alt-bolge .oyuncu-kutu.yatay .av { width: 34px; height: 34px; }
+  .el { padding: calc(var(--kg) * .2) 6px calc(var(--kg) * .12); }
+}
+
+/* Kısa/kare ekranda öğretici açıkken yan rakip yelpazeleri gizlenir: balon panellere binmez */
+@media (max-height: 700px) and (max-aspect-ratio: 6/5) {
+  #uygulama.ogr-acik .k-sol .yelpaze-oyuncu,
+  #uygulama.ogr-acik .k-sag .yelpaze-oyuncu { display: none; }
+}
+
+/* Dar dikey ekranda deste rozeti ve orta yığın daralır: atılan kart yan panele binmez */
+@media (max-width: 430px) and (max-aspect-ratio: 6/5) {
+  .yigin-alan { gap: calc(var(--kp) * .2 + 8px); }
+  .deste-rozet-kok .deste-rozet { font-size: 14px; gap: 6px; padding: 3px 9px 3px 7px; }
+  .deste-rozet-kok .deste-rozet svg { width: 18px; height: 22px; }
+}
+
+/* ---- Alçak yatay ekran: el sonu / oyun sonu penceresi kaydırmadan sığar ---- */
+@media (min-aspect-ratio: 6/5) and (max-height: 470px) {
+  #modal { padding: 6px; }
+  .modal-kutu { width: min(94vw, 680px); max-height: calc(100% - 2px); padding: 8px 14px 10px; gap: 5px; border-radius: 16px; }
+  .modal-kutu h2 { font-size: 1.25rem; padding: 0 34px; }
+  .modal-kutu .rozet { width: 30px; height: 30px; margin: 0 auto -2px; }
+  .kapat { width: 30px; height: 30px; right: 6px; top: 6px; }
+  .kapat svg { width: 16px; height: 16px; }
+  .modal-ic { gap: 5px; }
+  .modal-kutu .tablo { font-size: .95rem; }
+  .modal-kutu .tablo th, .modal-kutu .tablo td { padding: 3px 5px; }
+  .modal-kutu .tablo .buyuk-sayi { font-size: 1.05rem; }
+  .modal-kutu .dugme { min-height: 38px; padding: 4px 16px; font-size: 1.05rem; }
+  .modal-kutu .dugme.ikincil { min-height: 34px; font-size: .95rem; }
+  .modal-kutu .not { font-size: .85rem; }
+  .carpan-not { font-size: .95rem; }
+}

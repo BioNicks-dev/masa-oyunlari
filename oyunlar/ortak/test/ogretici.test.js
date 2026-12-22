@@ -167,6 +167,15 @@ test('balon: kacin alanını (el) örtmez; gerekirse küçülür/üste çekilir'
   }
 });
 
+test('balon: hedef ile el arasındaki boşluğa sığar (koz paneli/el; üstteki dar boşluğa sıkışmaz)', () => {
+  const k = { sol: 5, ust: 59, sag: 370, alt: 395 }, el = { sol: 0, ust: 509, sag: 375, alt: 657 };
+  const r = balonYerlesim({ vw: 375, vh: 667, kutu: k, kacin: el, bw: 340, bh: 111 });
+  const b = balonKutu(r, 340, 111);
+  assert.equal(r.yer, 'alt');
+  assert.ok(r.y >= k.alt && r.y + b.h <= el.ust, JSON.stringify(r));
+  assert.ok(!kesisir(b, k) && !kesisir(b, el), JSON.stringify(r));
+  assert.ok(r.yukseklik == null || r.yukseklik >= 90, 'yükseklik ' + r.yukseklik);
+});
 test('balon: "Geç" düğmesinin altına girmez (yana kayar ya da daralır)', () => {
   const gec = { sol: 290, ust: 8, sag: 352, alt: 52 };
   const r = balonYerlesim({ vw: 360, vh: 800, kutu: { sol: 20, ust: 600, sag: 340, alt: 780 }, bw: 344, bh: 150, gec });

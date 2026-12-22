@@ -34,6 +34,7 @@ function geriAlDugmeCiz() {
     && e.sira === 0 && e.asama === 'cek' && geriAlHazir && geriAlinabilir(oyun) && $('#modal').hidden;
   b.hidden = !goster; b.disabled = geriAlIsliyor;
   b.textContent = t('geriAlDugme');
+  $('#masa')?.classList.toggle('geri-acik', goster);
 }
 async function geriAlTikla() {
   if (geriAlIsliyor || !geriAlHazir || !oyun || !geriAlinabilir(oyun)) return;

@@ -115,8 +115,9 @@ function yerlesim() {
   OW.ust = Math.max(9, Math.min(minik ? 14 : H < 460 ? 16 : 28, Math.floor((merkezW - 4) / (1 + ORAN_UST * (MAX_TAS - 1)))));
   OW.altUst = merkezW - 4;
   if (oyun && oyun.el) elleriCiz(); else bosEller();
-  const k1 = $('.k1'), plakaY = sirali ? 0 : ($('#kutu1').offsetHeight || 70);
-  OW.altYan = Math.max(40, k1.clientHeight - plakaY - 6);
+  const k1 = $('.k1'), k3 = $('.k3');
+  const yanPlaka = Math.max(sirali ? 0 : ($('#kutu1').offsetHeight || 70), sirali ? 0 : ($('#kutu3').offsetHeight || 70));
+  OW.altYan = Math.max(40, Math.min(k1.clientHeight, k3.clientHeight) - yanPlaka - 4);
   OW.yan = Math.max(9, Math.min(Math.floor((yan - (sirali ? 4 : 10)) / 1.38), minik ? 18 : H < 460 ? 16 : 28, Math.floor(OW.altYan / (1 + ORAN_YAN * (MAX_TAS - 1)))));
   if (oyun && oyun.el) elleriCiz(); else bosEller();
   ortaUyarla(); rackCiz(); masaCiz();
@@ -699,8 +700,22 @@ async function basla() {
     const g = ev.target.closest('.per-grup'); if (!g || secili === null) return;
     isleDene(secili, Number(g.dataset.i));
   });
-  window.addEventListener('resize', () => { if ($('#masa').classList.contains('acik')) yerlesim(); });
-  if (window.ResizeObserver) new ResizeObserver(() => { if ($('#masa').classList.contains('acik')) ortaUyarla(); }).observe($('#orta'));
+  let yerlesimBekliyor = 0;
+  const yerlesimIste = () => {
+    if (yerlesimBekliyor) return;
+    yerlesimBekliyor = requestAnimationFrame(() => {
+      yerlesimBekliyor = 0;
+      if ($('#masa').classList.contains('acik')) yerlesim();
+    });
+  };
+  window.addEventListener('resize', yerlesimIste);
+  if (window.ResizeObserver) {
+    new ResizeObserver(() => { if ($('#masa').classList.contains('acik')) ortaUyarla(); }).observe($('#orta'));
+    const serefYenile = new ResizeObserver(yerlesimIste);
+    [$('#siraSerit'), $('#kutu1'), $('#kutu3')].forEach((e) => e && serefYenile.observe(e));
+  }
+  document.fonts?.ready.then(yerlesimIste);
+  document.fonts?.addEventListener?.('loadingdone', yerlesimIste);
 
   [[0, 12, -10, 6], [1, 13, -5, 2], [3, 1, 0, 0], [2, 11, 5, 2], [0, 7, 10, 6]].forEach(([r, s, rot, yo]) => {
     const el = perTasEl({ id: 0, renk: r, sayi: s, joker: false });
