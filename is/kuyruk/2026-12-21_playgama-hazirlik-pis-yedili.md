@@ -1,4 +1,4 @@
-durum: bekliyor
+durum: yapiliyor:oc-50950023539
 deneme: 1
 oncelik: normal
 uygun: kod
