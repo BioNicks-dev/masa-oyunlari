@@ -2,7 +2,7 @@ import * as M from './mantik.js';
 import { botCek, botAc, botIsle, botKoy, botAt, botTurunuOyna, ipucuHamle } from './bot.js';
 import { tasEl, perTasEl, IKON, modalAc, modalKapat, konfeti, yerlesimHesapla, IstakaUI, bekle, $, dokunmatikMi } from './motor/arayuz.js';
 import * as MS from './motor/masa.js';
-import { yeniIstaka, ekle, cikar, araya, tasi, gruplar, diz, yenidenBoyutla } from './motor/istaka.js';
+import { yeniIstaka, ekle, ekleSaga, cikar, araya, tasi, gruplar, diz, yenidenBoyutla } from './motor/istaka.js';
 import { perCoz, SEC_101 } from './motor/per.js';
 import { platform } from './platform.js';
 import { ses, muzikAyarla, muzikDuraklat } from './okey_ses.js';
@@ -11,7 +11,7 @@ import { dil, t, uygula } from './dil.js';
 import { ogretici } from './ogretici.js';
 import * as EG from './egitim.js';
 
-const { yeniOyun, elBaslat, sonrakiEl, gorunum, cek, at, ac, isle, perKoy, atigiGeriVer, acisDene, isleAdaylari, atisCezasi, ciftGecerliMi, yer } = M;
+const { yeniOyun, elBaslat, sonrakiEl, gorunum, cek, at, ac, isle, perKoy, atikKullanilabilir, acisDene, isleAdaylari, atisCezasi, ciftGecerliMi, yer, geriAlKaydet, geriAlinabilir, geriAl, geriAlTemizle } = M;
 
 const ANAHTAR = 'okey101.v2';
 const PARAM = new URLSearchParams(location.search);
@@ -19,12 +19,42 @@ const HIZLI = !!PARAM.get('hizli'), OTO_MODAL = PARAM.get('hizli') === '1';   //
 const MIN_YUVA = 28, MAX_TAS = 22;
 
 let kayit = { ayar: { zorluk: 'normal', elSayisi: 3, ses: true, muzik: true, hizliDagitim: false, dil: null }, istatistik: { oynanan: 0, kazanilan: 0 }, ipucu: 3 };
-let oyun = null, oyunId = 0, bekleyen = null, secili = null, ist = yeniIstaka(12, 2), duraklatildi = false, ipucuTas = null, ipucuKaynak = null, ipucuAc = false, ipucuGeri = false, ipucuMasa = null;
+let oyun = null, oyunId = 0, bekleyen = null, secili = null, ist = yeniIstaka(12, 2), duraklatildi = false, ipucuTas = null, ipucuKaynak = null, ipucuAc = false, ipucuMasa = null;
 let rackUI = null, rozet = null, dagitiliyor = false, og = null, egitimde = false, seritAnahtar = null, ogBitis = null;
+let parlayanYuva = null, parlayanZaman = null;
+let geriAlHazir = false, geriAlKaydedildi = false, geriAlIsliyor = false;
 const OW = { ust: 16, yan: 16, altUst: 200, altYan: 200 };
 const KISILER = { kolay: 'ayse', normal: 'mehmet', usta: 'riza' };
 const SIRA_KISI = ['ayse', 'mehmet', 'riza'];
 const sakla = () => platform.kaydet(ANAHTAR, kayit);
+
+/* ---------- Geri al (reklam ödülü) ---------- */
+function geriAlDugmeCiz() {
+  const b = $('#bGeriAl'); if (!b) return;
+  const e = oyun && oyun.el;
+  const goster = !HIZLI && !!platform.odulluDestek && !egitimde && !dagitiliyor && !oyun?.bitti && !!e && !e.bitti
+    && e.sira === 0 && e.asama === 'cek' && geriAlHazir && geriAlinabilir(oyun) && $('#modal').hidden;
+  b.hidden = !goster; b.disabled = geriAlIsliyor;
+  b.textContent = t('geriAlDugme');
+}
+async function geriAlTikla() {
+  if (geriAlIsliyor || !geriAlHazir || !oyun || !geriAlinabilir(oyun)) return;
+  const id = oyunId;
+  geriAlIsliyor = true; geriAlDugmeCiz();
+  platform.oyuncuSirasi(false);   // oyuncunun başlattığı ödüllü reklam; sıra koruması reklamı engellemesin
+  let ok = false;
+  try { ok = await platform.odulluReklam(); } catch { ok = false; }
+  if (ok && id === oyunId && geriAl(oyun, true)) {
+    geriAlHazir = false; geriAlKaydedildi = false;
+    const r = bekleyen && bekleyen.res; bekleyen = null;
+    secili = null; ipucuTas = null; ipucuKaynak = null; ipucuAc = false; ipucuMasa = null;
+    elHazirla();
+    if (r) r(null);
+  } else if (id === oyunId) {
+    platform.oyuncuSirasi(true);
+  }
+  geriAlIsliyor = false; geriAlDugmeCiz();
+}
 
 function koltukKisi(s) { // koltuk 1 sağ, 2 karşı, 3 sol; seçilen zorluğun kişisi karşıda oturur
   const secilen = SIRA_KISI.indexOf(KISILER[kayit.ayar.zorluk]);
@@ -59,7 +89,6 @@ function butonMetinleri() {
   $('#bSayi').innerHTML = '<span>' + t('dizSayi') + '</span>';
   $('#bPer').innerHTML = '<span class="u">' + t('dizPer') + '</span><span class="k">' + t('dizPerK') + '</span>';
   $('#bCift').innerHTML = '<span>' + t('dizCift') + '</span>';
-  $('#bGeri').innerHTML = IKON.geri + '<span>' + t('geriBirak') + '</span>';
   $('#bAt').innerHTML = IKON.at + '<span>' + t('atDugme') + '</span>';
   if (!oyun || !oyun.el) $('#bAc').innerHTML = '<span>' + t('ac') + '</span>';
   $('#bIpucu').innerHTML = IKON.ipucu + '<i id="ipucuSay"></i>';
@@ -86,8 +115,9 @@ function yerlesim() {
   OW.ust = Math.max(9, Math.min(minik ? 14 : H < 460 ? 16 : 28, Math.floor((merkezW - 4) / (1 + ORAN_UST * (MAX_TAS - 1)))));
   OW.altUst = merkezW - 4;
   if (oyun && oyun.el) elleriCiz(); else bosEller();
-  const k1 = $('.k1'), plakaY = sirali ? 0 : ($('#kutu1').offsetHeight || 70);
-  OW.altYan = Math.max(40, k1.clientHeight - plakaY - 6);
+  const k1 = $('.k1'), k3 = $('.k3');
+  const yanPlaka = Math.max(sirali ? 0 : ($('#kutu1').offsetHeight || 70), sirali ? 0 : ($('#kutu3').offsetHeight || 70));
+  OW.altYan = Math.max(40, Math.min(k1.clientHeight, k3.clientHeight) - yanPlaka - 4);
   OW.yan = Math.max(9, Math.min(Math.floor((yan - (sirali ? 4 : 10)) / 1.38), minik ? 18 : H < 460 ? 16 : 28, Math.floor(OW.altYan / (1 + ORAN_YAN * (MAX_TAS - 1)))));
   if (oyun && oyun.el) elleriCiz(); else bosEller();
   ortaUyarla(); rackCiz(); masaCiz();
@@ -150,12 +180,22 @@ function bilgiCiz() {
   else $('#gostergeBuyuk').innerHTML = '';
   $('#ipucuSay').textContent = kayit.ipucu; $('#bIpucu').classList.toggle('kapali', kayit.ipucu <= 0 || egitimde);
   $('#istaka').classList.toggle('sirada', e.sira === 0 && !e.bitti);
+  geriAlDugmeCiz();
 }
-const cekIzni = () => true;
 function pileCiz() {
   if (!oyun || !oyun.el) return;
   const e = oyun.el;
-  MS.atiklariCiz(e, e.okey, { alinabilir: !!(bekleyen && bekleyen.tur === 'cek'), ipucu: ipucuKaynak === 'atik' });
+  const cekiyor = !!(bekleyen && bekleyen.tur === 'cek');
+  const u = e.atik[3].length ? e.atik[3][e.atik[3].length - 1] : null;
+  const kullanilabilir = !!(cekiyor && u !== null && atikKullanilabilir(oyun, 0, u));
+  MS.atiklariCiz(e, e.okey, { alinabilir: kullanilabilir, ipucu: ipucuKaynak === 'atik' && kullanilabilir });
+  const p3 = $('#pile3');
+  if (p3) {
+    const alinamaz = !!(cekiyor && u !== null && !kullanilabilir);
+    p3.classList.toggle('alinamaz', alinamaz);
+    p3.classList.toggle('soluk', alinamaz);
+    p3.setAttribute('aria-disabled', String(alinamaz));
+  }
 }
 function desteCiz() {
   if (!oyun || !oyun.el) return;
@@ -198,7 +238,18 @@ function rackCiz() {
   const sec = { vurgu: new Set(ipucuTas !== null ? [ipucuTas] : []), isaret: oyun && oyun.el && !dagitiliyor ? isaretler() : new Map() };
   rackUI._sec = sec; rackUI.sec(secili);
   rackUI.ciz(ist, okey, sec);
+  if (parlayanYuva !== null) rackUI.kap.querySelector(`.yuva[data-yuva="${parlayanYuva}"]`)?.classList.add('parla');
   dugmeDurumu();
+}
+/** Yeni çekilen taşın yuvasını kısa süre parlatır. */
+function yuvaParla(i) {
+  if (i == null || i < 0 || !rackUI) return;
+  parlayanYuva = i; clearTimeout(parlayanZaman);
+  rackCiz();
+  parlayanZaman = setTimeout(() => {
+    const eski = parlayanYuva; parlayanYuva = null;
+    rackUI?.kap.querySelector(`.yuva[data-yuva="${eski}"]`)?.classList.remove('parla');
+  }, 700);
 }
 function dugmeDurumu() {
   if (!oyun || !oyun.el) return;
@@ -224,8 +275,6 @@ function dugmeDurumu() {
     bAc.classList.toggle('nabiz', gecerli);
     bAc.classList.toggle('pasif', !gecerli);
   }
-  $('#bGeri').hidden = !(atabilir && e.alinanAtik !== null && !e.bu.aksiyon);
-  $('#bGeri').classList.toggle('nabiz', ipucuGeri);
   $('#bPer').classList.toggle('nabiz', ipucuAc);
   document.querySelectorAll('#acikPerler .per-grup').forEach((g) => {
     const uygun = (atabilir && secili !== null && e.acilan[0] && isleAdaylari(oyun, 0, secili).includes(Number(g.dataset.i))) || ipucuMasa === Number(g.dataset.i);
@@ -239,7 +288,7 @@ function mesaj(metin) {
   const d = document.createElement('div'); d.className = 'mesaj'; d.textContent = metin; $('#masa').appendChild(d);
   setTimeout(() => d.remove(), 2400);
 }
-const HATA_MSJ = { puanAz: 'msjPuanAz', ciftAz: 'msjPuanAz', atikKullan: 'msjAtik', birTasKalmali: 'msjBirTas', perGecersiz: 'msjPerGecersiz', perYok: 'msjPerGecersiz', ciftGecersiz: 'msjPerGecersiz', uymuyor: 'msjUymuyor', per: 'msjUymuyor' };
+const HATA_MSJ = { puanAz: 'msjPuanAz', ciftAz: 'msjPuanAz', atikKullan: 'msjAlinanTas', birTasKalmali: 'msjBirTas', perGecersiz: 'msjPerGecersiz', perYok: 'msjPerGecersiz', ciftGecersiz: 'msjPerGecersiz', uymuyor: 'msjUymuyor', per: 'msjUymuyor' };
 const hataMesaj = (h) => mesaj(t(HATA_MSJ[h] || 'msjPerGecersiz'));
 
 /* ---------- Animasyon ---------- */
@@ -261,7 +310,7 @@ function bekleAksiyon(tur) {
 }
 function aksiyonVer(deger) {
   if (!bekleyen) return false;
-  const r = bekleyen.res; bekleyen = null; ipucuTas = null; ipucuKaynak = null; ipucuAc = false; ipucuGeri = false; ipucuMasa = null; secili = null;
+  const r = bekleyen.res; bekleyen = null; ipucuTas = null; ipucuKaynak = null; ipucuAc = false; ipucuMasa = null; secili = null;
   r(deger); return true;
 }
 function tasTikla(id) { secili = secili === id ? null : id; ses.tikla(); rackCiz(); masaCiz(); }
@@ -296,12 +345,6 @@ function isleDene(id, idx) {
   cikar(ist, id); secili = null; ses.per();
   masaCiz(new Set([r.masa.pid])); bilgiCiz(); rackCiz();
 }
-function geriTikla() {
-  if (!bekleyen || bekleyen.tur !== 'at') return;
-  const e = oyun.el, id = e.alinanAtik;
-  if (id === null || !atigiGeriVer(oyun)) return;
-  cikar(ist, id); secili = null; aksiyonVer({ tip: 'geri' });
-}
 
 async function insanTur() {
   const e = oyun.el;
@@ -311,16 +354,17 @@ async function insanTur() {
       seritK(egitimde ? 'sirada1d' : 'sirada1'); bilgiCiz();
       const kaynak = await bekleAksiyon('cek');
       if (!oyun || oyun.el !== e) return;
+      if (!egitimde && !HIZLI) { geriAlKaydet(oyun); geriAlKaydedildi = true; geriAlHazir = false; geriAlDugmeCiz(); }
       const kay = kaynak === 'atik' ? $('#pile3') : $('#deste');
       const r = cek(oyun, kaynak); ses.cek();
       await ucur(kaynak === 'atik' ? r.tas : null, kay, $('#istaka'), 300);
-      ekle(ist, r.tas); secili = null; pileCiz(); desteCiz(); rackCiz(); bilgiCiz();
+      const yuva = ekleSaga(ist, r.tas);
+      secili = null; pileCiz(); desteCiz(); bilgiCiz(); yuvaParla(yuva);
       if (og) og.bildir('cekti');
     }
     seritK('sirada2'); bilgiCiz();
     const x = await bekleAksiyon('at');
     if (!oyun || oyun.el !== e) return;
-    if (x.tip === 'geri') { pileCiz(); desteCiz(); continue; }
     const kaynakEl = rackUI.kap.querySelector(`.tas[data-id="${x.id}"]`);
     const olay = at(oyun, x.id);
     if (olay.hata) { hataMesaj(olay.hata); continue; }
@@ -330,6 +374,8 @@ async function insanTur() {
     if (olay.ceza) { mesaj(t('msjCeza')); }
     await ucur(x.id, baslangic || $('#istaka'), $('#atikBolge'), 240);   // ıstakadaki taşın yerinden atık yere uç
     pileCiz(); desteCiz(); masaCiz(); bilgiCiz();
+    if (geriAlKaydedildi && !oyun.bitti && !e.bitti) geriAlHazir = true;
+    geriAlDugmeCiz();
     return olay;
   }
 }
@@ -390,7 +436,7 @@ function elHazirla() {
   yerlesim();
   ist = yeniIstaka(ist.sut, ist.satir);
   e.eller[0].forEach((id) => ekle(ist, id));
-  secili = null; ipucuTas = null; ipucuKaynak = null; ipucuAc = false; ipucuGeri = false; ipucuMasa = null; bekleyen = null;
+  secili = null; ipucuTas = null; ipucuKaynak = null; ipucuAc = false; ipucuMasa = null; bekleyen = null;
   bilgiCiz(); pileCiz(); desteCiz(); masaCiz(); rackCiz();
 }
 async function dagitimGoster() {
@@ -406,18 +452,19 @@ async function dagitimGoster() {
   $('#istaka').style.visibility = ''; rackCiz(); pileCiz();
 }
 async function elOyna(id, ilk) {
+  geriAlTemizle(oyun); geriAlHazir = false; geriAlKaydedildi = false; geriAlIsliyor = false;
   const e = egitimde ? oyun.el : (ilk ? elBaslat(oyun) : sonrakiEl(oyun));
   elHazirla(); seritK();
   window.__okey = { oyun: () => oyun, yenile: () => { istakayiEsle(); pileCiz(); desteCiz(); masaCiz(); bilgiCiz(); } };
   if (!egitimde) { await dagitimGoster(); if (id !== oyunId) return null; }
   await gecikme(400);
-  while (!e.bitti && id === oyunId) {
-    const s = e.sira;
+  while (!oyun.el.bitti && id === oyunId) {
+    const s = oyun.el.sira;
     if (s === 0 && !HIZLI) await insanTur(); else if (s === 0) await hizliInsanTur(); else await botTur(s);
     if (id !== oyunId) return null;
     await beklePause();
   }
-  return e;
+  return oyun.el;
 }
 
 /* ---------- El sonu ---------- */
@@ -444,10 +491,11 @@ function kazananDizi(s) {
   return son !== undefined ? kap.outerHTML : '';
 }
 async function elSonuModal() {
+  geriAlHazir = false; geriAlDugmeCiz();
   const e = oyun.el, r = e.sonuc, sonOyun = oyun.bitti;
   const maddeler = '<ul class="ozet">' + ozetMaddeleri().map((x) => '<li>' + x + '</li>').join('') + '</ul>';
   let res; const bekle2 = new Promise((x) => { res = x; });
-  const devam = () => { modalKapat(); res(); };
+  const devam = () => { modalKapat(); geriAlDugmeCiz(); res(); };
   const kutu = modalAc(`${IKON.yildiz}<h2>${t('elBitti')}</h2>${maddeler}
     <button class="dugme" id="bDevam" disabled>${sonOyun ? t('sonuc') : t('devam')}</button>
     <button class="dugme ikincil" id="bOdul" ${sonOyun || !platform.odulluDestek ? 'hidden' : ''}>${t('reklamIzle')}</button>`, devam);
@@ -482,9 +530,10 @@ function skorTablosu() {
   for (const g of oyun.gecmis) satir += `<tr><td>${t('elK', g.el)}</td>${g.deltalar.map((d) => `<td class="${d < 0 ? 'iyi' : d > 0 ? 'kotu' : ''}">${isar(d)}</td>`).join('')}</tr>`;
   satir += `<tr class="toplam"><td>${t('toplamCol')}</td>${oyun.skor.map((x) => `<td>${x}</td>`).join('')}</tr>`;
   duraklatildi = true;
-  const kapat = () => { duraklatildi = false; modalKapat(); };
+  const kapat = () => { duraklatildi = false; modalKapat(); geriAlDugmeCiz(); };
   const kutu = modalAc(`<h2>${t('skorTablosu')}</h2><table class="tablo skor-tablo"><tr><th></th>${[0, 1, 2, 3].map((s) => `<th>${ad(s)}</th>`).join('')}</tr>${satir}</table>
     <p class="not">${t('skorNot')}</p><button class="dugme ikincil" id="bTamam">${t('close')}</button>`, kapat);
+  geriAlDugmeCiz();
   kutu.querySelector('#bTamam').onclick = kapat;
 }
 async function bitisKutla(e) {
@@ -506,9 +555,11 @@ async function oyunBaslat() {
   await gercekOyun();
 }
 async function gercekOyun() {
+  await platform.araReklam('game_start');     // ara reklam: öğreticiden önce değil, masa açılmadan önce
   const id = ++oyunId; egitimde = false;
   const tp = PARAM.get('tohum');
   oyun = yeniOyun({ elSayisi: Number(PARAM.get('el')) || kayit.ayar.elSayisi }, tp ? Number(tp) : (Date.now() ^ (Math.random() * 1e9)) >>> 0);
+  geriAlTemizle(oyun); geriAlHazir = false; geriAlKaydedildi = false; geriAlIsliyor = false; geriAlDugmeCiz();
   modalKapat(); ekran('masa');
   let ilk = true;
   while (!oyun.bitti && id === oyunId) {
@@ -523,14 +574,18 @@ async function gercekOyun() {
   if (id === oyunId) await oyunSonuModal();
 }
 async function anaGit(reklam) {
-  oyunId++; bekleyen = null; egitimde = false; if (og) og.yokEt(); platform.oyuncuSirasi(false); anaCiz(); ekran('ana');
+  oyunId++; bekleyen = null; egitimde = false; if (og) og.yokEt(); platform.oyuncuSirasi(false);
+  geriAlTemizle(oyun); geriAlHazir = false; geriAlKaydedildi = false; geriAlIsliyor = false; geriAlDugmeCiz();
+  anaCiz(); ekran('ana');
   if (reklam) await platform.araReklam('back_to_menu');
 }
 
 /* ---------- Öğretici ---------- */
 async function egitimOyna(sonrasiOyun) {
   const id = ++oyunId; egitimde = true;
-  oyun = EG.egitimOyunu(); modalKapat(); ekran('masa');
+  oyun = EG.egitimOyunu();
+  geriAlTemizle(oyun); geriAlHazir = false; geriAlKaydedildi = false; geriAlIsliyor = false; geriAlDugmeCiz();
+  modalKapat(); ekran('masa');
   ogBitis = null;
   const bitti = new Promise((r) => { ogBitis = r; });
   elOyna(id, true);
@@ -556,12 +611,11 @@ function ipucuVer() {
   const h = ipucuHamle(oyun, 0);
   if (!h) return;
   kayit.ipucu--; sakla();
-  ipucuKaynak = null; ipucuTas = null; ipucuAc = false; ipucuGeri = false; ipucuMasa = null;
+  ipucuKaynak = null; ipucuTas = null; ipucuAc = false; ipucuMasa = null;
   if (h.tur === 'cek') { ipucuKaynak = h.kaynak; seritK(h.kaynak === 'atik' ? 'ipucuAtik' : 'ipucuDeste'); }
   else if (h.tur === 'ac') { ipucuAc = true; seritK('ipucuAc'); }
   else if (h.tur === 'koy') { ipucuAc = true; seritK('ipucuKoy'); }
   else if (h.tur === 'isle') { ipucuTas = h.id; ipucuMasa = h.masaIndeks; seritK('ipucuIsle'); }
-  else if (h.tur === 'geri') { ipucuGeri = true; seritK('ipucuGeri'); }
   else { ipucuTas = h.id; seritK('ipucuAt'); }
   desteCiz(); pileCiz(); masaCiz(); rackCiz(); bilgiCiz();
 }
@@ -569,13 +623,14 @@ function ipucuVer() {
 /* ---------- Menü ---------- */
 function menuAc() {
   duraklatildi = true;
-  const devam = () => { duraklatildi = false; modalKapat(); };
+  const devam = () => { duraklatildi = false; modalKapat(); geriAlDugmeCiz(); };
   const kutu = modalAc(`<h2>${t('duraklat')}</h2>
     <button class="dugme" id="bDev">${t('devamEt')}</button>
     <button class="dugme ikincil" id="bSkorM">${t('skorTablosu')}</button>
     <div class="satir"><span>${t('sesEfekt')}</span><div class="segment" id="mSes"><button data-v="true">${t('acik')}</button><button data-v="false">${t('kapali')}</button></div></div>
     <div class="satir"><span>${t('muzik')}</span><div class="segment" id="mMuzik"><button data-v="true">${t('acik')}</button><button data-v="false">${t('kapali')}</button></div></div>
     <button class="dugme ikincil" id="bAnaM">${t('ana')}</button>`, devam);
+  geriAlDugmeCiz();
   const isleT = (id, k) => {
     const g = kutu.querySelector(id);
     const ciz = () => g.querySelectorAll('button').forEach((b) => b.classList.toggle('secili', b.dataset.v === String(kayit.ayar[k])));
@@ -624,23 +679,43 @@ async function basla() {
   $('#bMenu').onclick = menuAc;
   $('#bSkor').onclick = skorTablosu;
   $('#bIpucu').onclick = ipucuVer;
+  $('#bGeriAl').onclick = geriAlTikla;
   const dizTikla = (mod) => { if (!oyun || !oyun.el || dagitiliyor) return; diz(ist, oyun.el.okey, mod, SEC_101); ses.tikla(); secili = null; ipucuAc = false; rackCiz(); };
   $('#bRenk').onclick = () => dizTikla('renk');
   $('#bSayi').onclick = () => dizTikla('sayi');
   $('#bPer').onclick = () => dizTikla(oyun.el.acilan[0] ? 'per' : 'acis');
   $('#bCift').onclick = () => dizTikla('cift');
   $('#bAc').onclick = acTikla;
-  $('#bGeri').onclick = geriTikla;
   $('#bAt').onclick = () => { if (secili !== null) atmaDene(secili); };
   $('#atikBolge').onclick = () => { if (secili !== null) atmaDene(secili); };
   $('#deste').onclick = () => { if (bekleyen && bekleyen.tur === 'cek') aksiyonVer('deste'); };
-  $('#pile3').onclick = () => { if (bekleyen && bekleyen.tur === 'cek' && oyun.el.atik[3].length && cekIzni()) aksiyonVer('atik'); };
+  $('#pile3').onclick = () => {
+    if (!bekleyen || bekleyen.tur !== 'cek') return;
+    const atik = oyun.el.atik[3];
+    if (!atik.length) return;
+    if (!atikKullanilabilir(oyun, 0, atik[atik.length - 1])) { ses.uyari(); mesaj(t('msjKullanilamaz')); return; }
+    aksiyonVer('atik');
+  };
   $('#acikPerler').addEventListener('click', (ev) => {
     const g = ev.target.closest('.per-grup'); if (!g || secili === null) return;
     isleDene(secili, Number(g.dataset.i));
   });
-  window.addEventListener('resize', () => { if ($('#masa').classList.contains('acik')) yerlesim(); });
-  if (window.ResizeObserver) new ResizeObserver(() => { if ($('#masa').classList.contains('acik')) ortaUyarla(); }).observe($('#orta'));
+  let yerlesimBekliyor = 0;
+  const yerlesimIste = () => {
+    if (yerlesimBekliyor) return;
+    yerlesimBekliyor = requestAnimationFrame(() => {
+      yerlesimBekliyor = 0;
+      if ($('#masa').classList.contains('acik')) yerlesim();
+    });
+  };
+  window.addEventListener('resize', yerlesimIste);
+  if (window.ResizeObserver) {
+    new ResizeObserver(() => { if ($('#masa').classList.contains('acik')) ortaUyarla(); }).observe($('#orta'));
+    const serefYenile = new ResizeObserver(yerlesimIste);
+    [$('#siraSerit'), $('#kutu1'), $('#kutu3')].forEach((e) => e && serefYenile.observe(e));
+  }
+  document.fonts?.ready.then(yerlesimIste);
+  document.fonts?.addEventListener?.('loadingdone', yerlesimIste);
 
   [[0, 12, -10, 6], [1, 13, -5, 2], [3, 1, 0, 0], [2, 11, 5, 2], [0, 7, 10, 6]].forEach(([r, s, rot, yo]) => {
     const el = perTasEl({ id: 0, renk: r, sayi: s, joker: false });

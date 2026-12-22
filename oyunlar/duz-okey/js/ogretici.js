@@ -46,6 +46,35 @@ const bekleTuru = (b) => {
 };
 
 export const KUCUK_YUKSEKLIK = 500;
+/** Deliklerin (hedef + korunacak alan) dışında kalan maskeleri satır birleştirmeli dikdörtgenlere böler. */
+export function maskeAlanlari(vw, vh, delikler = []) {
+  const gecerli = (Array.isArray(delikler) ? delikler : [delikler])
+    .filter((d) => d && d.sag > d.sol && d.alt > d.ust)
+    .map((d) => ({ sol: Math.max(0, d.sol), ust: Math.max(0, d.ust), sag: Math.min(vw, d.sag), alt: Math.min(vh, d.alt) }))
+    .filter((d) => d.sag > d.sol && d.alt > d.ust);
+  const xs = [...new Set([0, vw, ...gecerli.flatMap((d) => [d.sol, d.sag])])].sort((a, b) => a - b);
+  const ys = [...new Set([0, vh, ...gecerli.flatMap((d) => [d.ust, d.alt])])].sort((a, b) => a - b);
+  const parcalar = [];
+  for (let iy = 0; iy < ys.length - 1; iy++) {
+    const ust = ys[iy], alt = ys[iy + 1], ortaY = (ust + alt) / 2;
+    if (alt - ust <= 0) continue;
+    const satir = [];
+    let bas = null;
+    for (let ix = 0; ix < xs.length - 1; ix++) {
+      const sol = xs[ix], sag = xs[ix + 1], ortaX = (sol + sag) / 2;
+      const delik = gecerli.some((d) => ortaX > d.sol && ortaX < d.sag && ortaY > d.ust && ortaY < d.alt);
+      if (!delik) { if (bas === null) bas = sol; }
+      else if (bas !== null) { satir.push({ sol: bas, sag: sol, ust, alt }); bas = null; }
+    }
+    if (bas !== null) satir.push({ sol: bas, sag: xs[xs.length - 1], ust, alt });
+    for (const s of satir) {
+      const onceki = parcalar[parcalar.length - 1];
+      if (onceki && onceki.sol === s.sol && onceki.sag === s.sag && onceki.alt === s.ust) onceki.alt = s.alt;
+      else parcalar.push({ ...s });
+    }
+  }
+  return parcalar;
+}
 /** Balon yerleşimi (saf fonksiyon, test edilir). kutu: hedef {sol,ust,sag,alt} | null; kacin: balonun örtmemesi gereken alan {sol,ust,sag,alt} | null. Dönüş {x, y, yukseklik|null, yer}. Hedefi asla örtmez (sığmazsa balon küçültülür). */
 export function balonYerlesim({ vw, vh, kutu: k, bw, bh, bosluk: b = 8, tercih = 'otomatik', gec = null, kacin = null }) {
   const g = vh < KUCUK_YUKSEKLIK ? 8 : 12, kenar = (v, lo, hi) => Math.min(Math.max(lo, v), Math.max(lo, hi));
@@ -88,15 +117,28 @@ export function balonYerlesim({ vw, vh, kutu: k, bw, bh, bosluk: b = 8, tercih =
     if (gecEngel(x, y)) continue;
     return { x, y, yukseklik: h < bh ? h : null, yer };
   }
-  // hiçbiri tam sığmıyor: daha geniş dikey boşluğa, balonu o boşluğa sığacak kadar küçülterek koy
+  // hiçbiri tam sığmıyor: hedef ile kacin arasındaki (kacin'i dışarıda bırakan) en geniş dikey boşluğa, balonu sığacak kadar küçülterek koy
   const sigdir = (yer) => {
-    const bos = Math.max(0, Math.min(yer === 'ust' ? ust : alt, sinir) - g);
-    let hh = Math.min(h, bos), y = yer === 'ust' ? k.ust - g - hh : k.alt + g;
-    if (kacinEngel(yatay(), y, bw, hh)) {
-      if (yer === 'ust') { const yeniAlt = Math.min(k.ust - g, kacin.ust - 4); hh = Math.max(0, Math.min(hh, yeniAlt - b)); y = yeniAlt - hh; }
-      else { const yeniUst = Math.max(k.alt + g, kacin.alt + 4); hh = Math.max(0, Math.min(hh, vh - b - yeniUst)); y = yeniUst; }
+    const x = yatay(), lo = yer === 'alt' ? k.alt + g : b, hi = yer === 'ust' ? k.ust - g : vh - b;
+    if (hi <= lo) return { yer, hh: 0, y: lo };
+    let parcalar = [{ a: lo, c: hi }];
+    if (kacin && x < kacin.sag + 4 && x + bw > kacin.sol - 4) {
+      const kaA = kacin.ust - 4, kaB = kacin.alt + 4, yeni = [];
+      for (const p of parcalar) {
+        if (kaB <= p.a || kaA >= p.c) { yeni.push(p); continue; }
+        if (kaA > p.a) yeni.push({ a: p.a, c: Math.min(p.c, kaA) });
+        if (kaB < p.c) yeni.push({ a: Math.max(p.a, kaB), c: p.c });
+      }
+      parcalar = yeni;
     }
-    return { yer, hh, y };
+    let en = { yer, hh: 0, y: lo };
+    for (const p of parcalar) {
+      const hh = Math.max(0, Math.min(h, sinir, p.c - p.a));
+      let y = yer === 'alt' ? p.a : p.c - hh;
+      y = kenar(y, b, vh - b - hh);
+      if (hh > en.hh) en = { yer, hh, y };
+    }
+    return en;
   };
   const a1 = sigdir('ust'), a2 = sigdir('alt'), sec = a1.hh > a2.hh ? a1 : a2;
   h = sec.hh;
@@ -115,6 +157,10 @@ const CSS = `
 .ogr-balon ul { margin: 0; padding-left: 1.2em; font-size: 18px; line-height: 1.35; font-weight: 700; }
 .ogr-balon li + li { margin-top: 4px; }
 .ogr-balon .ogr-not { margin: 8px 0 0; font-size: 16px; font-weight: 500; color: #5b4300; }
+.ogr-balon .mesaj { position: static; left: auto; top: auto; transform: none; z-index: auto; width: auto; max-width: none; margin: 8px 0 0; padding: 6px 10px; border-radius: 10px;
+  text-align: left; font-size: 15px; line-height: 1.25; font-weight: 800; color: #fff; background: rgba(122, 24, 12, .94); border: 2px solid #ffc83a;
+  animation: ogrMesajGel 2.2s ease-out forwards; }
+@keyframes ogrMesajGel { 0% { opacity: 0; } 10% { opacity: 1; } 85% { opacity: 1; } 100% { opacity: 0; } }
 .ogr-satir { display: flex; justify-content: flex-end; margin-top: 10px; }
 .ogr-dugme { min-height: 48px; min-width: 96px; padding: 8px 22px; border: 0; border-radius: 14px; font-weight: 800; font-size: 18px; line-height: 1.1; font-family: inherit; cursor: pointer;
   background: linear-gradient(#ffd54a, #f2a516); color: #3b2400; box-shadow: 0 4px 0 #a86a00; }
@@ -122,13 +168,15 @@ const CSS = `
 .ogr-dugme:focus-visible, .ogr-gec:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 .ogr-gec { position: fixed; top: 8px; right: 8px; z-index: 2; min-height: 44px; min-width: 64px; padding: 6px 18px; border-radius: 12px; border: 2px solid rgba(255, 255, 255, .85);
   background: rgba(8, 20, 14, .88); color: #fff; font-family: inherit; font-weight: 800; font-size: 18px; cursor: pointer; pointer-events: auto; text-shadow: 0 1px 2px #000; }
-.ogr-balon.ogr-kucuk { width: min(340px, calc(100vw - 16px)); padding: 4px 10px 4px; border-width: 2px; border-radius: 12px; display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 8px; align-items: end; }
-.ogr-kucuk .ogr-adim { grid-column: 1; font-size: 12px; margin: 0 0 1px; line-height: 1.1; align-self: start; }
-.ogr-kucuk ul { grid-column: 1; font-size: 13px; line-height: 1.1; padding-left: 1.1em; }
-.ogr-kucuk li + li { margin-top: 1px; }
-.ogr-kucuk .ogr-not { grid-column: 1; font-size: 13px; margin-top: 3px; }
+.ogr-balon.ogr-kucuk { width: min(340px, calc(100vw - 16px)); padding: 3px 10px 3px; border-width: 2px; border-radius: 12px; display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 8px; align-items: end; }
+.ogr-kucuk .ogr-adim { grid-column: 1; font-size: 12px; margin: 0; line-height: 1.05; align-self: start; }
+.ogr-kucuk ul { grid-column: 1; font-size: 12px; line-height: 1.06; padding-left: 1.1em; }
+.ogr-kucuk li + li { margin-top: 0; }
+.ogr-kucuk .ogr-not { grid-column: 1; font-size: 12px; line-height: 1.1; margin-top: 2px; }
+.ogr-kucuk .mesaj { grid-column: 1 / -1; margin-top: 3px; padding: 3px 6px; font-size: 12px; line-height: 1.1; }
 .ogr-kucuk .ogr-satir { grid-column: 2; grid-row: 1 / span 3; margin-top: 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: stretch; gap: 3px; }
 .ogr-kucuk .ogr-dugme { min-height: 40px; min-width: 80px; padding: 4px 14px; font-size: 16px; }
+.ogr-gec.ogr-gec-ic { position: static; min-height: 40px; min-width: 72px; padding: 4px 14px; font-size: 16px; border-radius: 12px; }
 .ogr-kucuk .ogr-gec-ic { position: static; min-height: 30px; min-width: 80px; padding: 0 12px; font-size: 14px; border-radius: 9px; }
 @media (max-height: 499px) { .ogr-gec { min-height: 40px; min-width: 56px; padding: 4px 12px; font-size: 16px; } }
 @media (prefers-reduced-motion: reduce) { .ogr-halka { animation: none; } }
@@ -174,23 +222,31 @@ export function ogretici(ayar = {}) {
     const kutular = el.querySelectorAll('.ogr-k'), engel = el.querySelector('.ogr-engel'), halka = el.querySelector('.ogr-halka'), balon = el.querySelector('.ogr-balon');
     const koy = (n, l, t, w, h) => { n.style.left = l + 'px'; n.style.top = t + 'px'; n.style.width = Math.max(0, w) + 'px'; n.style.height = Math.max(0, h) + 'px'; };
     if (k) {
-      koy(kutular[0], 0, 0, vw, k.ust); koy(kutular[1], 0, k.alt, vw, vh - k.alt); koy(kutular[2], 0, k.ust, k.sol, k.alt - k.ust); koy(kutular[3], k.sag, k.ust, vw - k.sag, k.alt - k.ust);
       halka.style.display = ''; koy(halka, k.sol, k.ust, k.sag - k.sol, k.alt - k.ust);
       // "devam" adımında hedefe dokunulmasın (oyun ilerlemesin); olay adımında delik açık kalır
       if (durum.bekle.tur === 'devam') { engel.style.display = ''; koy(engel, k.sol, k.ust, k.sag - k.sol, k.alt - k.ust); } else engel.style.display = 'none';
     } else {
-      koy(kutular[0], 0, 0, vw, vh); koy(kutular[1], 0, 0, 0, 0); koy(kutular[2], 0, 0, 0, 0); koy(kutular[3], 0, 0, 0, 0); halka.style.display = 'none'; engel.style.display = 'none';
+      halka.style.display = 'none'; engel.style.display = 'none';
     }
     const ka0 = hedefKutu(a.kacin), ka = ka0 && { sol: ka0.sol, ust: ka0.ust, sag: ka0.sag, alt: ka0.alt };
+    const maskeler = maskeAlanlari(vw, vh, k ? [k, ka] : [ka]);
+    kutular.forEach((n, i) => { const m = maskeler[i]; if (m) koy(n, m.sol, m.ust, m.sag - m.sol, m.alt - m.ust); else koy(n, 0, 0, 0, 0); });
     // balon: hedefin karşı tarafı (hedef altta ise üst, üstte ise alt; yatayda karşı yan); hedef asla örtülmez
-    const kucuk = vh < KUCUK_YUKSEKLIK;
+    const olc = () => {
+      balon.style.maxHeight = ''; balon.style.width = '';
+      const bw = balon.offsetWidth, bh = balon.offsetHeight;
+      const gecK = el.querySelector('.ogr-kok > .ogr-gec'), gr = gecK ? gecK.getBoundingClientRect() : null;
+      const gec = gr && gr.width ? { sol: gr.left, ust: gr.top, sag: gr.right, alt: gr.bottom } : null;
+      let r = balonYerlesim({ vw, vh, kutu: k, bw, bh, bosluk: A.bosluk, tercih: a.yerlesim || 'otomatik', gec, kacin: ka });
+      if (r.genislik) { balon.style.width = Math.floor(r.genislik) + 'px'; r = balonYerlesim({ vw, vh, kutu: k, bw: balon.offsetWidth, bh: balon.offsetHeight, bosluk: A.bosluk, tercih: a.yerlesim || 'otomatik', gec: null, kacin: ka }); }
+      return r;
+    };
+    let kucuk = vh < KUCUK_YUKSEKLIK;
     balon.classList.toggle('ogr-kucuk', kucuk);
-    balon.style.maxHeight = ''; balon.style.width = '';
-    const bw = balon.offsetWidth, bh = balon.offsetHeight;
-    const gecK = el.querySelector('.ogr-kok > .ogr-gec'), gr = gecK ? gecK.getBoundingClientRect() : null;
-    const gec = gr && gr.width ? { sol: gr.left, ust: gr.top, sag: gr.right, alt: gr.bottom } : null;
-    let r = balonYerlesim({ vw, vh, kutu: k, bw, bh, bosluk: A.bosluk, tercih: a.yerlesim || 'otomatik', gec, kacin: ka });
-    if (r.genislik) { balon.style.width = Math.floor(r.genislik) + 'px'; r = balonYerlesim({ vw, vh, kutu: k, bw: balon.offsetWidth, bh: balon.offsetHeight, bosluk: A.bosluk, tercih: a.yerlesim || 'otomatik', gec: null, kacin: ka }); }
+    let r = olc();
+    if (!kucuk && (r.yukseklik != null || r.genislik != null)) {   // sıkışan balon otomatik kompakt moda geçer
+      kucuk = true; balon.classList.add('ogr-kucuk'); r = olc();
+    }
     if (r.yukseklik != null) balon.style.maxHeight = Math.floor(r.yukseklik) + 'px';
     balon.style.left = Math.round(r.x) + 'px'; balon.style.top = Math.round(r.y) + 'px';
   }
@@ -203,7 +259,7 @@ export function ogretici(ayar = {}) {
     }
     const satirlar = metinCoz(A.sozluk, a.metin, dilKodu(), A.dokunmatik());
     const son = durum.index === A.adimlar.length - 1, devam = durum.bekle.tur === 'devam';
-    el.innerHTML = '<div class="ogr-k"></div><div class="ogr-k"></div><div class="ogr-k"></div><div class="ogr-k"></div><div class="ogr-engel"></div><div class="ogr-halka"></div>';
+    el.innerHTML = '<div class="ogr-k"></div>'.repeat(15) + '<div class="ogr-engel"></div><div class="ogr-halka"></div>';
     const gec = document.createElement('button'); gec.type = 'button'; gec.className = 'ogr-gec'; gec.textContent = ui('gec'); gec.setAttribute('aria-label', ui('gec'));
     gec.addEventListener('click', () => api.atla());
     const balon = document.createElement('div'); balon.className = 'ogr-balon'; balon.setAttribute('role', 'dialog'); balon.setAttribute('aria-live', 'polite'); balon.setAttribute('aria-label', ui('baslik'));
@@ -218,7 +274,8 @@ export function ogretici(ayar = {}) {
       d.addEventListener('click', () => api.ilerle()); satir.appendChild(d); balon.appendChild(satir); birincil = d;
     }
     // alçak ekranda "Geç" balonun içinde (Devam'ın altında) durur: köşede balonla çakışıp metni daraltmaz
-    const icGec = (document.documentElement.clientHeight || innerHeight) < KUCUK_YUKSEKLIK;
+    // QA 20 Ara: köşedeki 'Geç' sağ üstteki simge düğmelerine biniyordu → her ekranda balonun içinde
+    const icGec = true;
     if (icGec) {
       let satir = balon.querySelector('.ogr-satir');
       if (!satir) { satir = document.createElement('div'); satir.className = 'ogr-satir'; balon.appendChild(satir); }
