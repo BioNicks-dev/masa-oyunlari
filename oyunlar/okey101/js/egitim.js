@@ -39,14 +39,14 @@ export const SOZLUK = {
   tr: {
     istaka: ['Taşlarını ıstakada istediğin gibi diz.'],
     gosterge: ['Gösterge sarı 4, okey sarı 5.'],
-    cek: ['Desteden ya da soldaki atıktan bir taş çek.'],
+    cek: ['Desteden çek; soldaki atığı yalnız hemen kullanabiliyorsan al.'],
     at: ['Fazla taşı sağa at.'],
     bitir: ['101 puanlık perleri kur ve aç.'],
   },
   en: {
     istaka: ['Arrange your tiles on the rack.'],
     gosterge: ['Indicator Yellow 4, okey Yellow 5.'],
-    cek: ['Draw from the pile or the left discard.'],
+    cek: ['Draw from the pile; take the left discard only if you can use it at once.'],
     at: ['Discard an extra tile to the right.'],
     bitir: ['Build 101 points of groups, then open.'],
   },
