@@ -11,3 +11,5 @@
 2026-12-21 kod PR: dal oc/50730384039 (PR'i Claude acar) | # pass 334 # fail 1 
 - 2026-12-21: pis-yedili geri al (reklam) — "Geri al (reklam)" düğmesi main.js'e bağlandı; son insan hamlesi + sonraki bot hamleleri tek kullanımlık geri alınıyor, reklam başarısızsa durum değişmiyor; kanıt: oyunlar/ekran-goruntuleri/ortak/geri-al/pis-yedili*.png.
 2026-12-21 kod PR: dal oc/50889970267 (PR'i Claude acar) | # pass 374 # fail 0 
+- 2026-12-21: Batak Playgama hazırlık — 6 boyutta bindirme/kırpılma 0 (Geri al düzeneği + öğretici balon yerleşimi), İngilizce/Türkçe dil, reklam/duraklatma/kayıt doğrulandı; 24 kanıt PNG; tüm testler 375/375; kanıt: oyunlar/ekran-goruntuleri/batak/playgama-hazirlik/.
+2026-12-22 kod PR: dal oc/50929531468 (PR'i Claude acar) | # pass 402 # fail 0 

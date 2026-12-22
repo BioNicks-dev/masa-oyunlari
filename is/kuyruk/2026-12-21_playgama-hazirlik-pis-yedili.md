@@ -1,4 +1,5 @@
-durum: yapiliyor:oc-50929531468
+durum: bekliyor
+deneme: 1
 oncelik: normal
 uygun: kod
 kaynak: kullanıcı (sohbet, 20 Ara 23:45 ET)
@@ -24,3 +25,4 @@ Yalnız `oyunlar/pis-yedili/` içinde çalış. Ortak dosya değişirse `ortak/s
 - Sonuç bölümünde 5 maddenin her biri GEÇTİ/KALDI, düzeltilenler dosya + önce → sonra.
 
 ## Sonuç
+(deneme 1: 45 dk sure doldu)
