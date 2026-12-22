@@ -1,4 +1,4 @@
-durum: bitti
+durum: bekliyor
 oncelik: normal
 uygun: kod
 kaynak: kullanıcı (sohbet, 20 Ara 23:45 ET)
@@ -34,3 +34,6 @@ Yalnız `oyunlar/duz-okey/` içinde çalış. Ortak dosya değişirse `ortak/sen
 5. **GEÇTİ — Ayar ve istatistik kalıcılığı.** Runtime: ayar değişikliği reload sonrası korunuyor; bir el/oyun sonrası istatistik reload sonrası `Oynanan 1 · Kazanılan 1` olarak duruyor. Depolama anahtarı `duzokey.v2`; localStorage/cookie/IndexedDB dışı ek kayıt yok.
 
 **Test:** `cd oyunlar && node --test $(find . -name '*.test.js' -not -path '*/node_modules/*' -not -path './test_paket/*' | sort)` → **391/391 pass, 0 fail** (yeni `oyunlar/duz-okey/test/uyum.test.js` 16 test dahil). Runtime betiği `/tmp/opencode/runtime.mjs`, düzen/kanıt betiği `/tmp/opencode/kanit.mjs`; 24 PNG doğrulandı. Yalnız `oyunlar/duz-okey/` ve kanıt klasörü değişti; commit/push yapılmadı.
+
+## Denetim (Claude, 21 Ara): yeniden açıldı
+390x844 oyun içinde "Geri al (reklam)" düğmesi üst şeritteki "El 1" yazısının üstüne biniyor (kanit: oyun_ici_390x844.png). Düzelt; 360-430 px genişliklerde düğme görünürken yazı tam okunsun. Ölçüme üst şerit metinlerini de kat. Ekran görüntülerini yenile, Sonuç'a yaz.

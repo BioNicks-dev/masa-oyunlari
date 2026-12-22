@@ -1,5 +1,4 @@
-durum: bitti
-deneme: 1
+durum: bekliyor
 oncelik: normal
 uygun: kod
 kaynak: kullanıcı (sohbet, 20 Ara 23:45 ET)
@@ -34,3 +33,6 @@ Yalnız `oyunlar/pis-yedili/` içinde çalış. Ortak dosya değişirse `ortak/s
 - Reklam çağrıları yalnız doğal duraklarda; ödüllü reklam desteği ve game_start akışı: gorulmuyor — El sonu kutusunda ödüllü reklam butonu mevcut ancak reklam çağrı mekanizması resimden test edilemiyor.
 - Bridge duraklatma ve ses kapama sinyallerine uyum: gorulmuyor — Platform sinyal davranışları statik ekran görüntülerinden doğrulanamıyor.
 - Ayar ve istatistik kaydının yeniden yüklemede korunması: gorulmuyor — Kalıcı veri ve yeniden yükleme davranışı resimlerden test edilemiyor.
+
+## Denetim (Claude, 21 Ara): yeniden açıldı
+Sonuç bölümü boş kaldı; 2-5. maddeler doğrulanmamış. 24 ekran görüntüsü depoda hazır, yeniden üretmeden önce onları ve testleri kontrol et. 5 maddenin her biri için Sonuç'a GEÇTİ/KALDI yaz.

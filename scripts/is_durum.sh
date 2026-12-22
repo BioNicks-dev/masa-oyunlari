@@ -4,9 +4,10 @@
 # Aksi halde sira; 2. denemeden sonra "takildi".
 F="$1"; KOD="$2"
 [ -f "$F" ] || exit 0
-SONUC=$(awk '/^## Sonu/{s=1;next} /^## /{s=0} s' "$F" | tr -d '[:space:]')
+# 21 Ara: "(deneme N: ...)" gibi akis notlari sonuc sayilmaz; bos Sonuc ile "bitti" kabul edilmez
+SONUC=$(awk '/^## Sonu/{s=1;next} /^## /{s=0} s' "$F" | grep -v '^(' | tr -d '[:space:]')
 if grep -q "^durum: takildi" "$F"; then echo "takildi (ajan yazdi): $F"; exit 0; fi
-if grep -q "^durum: bitti" "$F" || { [ "$KOD" = 0 ] && [ -n "$SONUC" ] && grep -q "^durum: yapiliyor" "$F"; }; then
+if { [ -n "$SONUC" ] && grep -q "^durum: bitti" "$F"; } || { [ "$KOD" = 0 ] && [ -n "$SONUC" ] && grep -q "^durum: yapiliyor" "$F"; }; then
   sed -i "0,/^durum: .*/s//durum: bitti/" "$F"
   mkdir -p is/bitti; git mv "$F" is/bitti/ 2>/dev/null || mv "$F" is/bitti/
   echo "is/bitti/$(basename "$F")" >> "${BITEN:-/tmp/biten.txt}"; echo "bitti: $F"; exit 0
