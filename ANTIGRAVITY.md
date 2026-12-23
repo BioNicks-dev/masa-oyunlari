@@ -1,14 +1,17 @@
-# Antigravity görevi: gece "oynayıp bak" kontrolü
+# Antigravity talimatı (masa-oyunlari)
 
-Bu talimatı Antigravity'deki "Masa Oyunları Kontrol" görevi okur; görev saatle değil, kullanıcı ▶ basınca çalışır (kullanıcı 20 Ara). Model: **Gemini** (Claude modeli seçme; o kota küçük).
+Antigravity web'de (antigravity.google.com) çalışır; kullanıcı yeni sohbet açıp işi verir. Bu dosyayı her işin başında oku.
 
-1. Depoyu GitHub MCP ile oku: `BioNicks-dev/masa-oyunlari`, `is/kuyruk/` içinde `durum: bekliyor-antigravity` olan dosyaları bul. Yoksa dur.
-2. Her biri için önce dosyadaki **Ön koşul**a bak (bağlı OpenCode işi `is/bitti/` içinde mi). Tutmuyorsa o işe dokunma.
-3. İşi al: `durum: yapiliyor:antigravity` yap, commit + push.
-4. Yerel sunucu açma, depo indirme. Oyunu tarayıcı ajanıyla doğrudan aç: `https://raw.githack.com/BioNicks-dev/masa-oyunlari/deneme/oyunlar/<oyun>/index.html` (ara sayfada "Open the page"). Telefon boyutu (390x844) ve masaüstü (1280x720).
-5. Dosyadaki **Senaryo**yu adım adım oyna. Her kritik anda ekran görüntüsü al; mümkünse kısa kayıt. Dosyaları `oyunlar/ekran-goruntuleri/<oyun>/ag/` altına koy.
-6. **Kullanıcının notu** bölümündeki her madde için: tamam / eksik / görülmüyor + bir cümle.
-7. Sonuç: hepsi tamam → `durum: bitti`, dosyayı `is/bitti/`'ye taşı. Bir madde eksik → `durum: bitti` + "KALDI" yaz ve bağlı OpenCode işini `is/bitti/`'den `is/kuyruk/`'a geri taşı, `durum: bekliyor` yap, eksikleri onun sonuna `## Antigravity notu` olarak ekle (OpenCode bir sonraki turda düzeltir).
-8. `is/gunluk.md`'ye bir satır, commit + push. Sunucuyu kapat, geçici klasörü sil.
+## EN ÖNEMLİ KURAL: iş GitHub'da görünmüyorsa YAPILMAMIŞ sayılır (kullanıcı 23 Ara)
+23 Ara: Antigravity Pişti'de görsel düzenlemeler yaptı ama hiçbir dala/PR'a göndermedi; Claude'un kotası bitince değişiklikler kayboldu sayıldı. Bu yüzden:
+1. **İlk 5 dakikada** dal aç ve push et: `deneme`'den `antigravity/<kısa-iş-adı>` dalı. İlk commit'te `is/antigravity/<tarih>_<iş>.md` dosyası: ne istendi, kim istedi, hangi model. Sonra hemen **taslak PR** aç (base: `deneme`). Böylece iş başladığı anda panoda ve GitHub'da görünür.
+2. **Her anlamlı adımdan sonra commit + push** (en geç 15 dakikada bir). Oturum kapanırsa, kota biterse yapılan iş dalda kalır.
+3. `BioNicks-dev/ortak-beyin` → `takip.json` → `isler`'e satır aç/güncelle: `kimde` = "Antigravity <model>", `durum` = çalışıyor → denetimde (PR hazır) → bitti, `link` = PR adresi.
+4. Bitince: testleri çalıştır (`cd oyunlar && node --test $(find . -name '*.test.js' -not -path '*/node_modules/*' -not -path './test_paket/*')`), sonucu ve önce/sonra ekran görüntülerini PR açıklamasına yaz, PR'ı taslaktan çıkar. `deneme`'ye birleştirmeyi Claude (denetçi) ya da kullanıcı yapar; `main`'e yalnız kullanıcı onayıyla.
+5. Push yapamıyorsan (izin, bağlantı): DUR ve kullanıcıya hemen yaz; değişikliği sohbette yama (diff) olarak ver. Sessizce bitirme.
 
-Sonucu GitHub'a yazmadan iş bitmiş sayılmaz (20 Ara ilk denemede yazılmamıştı). Kurallar: oyun kodunu değiştirme (yalnız bakar ve yazar). Ses kontrol edilemez, "görülmüyor" yaz. 07:30'dan sonra yeni işe başlama.
+## İş türleri
+- **Kontrol işi** (`is/kuyruk/` içinde `durum: bekliyor-antigravity`): oyunu `https://raw.githack.com/BioNicks-dev/masa-oyunlari/deneme/oyunlar/<oyun>/index.html` adresinden aç (390x844 ve 1280x720), dosyadaki Senaryo'yu oyna, ekran görüntülerini `oyunlar/ekran-goruntuleri/<oyun>/ag/` altına koy, her madde için tamam / eksik / görülmüyor yaz. Eksik varsa bağlı OpenCode işini `is/kuyruk/`'a geri al (`durum: bekliyor`, sonuna `## Antigravity notu`). Kontrol işinde oyun kodunu değiştirme.
+- **Değişiklik işi** (kullanıcı doğrudan istedi, ör. görsel düzenleme): yukarıdaki 1–5 adımları; yalnız istenen oyunun klasörü. Ortak dosya (`oyunlar/ortak/`) değişirse `ortak/senkronla.sh` ile 5 oyuna dağıt ve tüm testler geçsin.
+
+Ses kontrol edilemez, "görülmüyor" yaz. Şifre yazma; giriş isteyen adımda dur.
