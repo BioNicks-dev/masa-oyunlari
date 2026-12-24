@@ -60,7 +60,7 @@ jobs:
           # Sahiplenme yazilamadiysa ajani calistirma: yapilan is kaydedilemez
           [ "$OK" = 1 ] || { echo "::error::sahiplenme kaydedilemedi, tur durduruldu"; exit 1; }
           cat /tmp/isler.txt
-          cp scripts/is_durum.sh /tmp/is_durum.sh
+          cp scripts/is_durum.sh scripts/ajan_izle.sh /tmp/
           # Ajan en son kodla baslasin: oyunlar/ deneme dalindan (main'de kullanici onayli kod var, deneme onun ustunde)
           git fetch -q "$URL" deneme && git checkout -q FETCH_HEAD -- oyunlar && git reset -q oyunlar && echo "oyunlar <- deneme" || echo "deneme dali yok, main ile basla"
       - name: OpenCode (sahiplenilen her is icin bir tur)
@@ -75,10 +75,14 @@ jobs:
             M=$(grep -m1 "^model:" "$F" | sed 's/^model: *//'); M=${M:-$MODEL}
             echo "=== $F ($M)"
             # 21 Ara: adim "bash -e" ile kosuyor; sure dolunca (124) tum tur dusuyordu -> kodu yakala, sonraki ise gec
+            # 24 Ara: 10 dk cikti da dosya degisikligi de yoksa ajan durdurulur (125) ve ayni turda bir kez yeniden baslatilir
+            for TUR in 1 2; do
             KOD=0
-            timeout 45m opencode run -m "$M" "AGENTS.md dosyasini oku ve oradaki akisa gore SADECE $F isini yap. Ajan adin: opencode/${M##*/}. git commit ve push yapma; dosya degisikliklerini yapman yeterli, kaydi is akisi yapar. Is dosyasinda 'kanit:' satiri varsa o yola ekran goruntusu uretmeden is bitmis sayilmaz. Isi bitirince Sonuc bolumunu yaz ve durum satirini 'durum: bitti' yap." > /tmp/ajan.log 2>&1 || KOD=$?
-            tail -60 /tmp/ajan.log
-            [ "$KOD" = 0 ] || echo "::warning::$F: ajan cikis kodu $KOD (124 = sure doldu)"
+            bash /tmp/ajan_izle.sh /tmp/ajan.log opencode run -m "$M" "AGENTS.md dosyasini oku ve oradaki akisa gore SADECE $F isini yap. Ajan adin: opencode/${M##*/}. git commit ve push yapma; dosya degisikliklerini yapman yeterli, kaydi is akisi yapar. Is dosyasinda 'kanit:' satiri varsa o yola ekran goruntusu uretmeden is bitmis sayilmaz. Isi bitirince Sonuc bolumunu yaz ve durum satirini 'durum: bitti' yap." || KOD=$?
+            [ "$KOD" = 125 ] || break
+            echo "::warning::$F: ajan 10 dk hareketsiz kaldi, durduruldu ($TUR/2)"
+            done
+            [ "$KOD" = 0 ] || echo "::warning::$F: ajan cikis kodu $KOD (124 = sure doldu, 125 = iki kez hareketsiz)"
             bash /tmp/is_durum.sh "$F" "$KOD"
           done
       - name: Kanit kontrolu (Gemini, kullanicinin notuna gore)
