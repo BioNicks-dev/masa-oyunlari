@@ -236,7 +236,7 @@ button { font-family: inherit; font-weight: inherit; cursor: pointer; }
 .ip-baslik { font-size: 1.5rem; color: var(--altin); text-shadow: var(--yazi-golge); line-height: 1.1; }
 .ip-bilgi { font-size: 1rem; color: var(--yazi-soluk); }
 .ip-soru { font-size: 1.05rem; min-height: 1.3em; }
-.ip-sayilar { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.ip-sayilar { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
 .dugme.kucuk { min-height: 44px; padding: 4px; font-size: 1.25rem; border-radius: 12px; box-shadow: 0 4px 0 var(--dugme-altin-golge), 0 6px 8px rgba(0,0,0,.3); }
 .dugme.kucuk:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--dugme-altin-golge); }
 .dugme.kucuk:disabled, .ihale-panel .pas:disabled { opacity: .35; box-shadow: none; }
@@ -319,6 +319,7 @@ button { font-family: inherit; font-weight: inherit; cursor: pointer; }
   .oyuncu-kutu .av { width: 38px; height: 38px; }
   .orta-ust { min-height: 40px; } .koz-daire { width: 38px; height: 38px; } .koz-buyuk { width: 24px; height: 24px; } .koz-yazi b { font-size: 1.15rem; }
   .sayac { font-size: 1rem; }
+  .ihale-panel { gap: 4px; padding: 6px 8px 10px; } .ip-soru { display: none; } .ip-baslik { font-size: 1.25rem; }
   .k-sol .mini + .mini, .k-sag .mini + .mini { margin-top: calc(var(--kw) * -.74); }
 }
 @media (max-height: 470px) and (max-aspect-ratio: 6/5) {
@@ -393,6 +394,15 @@ button { font-family: inherit; font-weight: inherit; cursor: pointer; }
 @media (max-width: 440px) {
   .bar .geri-al-dugme { width: 30px; height: 30px; padding: 0; font-size: 0; line-height: 1; text-align: center; }
   .bar .geri-al-dugme::before { content: '↶'; font-size: 18px; line-height: 30px; }
+}
+
+/* Dikey ekranda karşı oyuncunun rozeti üst çubuğa ve puan yazısına binmesin */
+@media (max-aspect-ratio: 6/5) { .k-ust .puan-rozet { top: auto; bottom: -6px; right: auto; left: -12px; } }
+/* En küçük telefonlar (320 px): ihale penceresi ve sıra şeridi sığsın */
+@media (max-width: 340px) and (max-aspect-ratio: 6/5) {
+  .ihale-panel { padding: 4px 6px 8px; gap: 3px; } .ip-bilgi { font-size: .85rem; line-height: 1.1; }
+  .ip-sayilar { gap: 3px; } .dugme.kucuk { min-height: 38px; padding: 2px 0; font-size: 1rem; letter-spacing: -.5px; }
+  .ihale-panel .pas { min-height: 40px; padding: 4px 10px; } .sira-serit { min-height: 26px; padding: 2px 12px; font-size: .95rem; }
 }
 
 /* El sonu / oyun sonu özeti kısa ekranlara sığsın: taşma yok */

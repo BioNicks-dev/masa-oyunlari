@@ -97,7 +97,7 @@ export const SOZLUK = {
   },
 };
 
-/** Bot adları: dil -> seviye -> 3 isim (sıra: sağ, karşı, sol). Yeni dil eklemek için yalnız buraya bir kol eklenir; bulunamazsa İngilizce. */
+/** Bot adları: dil -> seviye -> 3 isim (sıra: sağ, karşı, sol; main.js YUZLER ile aynı sıra: normal = erkek, erkek, kadın). Yeni dil eklemek için yalnız buraya bir kol eklenir; bulunamazsa İngilizce. */
 export const BOT_ADLARI = {
   tr: {
     kolay: ['Hatice Hala', 'Ayşe Teyze', 'Cemil Amca'],
@@ -106,22 +106,22 @@ export const BOT_ADLARI = {
   },
   en: {
     kolay: ['Grandma Rose', 'Aunt Betty', 'Uncle Joe'],
-    normal: ['Big Dave', 'Miss Carol', 'Frank'],
+    normal: ['Big Dave', 'Frank', 'Miss Carol'],
     usta: ['Ace Walter', 'Captain Hank', 'Professor Gus'],
   },
   ru: {
     kolay: ['Баба Нина', 'Тётя Валя', 'Дядя Петя'],
-    normal: ['Дядя Коля', 'Тётя Люда', 'Михалыч'],
+    normal: ['Дядя Коля', 'Михалыч', 'Тётя Люда'],
     usta: ['Мастер Иван', 'Капитан Семён', 'Профессор Глеб'],
   },
   es: {
     kolay: ['Abuela Rosa', 'Tía Carmen', 'Tío Paco'],
-    normal: ['Don Miguel', 'Doña Laura', 'Pepe'],
+    normal: ['Don Miguel', 'Pepe', 'Doña Laura'],
     usta: ['Maestro Rafael', 'Capitán Álvaro', 'Profesor Néstor'],
   },
   pt: {
     kolay: ['Vovó Rosa', 'Tia Cida', 'Tio Zé'],
-    normal: ['Seu Manoel', 'Dona Lurdes', 'Zeca'],
+    normal: ['Seu Manoel', 'Zeca', 'Dona Lurdes'],
     usta: ['Mestre Raimundo', 'Capitão Joaquim', 'Professor Nélson'],
   },
 };
