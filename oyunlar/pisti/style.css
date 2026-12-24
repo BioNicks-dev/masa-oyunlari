@@ -134,7 +134,7 @@ button { font-family: inherit; font-weight: inherit; cursor: pointer; }
 #elSen .kart.ipucu { transform: translateY(calc(var(--kg) * (var(--yo) - .3))) rotate(var(--rot)); z-index: 3; }
 .kart.yeni { animation: dagit .45s ease-out backwards; }
 @keyframes dagit { from { transform: translateY(-30vh) scale(.6); opacity: 0; } }
-.ucan { position: fixed; z-index: 20; margin: 0; pointer-events: none; transform-origin: 0 0; filter: drop-shadow(0 8px 8px rgba(0,0,0,.35)); }
+.ucan { position: fixed; z-index: 20; margin: 0; pointer-events: none; transform-origin: 50% 50%; filter: drop-shadow(0 8px 8px rgba(0,0,0,.35)); }
 
 .deste { position: relative; width: var(--kg); height: calc(var(--kg) * 1.4); }
 .deste .kart { position: absolute; left: 0; top: 0; }
@@ -142,11 +142,7 @@ button { font-family: inherit; font-weight: inherit; cursor: pointer; }
 .yer { position: relative; width: calc(var(--kg) * 2); height: calc(var(--kg) * 1.75); }
 .yer .kart { position: absolute; left: 50%; top: 50%;
   transform: translate(-50%, -50%) translate(calc(var(--kg) * var(--dx)), calc(var(--kg) * var(--dy))) rotate(var(--drop-rot, var(--r, 0deg))); }
-.yer .kart.yerles { animation: kartYerles .18s ease-out forwards; }
-@keyframes kartYerles {
-  from { transform: translate(-50%, -50%) translate(calc(var(--kg) * var(--dx)), calc(var(--kg) * var(--dy))) scale(1.06) rotate(var(--drop-rot, 0deg)); }
-  to { transform: translate(-50%, -50%) translate(calc(var(--kg) * var(--dx)), calc(var(--kg) * var(--dy))) scale(1) rotate(var(--drop-rot, 0deg)); }
-}
+.yer .kart.yerles { animation: none; }
 .etiket { position: absolute; left: 50%; top: -6px; transform: translateX(-50%); z-index: 6; padding: 2px 14px; border-radius: 14px; font-size: 1.15rem;
   background: var(--altin); color: var(--vurgu-yazi); opacity: 0; pointer-events: none; text-shadow: none; }
 .etiket.goster { animation: etiket 1s ease-out; }
