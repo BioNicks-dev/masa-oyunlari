@@ -1,6 +1,6 @@
 import { yeniOyun, elBaslat, elKur, oyna, cek, pas, elBitir, gorunum, yasalKartlar, RENKLER, geriAlKaydet, geriAlinabilir, geriAl, geriAlTemizle } from './mantik.js';
 import { karar } from './bot.js';
-import { kartEl, sembolleriKur, avatarSvg, kartIpucuAyarla } from './kartcizim.js';
+import { kartEl, sembolleriKur, kartIpucuAyarla } from './kartcizim.js';
 import { ses, muzikAyarla, muzikDuraklat, efektAyarla } from './yedili_ses.js';
 import { kutla } from './kutlama.js';
 import { platform } from './platform.js';
@@ -23,7 +23,6 @@ let ogrIzin = null, ogrBitisFn = null;   // öğretici: oynanabilir kart kısıt
 let geriAlHazir = false, geriAlKaydedildi = false, geriAlIsliyor = false, geriAlBeklemeZaman = null;
 
 /* Koltuklar (masanın kenarları): 0 sen (alt), 1 sol, 2 üst, 3 sağ. Yön: 0 -> 1 -> 2 -> 3 ekranda saat yönü. */
-const KOLTUK = [{ tur: 'sen' }, { tur: 'mehmet' }, { tur: 'ayse' }, { tur: 'riza' }];
 const adi = (i) => (i === 0 ? t('ad_sen') : botAdi(i - 1));
 const N = 4;
 const ROZET_KUPA = '<svg class="rozet" viewBox="0 0 24 24"><path d="M7 3h10v2h3v3a4 4 0 0 1-4 4 5 5 0 0 1-3 2.9V17h3v3H8v-3h3v-2.1A5 5 0 0 1 8 12a4 4 0 0 1-4-4V5h3zm-1 4v1a2 2 0 0 0 1 1.7V7zm12 0h-1v2.7A2 2 0 0 0 18 8z"/></svg>';
@@ -188,12 +187,9 @@ function yelpazeHtml(i, n) {
 }
 function kutuHtml(i) {
   const el = oyun.el, skor = oyun.toplam[i], n = el.eller[i].length;
-  if (i === 0) {
-    return `<div class="av-kap"><div class="av">${avatarSvg(KOLTUK[0].tur)}</div></div>
-      <div class="metin"><div class="ad">${adi(0)}</div><div class="alt">${t('skor', { n: skor })}</div><div class="alt">${t('kartlar', { n })}</div></div>`;
-  }
-  return `<div class="kimlik"><div class="av-kap"><div class="av">${avatarSvg(KOLTUK[i].tur)}</div><b class="kart-say" title="${t('kartSay', { n })}">${n}</b></div>
-    <div class="metin"><div class="ad">${adi(i)}</div><div class="alt seviye">${t(seviye())}</div><div class="alt">${t('skor', { n: skor })}</div></div></div>${yelpazeHtml(i, n)}`;
+  return `<div class="plaka-kap">
+    <div class="plaka-sar"><div class="plaka"><span class="plaka-ad">${adi(i)}</span><span class="plaka-ayrac">•</span><b class="puan">${skor}</b></div><b class="kart-say" title="${t('kartSay', { n })}">${n}</b></div>
+    ${i > 0 ? `<div class="alt seviye">${t(seviye())}</div>` : ''}</div>${i > 0 ? yelpazeHtml(i, n) : ''}`;
 }
 function bilgiCiz() {
   if (!oyun || !oyun.el) return;
@@ -347,14 +343,13 @@ async function kartUc(kart, kaynak, hedef, sure = 320, rot = '0deg') {
   Object.assign(uc.style, { left: hedef.left + 'px', top: hedef.top + 'px', width: hedef.width + 'px', height: hedef.height + 'px' });
   document.body.appendChild(uc);
   const dx = kaynak.left + kaynak.width / 2 - (hedef.left + hedef.width / 2), dy = kaynak.top + kaynak.height / 2 - (hedef.top + hedef.height / 2);
-  const s0 = Math.max(.3, kaynak.width / hedef.width);
   uc.style.transformOrigin = '50% 50%';
-  await uc.animate([{ transform: `translate(${dx}px,${dy}px) scale(${s0}) rotate(0deg)` }, { transform: `translate(0,0) scale(1) rotate(${rot})` }],
-    { duration: sure * HIZ + 1, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'forwards' }).finished;
+  await uc.animate([{ transform: `translate(${dx}px,${dy}px) rotate(0deg)` }, { transform: `translate(0,0) rotate(${rot})` }],
+    { duration: sure * HIZ + 1, easing: 'cubic-bezier(0.34, 1.56, 0.64, 1)', fill: 'forwards' }).finished;
   uc.remove();
 }
 const rect = (sel) => $(sel).getBoundingClientRect();
-const hedefKutu = (o) => { const r = o === 0 ? rect('#elSen') : rect('#kutu' + o + ' .av'); return o === 0 ? { left: r.left + r.width / 2 - 25, top: r.top + r.height / 2 - 35, width: 50, height: 70 } : { left: r.left, top: r.top, width: r.width, height: r.width * 1.4 }; };
+const hedefKutu = (o) => { const r = o === 0 ? rect('#elSen') : rect('#kutu' + o + ' .plaka'); return o === 0 ? { left: r.left + r.width / 2 - 25, top: r.top + r.height / 2 - 35, width: 50, height: 70 } : { left: r.left, top: r.top, width: r.width, height: r.width * 1.4 }; };
 
 async function efektGoster(olay) {
   const el = oyun.el, k = olay.kart, kim = adi(olay.oyuncu);
@@ -492,7 +487,7 @@ async function botTur(o, id) {
   const d = karar(gorunum(oyun, o), seviye(), oyun.botRng);
   if (d.tur === 'oyna') {
     seritYaz('');
-    await oynaAnim(o, d.kart, d.renk, rect('#kutu' + o + ' .av'), id);
+    await oynaAnim(o, d.kart, d.renk, rect('#kutu' + o + ' .plaka'), id);
   } else if (d.tur === 'cek') {
     const olay = cek(oyun, o);
     seritYaz(olay.yok ? t('cekmeYok') : t('cekti', { ad: adi(o), n: olay.cekilen.length }));

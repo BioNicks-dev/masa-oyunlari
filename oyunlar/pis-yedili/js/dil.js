@@ -90,7 +90,7 @@ export const SOZLUK = {
   },
 };
 
-/** Bot adları: dil -> 3 isim (sol, üst, sağ koltuk). Avatar sırası sabit: Mehmet/Joe, Ayşe/Rose, Rıza/Charlie. Yeni dil eklemek = yeni liste. */
+/** Bot adları: dil -> 3 isim (sol, üst, sağ koltuk). Bot adı sırası sabit: Mehmet/Joe, Ayşe/Rose, Rıza/Charlie. Yeni dil eklemek = yeni liste. */
 export const BOT_ISIMLERI = {
   tr: ['Mehmet Abi', 'Ayşe Teyze', 'Kahveci Rıza'],
   en: ['Uncle Joe', 'Grandma Rose', 'Cafe Charlie'],

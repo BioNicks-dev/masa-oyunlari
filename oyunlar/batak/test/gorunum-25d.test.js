@@ -34,7 +34,11 @@ test('Batak 2,5D: .gorunum-25d sınıfı #uygulama üzerinde; plaka ve bordo tem
   const js = readFileSync(join(KOK, 'batak/js/main.js'), 'utf8');
   assert.match(js, /plaka-kap/);
   assert.match(js, /plaka-ad/);
-  for (const oyun of OYUNLAR.filter((x) => x !== 'pisti' && x !== 'batak' && x !== 'duz-okey' && x !== 'okey101')) {
+  for (const oyun of ['batak', 'pis-yedili']) {
+    const h2 = readFileSync(join(KOK, oyun, 'index.html'), 'utf8');
+    assert.match(h2, /<div id="uygulama"[^>]*class="[^"]*\bgorunum-25d\b/, oyun);
+  }
+  for (const oyun of OYUNLAR.filter((x) => x !== 'pisti' && x !== 'batak' && x !== 'pis-yedili' && x !== 'duz-okey' && x !== 'okey101')) {
     const diger = readFileSync(join(KOK, oyun, 'index.html'), 'utf8');
     assert.doesNotMatch(diger, /gorunum-25d/, oyun);
   }
