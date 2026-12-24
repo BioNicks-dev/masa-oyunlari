@@ -1,4 +1,5 @@
-durum: yapiliyor:oc-51637384116
+durum: bekliyor
+deneme: 1
 oncelik: yuksek
 uygun: kod
 kaynak: Claude denetimi (24 Ara): 640x640'ta "Mehmet Abi" adı ortadan bölünüyor; 640x640 ve 768x1024'te sağdaki kart sayısı ekran dışına taşıyor; `game_start` reklam yeri ayar dosyasında yok
@@ -37,3 +38,4 @@ Değişiklik tarayıcıda denendi (640x640, 768x1024, 480x800, 600x560; hata yok
 ## Bitti sayılır, eğer
 - 5 oyunun tüm testleri geçiyor.
 - Görüntüler `oyunlar/ekran-goruntuleri/pis-yedili/genis-dik/`: 640x640 ve 768x1024, Türkçe ve İngilizce, oyuncu sırası.
+(deneme 1: 45 dk sure doldu)

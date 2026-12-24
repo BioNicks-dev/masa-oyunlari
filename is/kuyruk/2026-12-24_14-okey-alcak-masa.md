@@ -1,5 +1,5 @@
-durum: yapiliyor:oc-51637384116
-deneme: 1
+durum: takildi
+deneme: 2
 oncelik: yuksek
 uygun: kod
 kaynak: Playgama kalite testi, okey-1.0.1 (24 Ara): yatay telefonda atılan taşlar 18 px, dikey telefonda atık sayacı "Indicator" yazısını, taş sayısı puanı kapatıyor
@@ -402,3 +402,4 @@ Aşağıdaki değişiklik tarayıcıda denendi (320x568, 360x640, 390x844, 640x6
 - 5 oyunun tüm testleri geçiyor.
 - Görüntüler `oyunlar/ekran-goruntuleri/duz-okey/alcak-masa/`: 844x390, 667x375 ve 390x844'te en az 2 tur oynanmış masa.
 (deneme 1: 45 dk sure doldu)
+(deneme 2: 45 dk sure doldu)
