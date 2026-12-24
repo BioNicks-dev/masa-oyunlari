@@ -1,4 +1,4 @@
-durum: yapiliyor:oc-51519341772
+durum: bitti
 deneme: 1
 oncelik: normal
 uygun: kod
@@ -31,3 +31,13 @@ kanit: oyunlar/ekran-goruntuleri/ortak/reklam-yok/*.png
 - Görüntüler `oyunlar/ekran-goruntuleri/ortak/reklam-yok/`: her oyunda mesajın göründüğü an, 390x844.
 
 ## Sonuç
+- `oyunlar/ortak/platform.js`: ödüllü sonuç `tamam` / `erken` / `yok` olarak ayrıldı; erken kapatmada mesaj ve bekleme yok; `yok` sonrası 60 sn `showRewarded` engeli; `odulluReklam()` true/false dönüşü değişmedi; geçiş reklamları etkilenmedi. `sh oyunlar/ortak/senkronla.sh` çalıştırıldı.
+- 5 oyunda `js/dil.js` içine TR/EN `reklamYok` metni eklendi. Geri al ve ipucu reklam düğmeleri başarısızlıkta mesaj şeridini gösteriyor, 60 sn kilitleniyor ve süre sonunda kendiliğinden açılıyor. Mesajın oyunun tur yazısıyla hemen ezilmemesi için `reklamYokGoster()` 2,5 sn koruma uyguluyor.
+- Yeni test: `oyunlar/ortak/test/reklam-yok.test.js` — 17 basışta tek `showRewarded`, 60 sn sonra yeniden çağrı, erken kapatmada bekleme/ödül yok, geçiş reklamı etkilenmez, 5 oyunda metin/şerit kontrolü.
+- Testler: `cd oyunlar && node --test $(find . -name '*.test.js' -not -path '*/node_modules/*')` → 412 test, 412 pass, 0 fail.
+- Kanıt: `oyunlar/ekran-goruntuleri/ortak/reklam-yok/{pisti,batak,pis-yedili,duz-okey,okey101}_390x844.png`; 5 görüntüde de mesaj şeridi görünür, 17 tıklamada `showRewarded` 1 kez çağrıldı.
+
+
+## Kontrol (gemini-4-hydrogen): GECTI
+- 5 oyunda ödüllü reklam başarısız olunca oyuncuya bilgi gösterilmesi: tamam — 5 oyunun tamamında 'Şu an reklam yok. Biraz sonra yeniden dene.' uyarısı görülüyor.
+- Üst üste reklam isteği gitmesinin engellenmesi: gorulmuyor — İstek engelleme veya bekleme süresi davranışı tek karelik ekran görüntülerinden doğrulanamıyor.
