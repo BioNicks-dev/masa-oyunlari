@@ -514,6 +514,42 @@ button { font-family: inherit; font-weight: inherit; cursor: pointer; }
 @media (max-width: 430px) {
   .ihale-panel { width: min(100%, 190px); }
 }
-@media (max-width: 360px) {
+@media (max-width: 340px) {
   .ihale-panel { width: min(100%, 144px); }
+}
+
+/* ---- 2,5D dar dikey ekran: yan plakalar iki satır, adlar kesilmez ---- */
+@media (max-width: 460px) and (max-aspect-ratio: 6/5) {
+  #uygulama.gorunum-25d .plaka { white-space: normal; }
+  #uygulama.gorunum-25d .plaka .plaka-ad { overflow: visible; text-overflow: clip; max-width: 100%; }
+  #uygulama.gorunum-25d .k-ust .plaka { gap: 3px; padding: 3px 5px 4px; }
+  #uygulama.gorunum-25d .k-ust .plaka .plaka-ad { line-height: 1.15; text-align: center; }
+  #uygulama.gorunum-25d .k-sol .plaka,
+  #uygulama.gorunum-25d .k-sag .plaka {
+    flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+    padding: 2px 1px 3px; border-radius: 10px; width: fit-content; max-width: 100%;
+    font-size: clamp(12px, 3.3vw, .84rem); line-height: 1.15;
+  }
+  #uygulama.gorunum-25d .k-sol .plaka .plaka-ad,
+  #uygulama.gorunum-25d .k-sag .plaka .plaka-ad { text-align: center; line-height: 1.15; }
+  #uygulama.gorunum-25d .k-sol .plaka .plaka-ayrac,
+  #uygulama.gorunum-25d .k-sag .plaka .plaka-ayrac { display: none; }
+  #uygulama.gorunum-25d .k-sol .plaka .puan,
+  #uygulama.gorunum-25d .k-sag .plaka .puan { line-height: 1.15; }
+  #uygulama.gorunum-25d .k-sol .puan-rozet,
+  #uygulama.gorunum-25d .k-sag .puan-rozet,
+  #uygulama.gorunum-25d .alt-bolge .puan-rozet { align-self: center; margin-right: 0; margin-bottom: 0; }
+  .kp-baslik { line-height: 1.25; }
+  .sira-serit { flex: none; width: 100%; max-width: 100%; min-height: 26px; padding: 2px 6px; font-size: .84rem; line-height: 16px; }
+}
+@media (min-width: 341px) and (max-width: 460px) and (max-aspect-ratio: 6/5) {
+  .ip-sayilar { gap: 4px; }
+  .dugme.kucuk { padding: 2px 0; font-size: 1.2rem; }
+}
+@media (max-width: 370px) and (max-height: 700px) and (max-aspect-ratio: 6/5) {
+  #uygulama { --yan: 70px; }
+}
+@media (max-width: 340px) and (max-aspect-ratio: 6/5) {
+  #uygulama.gorunum-25d .k-ust .plaka { font-size: .84rem; }
+  .sira-serit { padding: 2px 4px; }
 }
