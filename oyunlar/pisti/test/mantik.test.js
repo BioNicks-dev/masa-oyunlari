@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { yeniOyun, turBaslat, oyna, turPuanla, turuBitir, gorunum, VARSAYILAN_AYARLAR } from '../js/mantik.js';
+import { yeniOyun, turBaslat, oyna, turPuanla, turuBitir, gorunum, VARSAYILAN_AYARLAR, geriAlKaydet, geriAlinabilir, geriAl, geriAlTemizle } from '../js/mantik.js';
 import { botSec, SEVIYELER } from '../js/bot.js';
 import { seedliRng } from '../js/motor/kart.js';
 import { readFileSync } from 'node:fs';
@@ -230,4 +230,35 @@ test('ses dosyaları ortak/ses ile aynı ve sentez kodu yok', async () => {
   }
   const kod = readFileSync(new URL('../js/ses.js', import.meta.url), 'utf8');
   assert.ok(!/createOscillator/.test(kod));
+});
+
+
+test('geri al: hamle öncesi duruma döner (RNG dahil), bir kez kullanılır', () => {
+  const o = yeniOyun({}, 5); turBaslat(o);
+  const { rng, botRng, ...kalan } = o;
+  const once = structuredClone(kalan), r0 = o.rng.durum(), b0 = o.botRng.durum();
+  assert.equal(geriAlKaydet(o), true);
+  oyna(o, 0, o.tur.eller[0][0].id);
+  oyna(o, 1, o.tur.eller[1][0].id);
+  o.rng(); o.botRng();
+  assert.equal(geriAlinabilir(o), true);
+  assert.equal(geriAl(o, false), false);
+  assert.equal(geriAl(o, true), true);
+  assert.deepEqual((({ rng, botRng, ...k }) => k)(o), once);
+  assert.equal(o.rng.durum(), r0); assert.equal(o.botRng.durum(), b0);
+  assert.equal(geriAlinabilir(o), false);
+  assert.equal(geriAl(o, true), false, 'aynı hamle ikinci kez geri alınamaz');
+  geriAlKaydet(yeniOyun({}, 1));
+});
+test('geri al: el bittikten sonra ve temizlenince kullanılamaz', () => {
+  const o = yeniOyun({}, 7); turBaslat(o);
+  geriAlKaydet(o); o.tur.bitti = true;
+  assert.equal(geriAl(o, true), false); assert.equal(geriAlinabilir(o), false);
+  const o2 = yeniOyun({}, 7); turBaslat(o2); geriAlKaydet(o2); geriAlTemizle(o2);
+  assert.equal(geriAlinabilir(o2), false); assert.equal(geriAl(o2, true), false);
+});
+test('RNG durum yazma: aynı durumdan aynı dizi gelir', () => {
+  const r = seedliRng(123), s = seedliRng(123);
+  r(); r(); const d = r.durum(); s.durumYaz(d);
+  for (let i = 0; i < 5; i++) assert.equal(r(), s());
 });
