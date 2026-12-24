@@ -5,10 +5,10 @@
   --yazi-tipi-kart: Georgia, "Times New Roman", serif;
   --yazi-kalinlik: 800;
 
-  /* Masa: ortası açık, kenarı koyu yeşil çuha + çok hafif kumaş dokusu */
-  --masa-kenar: #0b3a1f;
-  --masa-zemin: radial-gradient(ellipse at 50% 45%, #2f9a54 0%, #1f7a40 38%, #145a2e 70%, #0b3a1f 100%);
-  --masa-doku-opaklik: .09;
+  /* Masa: zümrüt yeşili çuha (ana renk #1b5e3a), kenarı koyu + çok hafif kumaş dokusu */
+  --masa-kenar: #0b3320;
+  --masa-zemin: radial-gradient(ellipse at 50% 45%, #2a8a55 0%, #1b5e3a 45%, #134a2e 78%, #0b3320 100%);
+  --masa-doku-opaklik: .05;
   --masa-doku: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
   --masa-cizgi: rgba(255, 255, 255, .035);   /* ince dokuma deseni */
 
@@ -25,13 +25,13 @@
   --turuncu: #f08a1c;
   --altin-kontur: #4a2a00;
 
-  --kart-zemin: #ffffff;
+  --kart-zemin: #fcfaf5;
   --kart-kenar: #b7bcb8;
   --kart-siyah: #1b1b1f;
   --kart-kirmizi: #d32f2f;
   --kart-yuz-cerceve: #c9ccc9;
   --kart-figur-zemin: #fdf4de;
-  --kart-golge: 0 2px 5px rgba(0, 0, 0, .5);
+  --kart-golge: 0 2px 4px rgba(0, 0, 0, .28), 0 6px 12px rgba(0, 0, 0, .18);
   --kart-parlama: 0 0 0 3px var(--altin), 0 0 16px 4px rgba(255, 214, 90, .75);
 
   /* Kart sırtı: koyu kırmızı, beyaz çerçeve, tekrar eden zarif desen */
@@ -64,20 +64,15 @@
   --serit-zemin: rgba(8, 16, 12, .7);
   --serit-yazi: #ffffff;
 
-  /* Avatarlar */
-  --avatar-cerceve: #ffd54f;
-  --avatar-cilt: #f6c9a0;
-  --avatar-cilt-golge: #e5a979;
-  --avatar-sac-koyu: #3b2a20;
-  --avatar-sac-gri: #c9c9cf;
-  --avatar-sac-kahve: #7a4a2a;
-  --avatar-goz: #2a1a12;
-  --avatar-agiz: #b5473f;
-  --avatar-arka-sen: #4aa3df;
-  --avatar-arka-ayse: #e07aa6;
-  --avatar-arka-mehmet: #8e7cc3;
-  --avatar-arka-riza: #e6a23c;
-  --avatar-aksesuar: #ffffff;
+  /* 2,5D görünüm (yalnız .gorunum-25d sınıfı taşıyan ekranda kullanılır) */
+  --g25d-plaka-zemin: linear-gradient(#fff7df, #f0ddb0);
+  --g25d-plaka-yazi: #2b1a00;
+  --g25d-plaka-kenar: #4a2a00;
+  --g25d-plaka-cerceve: #6b4a1a;
+  --g25d-altin: #ffd54f;
+  --g25d-gomulu-zemin: rgba(0, 22, 10, .28);
+  --g25d-gomulu-golge: inset 0 5px 12px rgba(0, 12, 6, .5), inset 0 -2px 4px rgba(190, 255, 205, .12);
+  --g25d-kart-kalinlik: #c9c0ad;
 
   /* Masa çerçevesi: ahşap (CSS ile üretilen damar dokusu) + çuha ışığı */
   --ahsap-ust: #94602e; --ahsap-orta: #6c4120; --ahsap-alt: #4a2a0f; --ahsap-parlak: rgba(255, 214, 160, .35); --ahsap-koyu: rgba(24, 10, 0, .55);
