@@ -15,3 +15,4 @@
 2026-12-22 kod PR: dal oc/50929531468 (PR'i Claude acar) | # pass 402 # fail 0 
 2026-12-22 kod PR: dal oc/50950023539 (PR'i Claude acar) | # pass 402 # fail 0 
 2026-12-22 kod PR: dal oc/50961931392 (PR'i Claude acar) | # pass 402 # fail 0 
+2026-12-24 Claude: Batak ve 101'in eski 3. tur görsel kontrolleri iptal; Pişti 2,5D ve reklam mesajı işleri kuyruğa eklendi
