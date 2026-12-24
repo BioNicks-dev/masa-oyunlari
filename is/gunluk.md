@@ -34,3 +34,5 @@
 - 2026-12-24: Pis Yedili 2,5D plaka/masa — simgesiz isim plakaları, sıcak hardal/terakota masa, gömülü deste/atık alanı, renk rozeti, geri al düğmesi ve dar/yatay ekran düzeltmeleri; tüm testler 444/444; 16 senaryo denetimi 0 hata; kanıt: oyunlar/ekran-goruntuleri/pis-yedili/25d-1/.
 - 2026-12-24: Pis Yedili 2,5D kart/düğme/hareket — sıcak kağıt kart, 2px kalınlık + iki katmanlı gölge, büyük/kalın köşe harf-sembol, alt kalınlıklı ve 2px inen düğmeler, okunur kapalı düğme; atılan kart yaylı easing, boyut sabit, inişte titreme yok, açı korunuyor, fare alt kenar şeridi; tüm testler 447/447, 16 senaryo 0 hata; kanıt: oyunlar/ekran-goruntuleri/pis-yedili/25d-2/.
 2026-12-24 kod PR: dal oc/51614104577 (PR'i Claude acar) | # pass 447 # fail 0 
+- 2026-12-24: Pis Yedili yarım maç — el sonunda kayıt, yenileyince "Devam" ile aynı skor/el no/dağıtıcıdan sürme, bozuk kayıt reddi, menü/ayar/bitişte silme, öğretici koruması; tüm testler 453/453 (94.5 sn); kanıt: test çıktısı.
+2026-12-24 kod PR: dal oc/51621480084 (PR'i Claude acar) | # pass 453 # fail 0 
