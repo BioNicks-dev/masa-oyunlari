@@ -25,3 +25,37 @@ button, .dugme, .kucuk-dugme { font-weight: 800; letter-spacing: .01em; }
 .istatistik, .marka, .sira-serit, .skor-baslik, .skor-hedef, .oyuncu-kutu .ad, .oyuncu-kutu .alt, .bilgi-kutu .alt, .skor-kutu .alt, .sayfa li, .ip-bilgi {
   text-shadow: 0 1px 3px rgba(0, 0, 0, .75), 0 1px 0 rgba(0, 0, 0, .55); }
 .istatistik, .marka, .skor-hedef, .ip-bilgi, .alt { color: #f2fbf5; }
+
+/* Ortak kart motoru gorsel iyilestirmeleri: cuha dokusu, vinyet, kart derinligi */
+:root {
+  --masa-doku-opaklik: 0.05;
+  --masa-doku: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='.85'/></svg>");
+  --kart-zemin: #fcfaf5;
+  --kart-golge: 0 2px 4px rgba(0, 0, 0, 0.28), 0 6px 12px rgba(0, 0, 0, 0.18);
+  --kart-golge-hover: 0 6px 12px rgba(0, 0, 0, 0.36), 0 14px 24px rgba(0, 0, 0, 0.24);
+}
+#masa::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle, transparent 55%, rgba(0, 0, 0, 0.45) 100%);
+  pointer-events: none;
+  z-index: 1;
+}
+.ust-serit, .ikonlar, .skor-panel, .skor-kutu, .kartlar-dugme, .bar { z-index: 5; }
+.kart.yuz { background: var(--kart-zemin); box-shadow: var(--kart-golge); }
+.kart.arka { box-shadow: var(--kart-golge); }
+#elSen .kart.yuz { transition: transform .15s ease-out, box-shadow .15s ease-out; }
+#elSen.oynanabilir .kart.yuz:hover,
+#elSen.oynanabilir .kart.yuz:focus-visible,
+#elSen .kart.yuz.secili,
+.el .kart.yasal:hover,
+.el .kart.yasal:focus-visible,
+.el .kart.yuz.secili {
+  transform: translateY(calc(var(--kg) * var(--yo, 0) - 6px)) rotate(var(--rot, 0deg));
+  box-shadow: var(--kart-parlama), var(--kart-golge-hover);
+}
+/* Kart kalkınca altında kalan şerit de karta ait sayılır: imleç alt kenardayken kart inip kalkmaz (titreme) */
+#elSen.oynanabilir .kart.yuz:hover::before,
+.el .kart.yasal:hover::before { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 14px; }
+

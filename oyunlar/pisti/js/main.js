@@ -1,4 +1,5 @@
 import { yeniOyun, turBaslat, oyna, turuBitir, gorunum, canliPuan, olayPuani, puanKart, geriAlKaydet, geriAlinabilir, geriAl, geriAlTemizle } from './mantik.js';
+import { dusmeAcisi } from './motor/kart.js';
 import { desteRozeti } from './deste.js';
 import { ogretici } from './ogretici.js';
 import { ogrOyunu, SAHNELER } from './ogr_sahne.js';
@@ -95,13 +96,34 @@ function ayarBagla() {
 /* ---------- Masa çizimi ---------- */
 const hash = (s) => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
 
-function elleriCiz(yeni = false) {
-  const t = oyun.tur, kendi = $('#elSen'), rakip = $('#elRakip');
-  kendi.innerHTML = ''; rakip.innerHTML = '';
+function yerOfset(kartId) {
+  const h = hash(kartId);
+  return {
+    dx: Number((((h % 21) - 10) / 100).toFixed(2)),
+    dy: Number(((((h >> 5) % 21) - 10) / 100).toFixed(2)),
+  };
+}
+
+function senEliCiz(yeni = false, kaydir = false) {
+  const t = oyun.tur, kendi = $('#elSen');
+  const onceki = new Map();
+  if (kaydir) {
+    kendi.querySelectorAll('.kart[data-id]').forEach((e) => {
+      const r = e.getBoundingClientRect();
+      onceki.set(e.dataset.id, {
+        cx: r.left + r.width / 2,
+        cy: r.top + r.height / 2,
+        rot: e.style.getPropertyValue('--rot') || '0deg',
+      });
+    });
+  }
+  kendi.innerHTML = '';
   const n = t.eller[0].length;
+  const yeniler = [];
   t.eller[0].forEach((k, i) => {
     const el = kartEl(k, yeni ? 'yeni' : ''), m = i - (n - 1) / 2;
-    el.style.setProperty('--rot', (m * 7).toFixed(1) + 'deg');
+    const rot = (m * 7).toFixed(1) + 'deg';
+    el.style.setProperty('--rot', rot);
     el.style.setProperty('--yo', (m * m * 0.035).toFixed(3));
     el.style.zIndex = i + 1;
     if (izinli && izinli.has(k.id)) el.classList.add('ogr-izin');
@@ -110,15 +132,37 @@ function elleriCiz(yeni = false) {
       if (secimBekleyen) { const r = secimBekleyen; secimBekleyen = null; kendi.classList.remove('oynanabilir'); r({ id: k.id, el }); }
     });
     kendi.appendChild(el);
+    yeniler.push({ id: k.id, el, rot });
   });
+  kendi.classList.toggle('oynanabilir', !!secimBekleyen);
+  kendi.classList.toggle('ogr-kilit', !!izinli);
+  if (kaydir && onceki.size) {
+    for (const { id, el, rot } of yeniler) {
+      const p = onceki.get(id);
+      if (!p || !el.animate) continue;
+      const r = el.getBoundingClientRect();
+      const dx = p.cx - (r.left + r.width / 2), dy = p.cy - (r.top + r.height / 2);
+      if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5 && p.rot === rot) continue;
+      el.animate([
+        { transform: `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) translateY(calc(var(--kg) * var(--yo))) rotate(${p.rot})` },
+        { transform: `translate(0px, 0px) translateY(calc(var(--kg) * var(--yo))) rotate(${rot})` },
+      ], { duration: 200, easing: 'ease-out' });
+    }
+  }
+}
+function rakipEliCiz(yeni = false) {
+  const t = oyun.tur, rakip = $('#elRakip');
+  rakip.innerHTML = '';
   const nr = t.eller[1].length;
   for (let i = 0; i < nr; i++) {
     const el = kartEl(null, yeni ? 'yeni' : ''), m = i - (nr - 1) / 2;
     el.style.transform = `rotate(${(-m * 5).toFixed(1)}deg)`;
     rakip.appendChild(el);
   }
-  kendi.classList.toggle('oynanabilir', !!secimBekleyen);
-  kendi.classList.toggle('ogr-kilit', !!izinli);
+}
+function elleriCiz(yeni = false) {
+  senEliCiz(yeni, false);
+  rakipEliCiz(yeni);
 }
 function desteCiz() {
   const d = $('#deste'), n = oyun.tur.deste.length;
@@ -130,14 +174,18 @@ function desteCiz() {
   }
   if (desteR) desteR.guncelle(n);                  // ortak/deste.js rozeti: destede kalan kart
 }
-function yerCiz(liste) { // liste: [{kart, gizli}]
+const yerAcilar = new Map();
+function yerCiz(liste, sonKartId = null) { // liste: [{kart, gizli}]
   const y = $('#yer'); y.querySelectorAll('.kart').forEach((e) => e.remove());
+  if (!liste.length) yerAcilar.clear();
   liste.slice(-8).forEach(({ kart, gizli }) => {
     const el = kartEl(gizli ? null : kart);
-    const h = hash(kart.id);
-    el.style.setProperty('--dx', (((h % 21) - 10) / 100).toFixed(2));
-    el.style.setProperty('--dy', ((((h >> 5) % 21) - 10) / 100).toFixed(2));
-    el.style.setProperty('--r', (((h >> 9) % 17) - 8) + 'deg');
+    const { dx, dy } = yerOfset(kart.id);
+    if (!yerAcilar.has(kart.id)) yerAcilar.set(kart.id, dusmeAcisi());
+    el.style.setProperty('--dx', dx.toFixed(2));
+    el.style.setProperty('--dy', dy.toFixed(2));
+    el.style.setProperty('--drop-rot', yerAcilar.get(kart.id));
+    if (kart.id === sonKartId) el.classList.add('yerles');
     y.appendChild(el);
   });
 }
@@ -172,8 +220,12 @@ function ucanPuan(oyuncu, n) {
   const yon = oyuncu === 0 ? -1 : 1;
   const bit = () => e.remove();
   if (!e.animate) return setTimeout(bit, 900);
-  e.animate([{ transform: 'translate(-50%, 0) scale(.6)', opacity: 0 }, { transform: `translate(-50%, ${yon * 14}px) scale(1.25)`, opacity: 1, offset: .25 },
-    { transform: `translate(-50%, ${yon * 44}px) scale(1)`, opacity: 0 }], { duration: 1100 * HIZ + 150, easing: 'ease-out', fill: 'forwards' }).finished.then(bit, bit);
+  e.animate([
+    { transform: 'translate(-50%, 0) scale(.55)', opacity: 0 },
+    { transform: `translate(-50%, ${yon * 18}px) scale(1.35)`, opacity: 1, offset: .2 },
+    { transform: `translate(-50%, ${yon * 28}px) scale(1.08)`, opacity: 1, offset: .72 },
+    { transform: `translate(-50%, ${yon * 52}px) scale(1)`, opacity: 0 },
+  ], { duration: 1350 * HIZ + 150, easing: 'ease-out', fill: 'forwards' }).finished.then(bit, bit);
 }
 const MUZIK_ACIK = '<svg viewBox="0 0 24 24"><path d="M9 3v11.3A3.5 3.5 0 1 0 11 17.5V7h7v7.3a3.5 3.5 0 1 0 2 3.2V3z"/></svg>';
 const MUZIK_KAPALI = '<svg viewBox="0 0 24 24"><path d="M9 3v11.3A3.5 3.5 0 1 0 11 17.5V7h2.2l6.6 6.6V3zM3.3 4.7 2 6l19 19 1.3-1.3z"/></svg>';
@@ -203,24 +255,53 @@ function konfeti() {
       { duration: 900 + Math.random() * 500, easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'forwards' });
   }
 }
-function valeEtiketi() {
-  const e = $('#valeEtiket'); e.textContent = L('vale'); e.classList.remove('goster'); void e.offsetWidth; e.classList.add('goster');
+/** Kazanılan yığının üstünde "+5 kart" etiketi (puansız kazançta da görünür). */
+function aldinEtiketi(vale, n) {
+  const e = $('#valeEtiket'); e.textContent = (vale ? L('vale') + ' ' : '') + L('kartAldi', { n }); e.classList.remove('goster'); void e.offsetWidth; e.classList.add('goster');
 }
-async function kartUc(kart, kaynakEl) {
+let sarsZaman = null;
+function masaSars() {
+  const m = $('#masa'); if (!m) return;
+  clearTimeout(sarsZaman);
+  m.classList.remove('table-shake'); void m.offsetWidth; m.classList.add('table-shake');
+  sarsZaman = setTimeout(() => m.classList.remove('table-shake'), 150);
+}
+function sicakSeriGuncelle() {
+  const m = $('#masa'); if (!m) return;
+  m.classList.toggle('sicak-seri', !!(oyun && oyun.pistiStreak >= 2));
+}
+function hizBonusuGoster() {
+  const y = $('#yer'); if (!y) return;
+  const r = y.getBoundingClientRect();
+  const e = document.createElement('div');
+  e.className = 'hiz-yazi';
+  e.textContent = L('hizli');
+  e.style.left = (r.left + r.width / 2) + 'px';
+  e.style.top = (r.top + r.height / 2) + 'px';
+  document.body.appendChild(e);
+  const bit = () => e.remove();
+  e.addEventListener('animationend', bit, { once: true });
+  setTimeout(bit, 750);
+}
+async function kartUc(kart, kaynakEl, rot = '0deg') {
   const r0 = kaynakEl.getBoundingClientRect(), h = $('#yer').getBoundingClientRect();
-  const kw = kaynakEl.offsetWidth, kh = kaynakEl.offsetHeight;
-  const k0 = { width: kw, height: kh, left: r0.left + r0.width / 2 - kw / 2, top: r0.top + r0.height / 2 - kh / 2 };
+  const kw = kaynakEl.offsetWidth || r0.width;
+  const cx0 = r0.left + r0.width / 2, cy0 = r0.top + r0.height / 2;
+  const rot0 = kaynakEl.style.getPropertyValue('--rot') || '0deg';
+  const desteEl = $('#deste');
+  const w = (desteEl && desteEl.offsetWidth) || parseFloat(getComputedStyle($('#uygulama')).getPropertyValue('--kg')) || kw;
+  const kh = w * 1.4;
+  const { dx: ox, dy: oy } = yerOfset(kart.id);
+  const cx1 = h.left + h.width / 2 + w * ox;
+  const cy1 = h.top + h.height / 2 + w * oy;
   const uc = kartEl(kart, 'ucan');
-  Object.assign(uc.style, { left: k0.left + 'px', top: k0.top + 'px', width: k0.width + 'px', height: k0.height + 'px' });
+  Object.assign(uc.style, { left: (cx1 - w / 2) + 'px', top: (cy1 - kh / 2) + 'px', width: w + 'px', height: kh + 'px', transformOrigin: '50% 50%' });
   document.body.appendChild(uc);
-  const hk = $('#deste .kart') || $('#elSen .kart');
-  const hedefW = parseFloat(getComputedStyle($('#uygulama')).getPropertyValue('--kg')) || k0.width;
-  const w = hk ? hk.getBoundingClientRect().width : hedefW;
-  const s = w / k0.width;
-  const dx = h.left + h.width / 2 - (k0.width * s) / 2 - k0.left;
-  const dy = h.top + h.height / 2 - (k0.height * s) / 2 - k0.top;
-  await uc.animate([{ transform: 'translate(0,0) scale(1)' }, { transform: `translate(${dx}px,${dy}px) scale(${s})` }],
-    { duration: 340, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'forwards' }).finished;
+  const s0 = kw / w;
+  await uc.animate([
+    { transform: `translate(${(cx0 - cx1).toFixed(2)}px,${(cy0 - cy1).toFixed(2)}px) scale(${s0.toFixed(4)}) rotate(${rot0})` },
+    { transform: `translate(0px,0px) scale(1) rotate(${rot})` },
+  ], { duration: 340, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'forwards' }).finished;
   uc.remove();
 }
 async function topla(alan) {
@@ -231,26 +312,32 @@ async function topla(alan) {
     { duration: 480, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' }).finished));
 }
 
-async function hamle(oyuncu, kartId, kaynakEl, id) {
+async function hamle(oyuncu, kartId, kaynakEl, id, hizli = false) {
   const t = oyun.tur;
   kaynakEl.style.visibility = 'hidden';
   const olay = oyna(oyun, oyuncu, kartId);
+  const rot = dusmeAcisi();
+  yerAcilar.set(olay.kart.id, rot);
   ses.cevir();
-  await kartUc(olay.kart, kaynakEl);
+  await kartUc(olay.kart, kaynakEl, rot);
   if (id !== oyunId) return olay;
   ses.at();
   const liste = [...olay.yerOnce.map((x) => ({ kart: x.kart, gizli: !olay.aldi && x.gizli })), { kart: olay.kart, gizli: false }];
-  yerCiz(liste);
+  yerCiz(liste, olay.kart.id);
+  if (hizli) hizBonusuGoster();
+  sicakSeriGuncelle();
   if (olay.aldi) {
     const kz = olayPuani(olay, oyun.ayar);
     bilgiCiz(); if (kz > 0) ucanPuan(oyuncu, kz);   // canlı puan hemen artar, "+N" uçar
     if (olay.pisti) {
+      masaSars();
       const valePisti = olay.pistiPuan >= (oyun.ayar.valeValePistiPuan || 20);
-      kutla(valePisti ? 3 : 2, { yazi: L('pisti'), alt: `+${olay.pistiPuan}`, sesCal: () => ses.pisti() });
+      pistiYazisi(L('pisti'), `+${olay.pistiPuan}`);
+      kutla(valePisti ? 3 : 2, { yazi: '', sesCal: () => ses.pisti() });
       await bekle(1000);
     } else {
-      ses.al(); if (olay.kart.deger === 11) valeEtiketi();
-      await bekle(420);
+      ses.al(); aldinEtiketi(olay.kart.deger === 11, olay.alinan.length);
+      await bekle(620);
     }
     if (id !== oyunId) return olay;
     await topla(oyuncu);
@@ -261,7 +348,9 @@ async function hamle(oyuncu, kartId, kaynakEl, id) {
     bilgiCiz(); ucanPuan(olay.kalanlariAlan, olay.kalanlar.reduce((x, k) => x + puanKart(k, oyun.ayar), 0));
     await bekle(500); await topla(olay.kalanlariAlan); yerCiz([]);
   }
-  if (olay.yeniDagitim) { ses.dagit(); elleriCiz(true); desteCiz(); } else { elleriCiz(); desteCiz(); }
+  if (olay.yeniDagitim) { ses.dagit(); elleriCiz(true); desteCiz(); }
+  else if (oyuncu === 0) { senEliCiz(false, true); desteCiz(); }
+  else { rakipEliCiz(false); desteCiz(); }
   bilgiCiz();
   void t;
   return olay;
@@ -270,6 +359,7 @@ async function hamle(oyuncu, kartId, kaynakEl, id) {
 /* ---------- Oyun akışı ---------- */
 function insanSec() {
   platform.oyuncuSirasi(true);
+  if (oyun) oyun.turnStartTime = Date.now();
   seritYaz(L('sira')); bilgiCiz();
   return new Promise((r) => {
     secimBekleyen = (v) => { platform.oyuncuSirasi(false); r(v); };
@@ -279,7 +369,7 @@ function insanSec() {
 
 async function turOyna(id) {
   geriAlTemizle(oyun); geriAlHazir = false; geriAlKaydedildi = false;
-  turBaslat(oyun); puanOnce = [0, 0];
+  turBaslat(oyun); puanOnce = [0, 0]; yerAcilar.clear();
   hepsiniCiz(true); ses.dagit();
   await bekle(500);
   while (!oyun.tur.bitti && id === oyunId) {
@@ -288,10 +378,14 @@ async function turOyna(id) {
       bilgiCiz();
       const { id: kid, el } = await insanSec();
       if (id !== oyunId) return;
+      const sure = oyun.turnStartTime ? Date.now() - oyun.turnStartTime : Infinity;
+      oyun.turnStartTime = null;
+      const hizli = sure < 3000;
+      if (hizli) oyun.speedBonus = (oyun.speedBonus || 0) + 5;
       seritYaz('');
       document.querySelectorAll('.ipucu').forEach((e) => e.classList.remove('ipucu'));
       if (!ogrAktif) { geriAlKaydet(oyun); geriAlKaydedildi = true; geriAlHazir = false; geriAlDugmeCiz(); }
-      await hamle(0, kid, el, id);
+      await hamle(0, kid, el, id, hizli);
       if (id !== oyunId) return;
       if (geriAlKaydedildi && oyun.tur && !oyun.tur.bitti && !oyun.bitti) geriAlHazir = true;
       geriAlDugmeCiz();
@@ -352,6 +446,7 @@ async function oyunBaslat(ogrAtla = false) {
   await platform.araReklam('game_start');     // ara reklam: öğreticiden önce değil, masa açılmadan önce
   const id = ++oyunId; ogrAktif = false; izinli = null;
   $('#yer').classList.remove('ogr-hedef-yer'); $('#elSen').classList.remove('ogr-tanit');
+  $('#masa').classList.remove('sicak-seri', 'table-shake');
   const tp = new URLSearchParams(location.search).get('tohum'); // hata ayıklama: ?tohum=123
   oyun = yeniOyun({ hedef: kayit.ayar.hedef }, tp ? Number(tp) : (Date.now() ^ (Math.random() * 1e9)) >>> 0);
   geriAlTemizle(oyun); geriAlHazir = false; geriAlKaydedildi = false; geriAlIsliyor = false;
@@ -373,6 +468,7 @@ async function anaGit(reklam) {
   oyunId++; secimBekleyen = null; platform.oyuncuSirasi(false); ogrAktif = false; izinli = null; og.yokEt(); modalKapat();
   geriAlTemizle(oyun); geriAlHazir = false; geriAlKaydedildi = false; geriAlIsliyor = false; geriAlDugmeCiz();
   $('#yer').classList.remove('ogr-hedef-yer'); $('#elSen').classList.remove('ogr-tanit');
+  $('#masa').classList.remove('sicak-seri', 'table-shake');
   anaCiz(); ekran('ana');
   if (reklam) await platform.araReklam('back_to_menu'); // oyun ortasında ana menüye dönüş (doğal durak)
 }
@@ -384,7 +480,7 @@ function ogrSahne(ad) {                      // sabit sahneyi masaya kurar
   oyun = ogrOyunu(ad, { hedef: kayit.ayar.hedef }); puanOnce = [0, 0];
   izinli = null; ekran('masa'); modalKapat(); seritYaz('');
   $('#yer').classList.remove('ogr-hedef-yer');
-  hepsiniCiz(true); $('#elSen').classList.add('ogr-tanit');   // R2: kartlar tek tek vurgulanır
+  hepsiniCiz(false); $('#elSen').classList.add('ogr-tanit');   // R2: kartlar tek tek vurgulanır
   document.querySelectorAll('.ipucu').forEach((e) => e.classList.remove('ipucu'));
 }
 function ogrHamleBekle(ad) {                 // yalnız izinli kartı oynatır; hamle bitince 'kart_oynandi' bildirir
@@ -393,6 +489,7 @@ function ogrHamleBekle(ad) {                 // yalnız izinli kartı oynatır; 
   new Promise((r) => { secimBekleyen = r; $('#elSen').classList.add('oynanabilir'); }).then(async ({ id: kid, el }) => {
     if (tid !== oyunId) return;
     izinli = null; $('#elSen').classList.remove('ogr-kilit'); $('#yer').classList.remove('ogr-hedef-yer');
+    og.gizle();
     await hamle(0, kid, el, tid);
     if (tid === oyunId) og.bildir('kart_oynandi');
   });
@@ -402,7 +499,7 @@ const ogrSozluk = () => ({ tr: { giris: LL('ogr_giris', 'tr'), esle: LL('ogr_esl
 const og = ogretici({
   anahtar: 'ogretici_pisti', sozluk: ogrSozluk(),
   adimlar: [
-    { id: 'giris', metin: 'giris', hedef: '#elSen', bekle: 'devam', hazirla: async () => { ogrSahne('A'); $('#yer').classList.add('ogr-hedef-yer'); } },
+    { id: 'giris', metin: 'giris', hedef: () => [...document.querySelectorAll('#elSen .kart')], bekle: 'devam', hazirla: async () => { ogrSahne('A'); $('#yer').classList.add('ogr-hedef-yer'); } },
     { id: 'esle', metin: 'esle', hedef: kartSec('ma5'), bekle: { olay: 'kart_oynandi' }, hazirla: async () => ogrHamleBekle('A') },
     { id: 'vale', metin: 'vale', hedef: kartSec('ma11'), bekle: { olay: 'kart_oynandi' }, hazirla: async () => { ogrSahne('B'); ogrHamleBekle('B'); } },
     { id: 'pisti', metin: 'pisti', hedef: kartSec('ka6'), bekle: { olay: 'kart_oynandi' }, gecikme: 300, hazirla: async () => { ogrSahne('C'); ogrHamleBekle('C'); } },

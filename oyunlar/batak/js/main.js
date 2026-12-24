@@ -7,7 +7,7 @@ import { platform } from './platform.js';
 import { t, SOZLUK, dilAyarla, sayfayiCevir, botAdi, OGRETICI_SOZLUK, OGRETICI_ELI } from './dil.js';
 import { desteRozeti } from './deste.js';
 import { ogretici } from './ogretici.js';
-import { yeniDeste, karistir, seedliRng } from './motor/kart.js';
+import { yeniDeste, karistir, seedliRng, dusmeAcisi } from './motor/kart.js';
 
 const $ = (s) => document.querySelector(s);
 const params = new URLSearchParams(location.search);
@@ -274,7 +274,7 @@ function konfeti() {
   }
 }
 /** Kartı kaynak dikdörtgenden hedef öğeye uçurur. */
-async function kartUc(kart, kaynak, hedefEl) {
+async function kartUc(kart, kaynak, hedefEl, rot = '0deg') {
   const h = hedefEl.getBoundingClientRect();
   const uc = kartEl(kart, 'ucan');
   Object.assign(uc.style, { left: h.left + 'px', top: h.top + 'px', width: h.width + 'px', height: h.height + 'px' });
@@ -282,7 +282,7 @@ async function kartUc(kart, kaynak, hedefEl) {
   const dx = kaynak.left + kaynak.width / 2 - (h.left + h.width / 2), dy = kaynak.top + kaynak.height / 2 - (h.top + h.height / 2);
   const s0 = Math.max(.3, kaynak.width / h.width);
   uc.style.transformOrigin = '50% 50%';
-  await uc.animate([{ transform: `translate(${dx}px,${dy}px) scale(${s0})` }, { transform: 'translate(0,0) scale(1)' }],
+  await uc.animate([{ transform: `translate(${dx}px,${dy}px) scale(${s0}) rotate(0deg)` }, { transform: `translate(0,0) scale(1) rotate(${rot})` }],
     { duration: 320 * HIZ + 1, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'forwards' }).finished;
   uc.remove();
 }
@@ -292,7 +292,8 @@ async function elTopla(kazanan) {
   await Promise.all(kartlar.map((e) => {
     const r = e.getBoundingClientRect();
     const dx = hedef.left + hedef.width / 2 - (r.left + r.width / 2), dy = hedef.top + hedef.height / 2 - (r.top + r.height / 2);
-    return e.animate([{ opacity: 1, transform: 'translate(0,0) scale(1)' }, { opacity: 0, transform: `translate(${dx}px,${dy}px) scale(.35)` }],
+    const rot = e.style.getPropertyValue('--drop-rot') || '0deg';
+    return e.animate([{ opacity: 1, transform: `translate(0,0) rotate(${rot}) scale(1)` }, { opacity: 0, transform: `translate(${dx}px,${dy}px) rotate(${rot}) scale(.35)` }],
       { duration: 450 * HIZ + 1, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' }).finished;
   }));
   tahtaTemizle();
@@ -344,11 +345,14 @@ async function hamle(o, kartId, kaynakRect, id) {
   ses.at();
   const slot = $(`#tahta .slot[data-o="${o}"]`);
   const kart = kartEl(olay.kart, 'masada');
+  const rot = dusmeAcisi();
+  kart.style.setProperty('--drop-rot', rot);
   kart.style.visibility = 'hidden';
   slot.appendChild(kart);
   if (o === 0) elCiz(); else bilgiCiz();   // rakibin yelpazesi hemen bir kart azalır
-  await kartUc(olay.kart, kaynakRect, kart);
+  await kartUc(olay.kart, kaynakRect, kart, rot);
   kart.style.visibility = '';
+  kart.classList.add('yerles');
   if (id !== oyunId) return olay;
   bilgiCiz();
   if (olay.elBitti) {

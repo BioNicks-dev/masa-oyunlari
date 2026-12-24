@@ -11,7 +11,7 @@
   /* koyu ahşap çerçeve: damar çizgileri + koyu kahve gradyan */
   --ahsap: repeating-linear-gradient(90deg, rgba(0,0,0,0) 0 9px, rgba(0,0,0,.18) 9px 10px, rgba(255,190,120,.05) 10px 23px), repeating-linear-gradient(0deg, rgba(0,0,0,.14) 0 2px, rgba(255,200,140,.035) 2px 7px), linear-gradient(135deg, #3b2010, #24120a 45%, #3a1d0d 70%, #1d0f07);
   --masa-zemin: radial-gradient(ellipse at 50% 42%, #3a7fd6 0%, #2459a8 36%, #153a78 68%, #0a1c3d 100%);
-  --masa-doku-opaklik: .09;
+  --masa-doku-opaklik: .05;
   --masa-doku: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
   --masa-cizgi: rgba(255, 255, 255, .035);
   --kapak-vurgu: #7db4ff;            /* Batak kapak rengi vurgusu: buz mavisi */
@@ -27,13 +27,13 @@
   --altin-acik: #ffe58a;
   --turuncu: #f08a1c;
 
-  --kart-zemin: #ffffff;
+  --kart-zemin: #fcfaf5;
   --kart-kenar: #b7bcb8;
   --kart-siyah: #1b1b1f;
   --kart-kirmizi: #d32f2f;
   --kart-yuz-cerceve: #c9ccc9;
   --kart-figur-zemin: #fdf4de;
-  --kart-golge: 0 2px 5px rgba(0, 0, 0, .5);
+  --kart-golge: 0 2px 4px rgba(0, 0, 0, .28), 0 6px 12px rgba(0, 0, 0, .18);
   --kart-parlama: 0 0 0 3px var(--altin), 0 0 16px 4px rgba(255, 214, 90, .75);
 
   /* Kart sırtı: Pişti ile aynı koyu kırmızı */

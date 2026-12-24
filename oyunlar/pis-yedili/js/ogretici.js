@@ -151,6 +151,8 @@ export function balonYerlesim({ vw, vh, kutu: k, bw, bh, bosluk: b = 8, tercih =
 const CSS = `
 .ogr-kok { position: fixed; inset: 0; z-index: 10000; pointer-events: none; font-family: var(--yazi-tipi, "Rubik", system-ui, sans-serif); }
 .ogr-k { position: fixed; background: rgba(4, 12, 8, .72); pointer-events: auto; }
+.ogr-kok.ogr-svg-mod .ogr-k { background: transparent !important; }
+.ogr-svg { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .ogr-engel { position: fixed; pointer-events: auto; background: transparent; }
 .ogr-halka { position: fixed; border: 3px solid #ffc83a; border-radius: 14px; box-shadow: 0 0 0 4px rgba(255, 200, 58, .25), 0 0 18px rgba(255, 200, 58, .55); pointer-events: none; animation: ogrNabiz 1.4s ease-in-out infinite; }
 @keyframes ogrNabiz { 50% { box-shadow: 0 0 0 8px rgba(255, 200, 58, .12), 0 0 26px rgba(255, 200, 58, .7); } }
@@ -160,6 +162,10 @@ const CSS = `
 .ogr-balon ul { margin: 0; padding-left: 1.2em; font-size: 18px; line-height: 1.35; font-weight: 700; }
 .ogr-balon li + li { margin-top: 4px; }
 .ogr-balon .ogr-not { margin: 8px 0 0; font-size: 16px; font-weight: 500; color: #5b4300; }
+.ogr-balon .mesaj { position: static; left: auto; top: auto; transform: none; z-index: auto; width: auto; max-width: none; margin: 8px 0 0; padding: 6px 10px; border-radius: 10px;
+  text-align: left; font-size: 15px; line-height: 1.25; font-weight: 800; color: #fff; background: rgba(122, 24, 12, .94); border: 2px solid #ffc83a;
+  animation: ogrMesajGel 2.2s ease-out forwards; }
+@keyframes ogrMesajGel { 0% { opacity: 0; } 10% { opacity: 1; } 85% { opacity: 1; } 100% { opacity: 0; } }
 .ogr-satir { display: flex; justify-content: flex-end; margin-top: 10px; }
 .ogr-dugme { min-height: 48px; min-width: 96px; padding: 8px 22px; border: 0; border-radius: 14px; font-weight: 800; font-size: 18px; line-height: 1.1; font-family: inherit; cursor: pointer;
   background: linear-gradient(#ffd54a, #f2a516); color: #3b2400; box-shadow: 0 4px 0 #a86a00; }
@@ -172,6 +178,7 @@ const CSS = `
 .ogr-kucuk ul { grid-column: 1; font-size: 12px; line-height: 1.06; padding-left: 1.1em; }
 .ogr-kucuk li + li { margin-top: 0; }
 .ogr-kucuk .ogr-not { grid-column: 1; font-size: 12px; line-height: 1.1; margin-top: 2px; }
+.ogr-kucuk .mesaj { grid-column: 1 / -1; margin-top: 3px; padding: 3px 6px; font-size: 12px; line-height: 1.1; }
 .ogr-kucuk .ogr-satir { grid-column: 2; grid-row: 1 / span 3; margin-top: 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: stretch; gap: 3px; }
 .ogr-kucuk .ogr-dugme { min-height: 40px; min-width: 80px; padding: 4px 14px; font-size: 16px; }
 .ogr-gec.ogr-gec-ic { position: static; min-height: 40px; min-width: 72px; padding: 4px 14px; font-size: 16px; border-radius: 12px; }
@@ -199,13 +206,40 @@ export function ogretici(ayar = {}) {
     if (document.getElementById('ogr-stil')) return;
     const s = document.createElement('style'); s.id = 'ogr-stil'; s.textContent = CSS; document.head.appendChild(s);
   }
-  function hedefKutu(h) {
-    if (!h) return null;
-    const liste = (typeof h === 'function' ? [].concat(h()) : [].concat(h));
-    let k = null;
+  function hedefElemanlar(h) {
+    if (!h) return [];
+    const liste = (typeof h === 'function' ? [].concat(h()) : [].concat(h)), out = [];
     for (const x of liste) {
       const n = typeof x === 'string' ? document.querySelector(x) : x;
-      if (!n || !n.getBoundingClientRect) continue;
+      if (n && n.getBoundingClientRect) out.push(n);
+    }
+    return out;
+  }
+  function hedefSekiller(h) {
+    const out = [];
+    let egik = false;
+    for (const n of hedefElemanlar(h)) {
+      const r = n.getBoundingClientRect(); if (r.width <= 0 || r.height <= 0) continue;
+      const cs = getComputedStyle(n), tr = cs.transform;
+      let deg = 0;
+      if (tr && tr !== 'none') {
+        const m = tr.match(/matrix\(([^)]+)\)/);
+        if (m) {
+          const p = m[1].split(',').map(Number);
+          if (Math.abs(p[1]) > 0.001 || Math.abs(p[2]) > 0.001) { deg = Math.atan2(p[1], p[0]) * (180 / Math.PI); egik = true; }
+        }
+      }
+      const w = deg ? (n.offsetWidth || r.width) : r.width;
+      const hh = deg ? (n.offsetHeight || r.height) : r.height;
+      const rad = parseFloat(cs.borderRadius) || 0;
+      out.push({ cx: r.left + r.width / 2, cy: r.top + r.height / 2, w, h: hh, deg, rad });
+    }
+    return { egik, sekiller: out };
+  }
+  function hedefKutu(h) {
+    if (!h) return null;
+    let k = null;
+    for (const n of hedefElemanlar(h)) {
       const r = n.getBoundingClientRect(); if (r.width <= 0 || r.height <= 0) continue;
       k = k ? { sol: Math.min(k.sol, r.left), ust: Math.min(k.ust, r.top), sag: Math.max(k.sag, r.right), alt: Math.max(k.alt, r.bottom) } : { sol: r.left, ust: r.top, sag: r.right, alt: r.bottom };
     }
@@ -223,7 +257,7 @@ export function ogretici(ayar = {}) {
     return out;
   }
   function yerles() {
-    if (!el) return;
+    if (!el || el.style.display === 'none') return;
     const a = adim(); if (!a) return;
     const vw = document.documentElement.clientWidth || innerWidth, vh = document.documentElement.clientHeight || innerHeight;
     const k0 = hedefKutu(a.hedef), pay = a.pay != null ? a.pay : 6;
@@ -240,6 +274,29 @@ export function ogretici(ayar = {}) {
     const ka = kacinKutulari(a.kacin);
     const maskeler = maskeAlanlari(vw, vh, k ? [k, ...ka] : ka);
     kutular.forEach((n, i) => { const m = maskeler[i]; if (m) koy(n, m.sol, m.ust, m.sag - m.sol, m.alt - m.ust); else koy(n, 0, 0, 0, 0); });
+    // Eğik hedefler (ör. yelpaze kartlar): SVG maske ile tam döndürülmüş kesim (yandaki kart yarım aydınlanmaz)
+    const { egik, sekiller } = hedefSekiller(a.hedef);
+    let svgEl = el.querySelector('.ogr-svg');
+    if (egik && sekiller.length) {
+      el.classList.remove('ogr-svg-mod');
+      const bg = getComputedStyle(kutular[0]).backgroundColor || 'rgba(4, 12, 8, 0.72)';
+      el.classList.add('ogr-svg-mod');
+      if (!svgEl) {
+        svgEl = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        svgEl.setAttribute('class', 'ogr-svg');
+        el.insertBefore(svgEl, balon);
+      }
+      svgEl.setAttribute('viewBox', `0 0 ${vw} ${vh}`);
+      const delikler = sekiller.map((s) => {
+        const w = s.w + 4, hh = s.h + 4, rx = Math.max(0, s.rad + 2);
+        return `<rect x="${(-w / 2).toFixed(1)}" y="${(-hh / 2).toFixed(1)}" width="${w.toFixed(1)}" height="${hh.toFixed(1)}" rx="${rx.toFixed(1)}" ry="${rx.toFixed(1)}" transform="translate(${s.cx.toFixed(1)} ${s.cy.toFixed(1)}) rotate(${s.deg.toFixed(2)})" fill="black"/>`;
+      }).join('');
+      const kacinDelikler = ka.map((c) => `<rect x="${c.sol.toFixed(1)}" y="${c.ust.toFixed(1)}" width="${Math.max(0, c.sag - c.sol).toFixed(1)}" height="${Math.max(0, c.alt - c.ust).toFixed(1)}" fill="black"/>`).join('');
+      svgEl.innerHTML = `<defs><mask id="ogr-mask"><rect x="0" y="0" width="${vw}" height="${vh}" fill="white"/>${delikler}${kacinDelikler}</mask></defs><rect x="0" y="0" width="${vw}" height="${vh}" fill="${bg}" mask="url(#ogr-mask)"/>`;
+    } else {
+      el.classList.remove('ogr-svg-mod');
+      if (svgEl) svgEl.remove();
+    }
     // balon: hedefin karşı tarafı (hedef altta ise üst, üstte ise alt; yatayda karşı yan); hedef asla örtülmez
     const olc = () => {
       balon.style.maxHeight = ''; balon.style.width = '';
@@ -266,6 +323,8 @@ export function ogretici(ayar = {}) {
       el = document.createElement('div'); el.className = 'ogr-kok';
       (A.kok || document.body).appendChild(el);
     }
+    el.style.display = '';
+    el.classList.remove('ogr-svg-mod');
     const satirlar = metinCoz(A.sozluk, a.metin, dilKodu(), A.dokunmatik());
     const son = durum.index === A.adimlar.length - 1, devam = durum.bekle.tur === 'devam';
     el.innerHTML = '<div class="ogr-k"></div>'.repeat(15) + '<div class="ogr-engel"></div><div class="ogr-halka"></div>';
@@ -351,6 +410,8 @@ export function ogretici(ayar = {}) {
     async atla() { await bitir(true); },
     /** Görünümü yeniden hesapla (oyun yerleşimi değişince). */
     yenile() { yerles(); },
+    /** Aydınlık alanı ve karartmayı hemen gizler (ör. kart atılınca hamle bitene dek). */
+    gizle() { clearInterval(zamanlayici); zamanlayici = null; if (el) el.style.display = 'none'; },
     /** Hemen kaldır (kaydetmeden). */
     yokEt() { durum.aktif = false; durum.seri++; temizle(); },
   };

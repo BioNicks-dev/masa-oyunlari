@@ -7,7 +7,7 @@ import { platform } from './platform.js';
 import { t, dilAyarla, dilKodu, botAdi, sayfayiCevir, OGR_SOZLUK } from './dil.js';
 import { ogretici } from './ogretici.js';
 import { desteRozeti } from './deste.js';
-import { yeniDeste } from './motor/kart.js';
+import { yeniDeste, dusmeAcisi } from './motor/kart.js';
 
 const $ = (s) => document.querySelector(s);
 const params = new URLSearchParams(location.search);
@@ -255,14 +255,17 @@ function desteCiz() {
   if (desteR) desteR.guncelle(n);
   if (n === 0) d.innerHTML = '';
 }
-function atilanCiz() {
+const atilanAcilar = new Map();
+function atilanCiz(sonKartId = null) {
   const el = oyun.el, a = $('#atilan');
   a.querySelectorAll('.kart').forEach((e) => e.remove());
   el.atilan.slice(-4).forEach((k) => {
     const e = kartEl(k), h = hash(k.id);
+    if (!atilanAcilar.has(k.id)) atilanAcilar.set(k.id, dusmeAcisi());
     e.style.setProperty('--dx', (((h % 21) - 10) / 100).toFixed(2));
     e.style.setProperty('--dy', ((((h >> 5) % 21) - 10) / 100).toFixed(2));
-    e.style.setProperty('--r', (((h >> 9) % 17) - 8) + 'deg');
+    e.style.setProperty('--drop-rot', atilanAcilar.get(k.id));
+    if (k.id === sonKartId) e.classList.add('yerles');
     a.insertBefore(e, $('#renkRozet'));
   });
   $('#renkRozet').innerHTML = renkSvg(el.renk);
@@ -314,14 +317,14 @@ function konfeti() {
   }
 }
 /** Kartı (ya da arka yüzü) kaynak dikdörtgenden hedef dikdörtgene uçurur. */
-async function kartUc(kart, kaynak, hedef, sure = 320) {
+async function kartUc(kart, kaynak, hedef, sure = 320, rot = '0deg') {
   const uc = kartEl(kart, 'ucan');
   Object.assign(uc.style, { left: hedef.left + 'px', top: hedef.top + 'px', width: hedef.width + 'px', height: hedef.height + 'px' });
   document.body.appendChild(uc);
   const dx = kaynak.left + kaynak.width / 2 - (hedef.left + hedef.width / 2), dy = kaynak.top + kaynak.height / 2 - (hedef.top + hedef.height / 2);
   const s0 = Math.max(.3, kaynak.width / hedef.width);
   uc.style.transformOrigin = '50% 50%';
-  await uc.animate([{ transform: `translate(${dx}px,${dy}px) scale(${s0})` }, { transform: 'translate(0,0) scale(1)' }],
+  await uc.animate([{ transform: `translate(${dx}px,${dy}px) scale(${s0}) rotate(0deg)` }, { transform: `translate(0,0) scale(1) rotate(${rot})` }],
     { duration: sure * HIZ + 1, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'forwards' }).finished;
   uc.remove();
 }
@@ -354,10 +357,12 @@ async function oynaAnim(o, kartId, renk, kaynak, id) {
   ses.at();
   if (o === 0) elCiz();
   bilgiCiz();   // kart uçarken sayaçlar (Kart n, rakip yelpazesi) elin gerçek durumunu göstersin
+  const rot = dusmeAcisi();
+  atilanAcilar.set(olay.kart.id, rot);
   const h = rect('#atilan');
-  await kartUc(olay.kart, kaynak, { left: h.left, top: h.top, width: h.width, height: h.height });
+  await kartUc(olay.kart, kaynak, { left: h.left, top: h.top, width: h.width, height: h.height }, 320, rot);
   if (id !== oyunId) return olay;
-  atilanCiz(); bilgiCiz();
+  atilanCiz(olay.kart.id); bilgiCiz();
   await efektGoster(olay);
   if (o === 0) ogr.bildir('kart_oynandi');
   return olay;

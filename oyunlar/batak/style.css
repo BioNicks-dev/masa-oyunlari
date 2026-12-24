@@ -151,6 +151,7 @@ button { font-family: inherit; font-weight: inherit; cursor: pointer; }
 .ikonlar { display: flex; gap: 8px; flex: none; }
 .k-sol { grid-area: sol; } .k-ust { grid-area: ust; } .k-sag { grid-area: sag; }
 .k-sol, .k-sag { align-self: center; justify-content: center; justify-self: center; width: max-content; max-width: 100%; }
+.k-sol, .k-ust, .k-sag, .alt-bolge, .orta-ust, .tahta, .ihale-panel, .sira-serit { position: relative; z-index: 2; }
 .orta { container-type: size; --rez: 112px; grid-area: orta; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 0; min-width: 0; }
 .alt-bolge { grid-area: alt; display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; }
 .alt-bolge .oyuncu-kutu.yatay { flex-direction: row; gap: 10px; text-align: left; flex-wrap: wrap; justify-content: center; }
@@ -214,7 +215,12 @@ button { font-family: inherit; font-weight: inherit; cursor: pointer; }
 .slot[data-o="2"] { transform: translateY(calc(var(--kt) * -.78)); }
 .slot[data-o="3"] { transform: translateX(calc(var(--kt) * -1.02)); }
 .slot[data-o="1"] { transform: translateX(calc(var(--kt) * 1.02)); }
-.slot .kart { width: 100%; height: 100%; }
+.slot .kart { width: 100%; height: 100%; transform: rotate(var(--drop-rot, 0deg)); }
+.slot .kart.yerles { animation: kartYerles .18s ease-out forwards; }
+@keyframes kartYerles {
+  from { transform: scale(1.06) rotate(var(--drop-rot, 0deg)); }
+  to { transform: scale(1) rotate(var(--drop-rot, 0deg)); }
+}
 /* "Elleri aç": kalan kartlar masada birlikte açılır, sonra kazananın kutusuna uçar */
 .hepsi-ac-kat { position: absolute; inset: -32% -46%; display: flex; align-items: center; justify-content: center; pointer-events: none; z-index: 6; }
 .hepsi-ac-kat .kart { width: calc(var(--kt) * .92); height: calc(var(--kt) * 1.29); margin-left: calc(var(--kt) * -.64); border-radius: calc(var(--kt) * .07);
