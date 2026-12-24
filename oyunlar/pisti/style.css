@@ -391,3 +391,18 @@ body > .kut-kok { z-index: 10048; }
 @media (orientation: portrait) {
   #masa .geri-al-dugme { top: calc(var(--cf, 8px) + 78px); }   /* rakip bilgi kutusunun altında, kartların üstünde boş alan */
 }
+
+/* Çok dar telefon (320-359 px): yazılar düğmelere ve panele binmesin */
+@media (max-width: 359px) and (orientation: portrait) {
+  #uygulama { --kg: min(21vw, 11vh); }
+  .ikonlar .ikon-dugme { width: 42px; height: 42px; }
+  .oyuncu-kutu .av { width: 42px; height: 42px; }
+  .oyuncu-kutu, .oyuncu-kutu.yatay { gap: 7px; }
+  .oyuncu-kutu .sev { display: none; }
+  .oyuncu-kutu .alt { font-size: .8rem; }
+  .oyuncu .oyuncu-kutu { margin-left: 126px; }
+}
+/* Geniş ekran: kartlar büyüdükçe oyuncu bilgisiyle araları açılsın, ahşap kenara taşmasınlar */
+@media (orientation: landscape) { .oyuncu { gap: max(70px, calc(var(--kg) * .75)); padding-bottom: max(8px, calc(var(--kg) * .14)); } }
+/* Kart küçülünce deste rozeti yer destesine değmesin: rozet sola kayar */
+@media (max-width: 359px), (max-height: 480px) and (orientation: landscape) { .deste-kutu .deste-rozet { left: auto; right: -4px; transform: translate(0, 50%); } }

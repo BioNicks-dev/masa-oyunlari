@@ -415,6 +415,7 @@ button { font-family: inherit; font-weight: inherit; cursor: pointer; }
   .ihale-panel { padding: 4px 6px 8px; gap: 3px; } .ip-bilgi { font-size: .85rem; line-height: 1.1; }
   .ip-sayilar { gap: 3px; } .dugme.kucuk { min-height: 38px; padding: 2px 0; font-size: 1rem; letter-spacing: -.5px; }
   .ihale-panel .pas { min-height: 40px; padding: 4px 10px; } .sira-serit { min-height: 26px; padding: 2px 12px; font-size: .95rem; }
+  .kalan-kap .deste-rozet { padding: 2px 10px !important; } .kalan-kap .deste-rozet svg { display: none; }
 }
 
 /* Köşe karartması yalnız çuhada: ahşap kenar aydınlık kalır */
