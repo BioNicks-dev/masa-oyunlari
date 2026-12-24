@@ -60,3 +60,9 @@ export function kartBilgi(kart) {
     ad: `${RENK_AD[kart.renk]} ${DEGER_AD[kart.deger] || kart.deger}`,
   };
 }
+
+/** Ortaya atılan kart için -4 ile +4 derece arası rastgele düşme açısı döndürür. */
+export function dusmeAcisi(rng = Math.random) {
+  return ((rng() * 8) - 4).toFixed(2) + 'deg';
+}
+

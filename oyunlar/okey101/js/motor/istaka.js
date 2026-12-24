@@ -14,11 +14,6 @@ export function ekle(ist, id) {
   if (i < 0) return false;
   ist.yuva[i] = id; return true;
 }
-/** En sağdaki boş yuvaya ekler; eklendiği yuvanın indeksini (yer yoksa -1) döndürür. */
-export function ekleSaga(ist, id) {
-  for (let i = ist.yuva.length - 1; i >= 0; i--) if (ist.yuva[i] === null) { ist.yuva[i] = id; return i; }
-  return -1;
-}
 export function cikar(ist, id) {
   const i = ist.yuva.indexOf(id);
   if (i >= 0) ist.yuva[i] = null;

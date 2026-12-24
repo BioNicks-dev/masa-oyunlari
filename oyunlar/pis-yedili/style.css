@@ -158,6 +158,8 @@ button { font-family: inherit; font-weight: inherit; cursor: pointer; }
     repeating-linear-gradient(92deg, rgba(0,0,0,0) 0 6px, rgba(0,0,0,.16) 6px 7px, rgba(255,220,160,.06) 7px 11px, rgba(0,0,0,0) 11px 19px) border-box,
     linear-gradient(135deg, #8a5a2d, #b57b43 22%, #70431f 48%, #a46c37 74%, #5c3418) border-box;
   box-shadow: inset 0 0 0 2px rgba(255, 224, 170, .4), inset 0 0 36px 8px rgba(10, 2, 24, .7), 0 8px 22px rgba(0, 0, 0, .65); }
+.masa-yuzey::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  opacity: var(--masa-doku-opaklik, 0.05); background-image: var(--masa-doku); mix-blend-mode: multiply; }
 #uygulama { --masa-desen: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'><g fill='%23ffffff' fill-opacity='.055'><path d='M24 14c-7 6-9 10-9 13 0 4 3 6 6 6 2 0 3-1 3-2 0 3-1 5-3 6h6c-2-1-3-3-3-6 0 1 1 2 3 2 3 0 6-2 6-6 0-3-2-7-9-13z' transform='translate(0 0) scale(.9)'/><path d='M72 62l9 11-9 11-9-11z'/><path d='M72 14c-6 0-9 4-9 8 0 6 9 12 9 12s9-6 9-12c0-4-3-8-9-8z' transform='rotate(180 72 24)'/><circle cx='22' cy='66' r='5'/><circle cx='14' cy='74' r='5'/><circle cx='30' cy='74' r='5'/><path d='M20 76h4l2 10h-8z'/></g></svg>"); }
 
 .skor-kutu { grid-area: sk; align-self: start; justify-self: start; background: var(--panel-zemin); border: 1px solid var(--panel-kenar); border-radius: 12px; padding: 4px 8px; font-size: .95rem; line-height: 1.2; min-width: 0; white-space: nowrap; }
@@ -227,7 +229,12 @@ button { font-family: inherit; font-weight: inherit; cursor: pointer; }
 .deste-alan.titre { animation: titre .35s; }
 @keyframes titre { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
 .atilan-alan { position: relative; z-index: 1; width: var(--kp); height: calc(var(--kp) * 1.4); flex: none; }
-.atilan-alan .kart { --kg: var(--kp); position: absolute; left: 0; top: 0; transform: translate(calc(var(--kp) * var(--dx)), calc(var(--kp) * var(--dy))) rotate(var(--r)); }
+.atilan-alan .kart { --kg: var(--kp); position: absolute; left: 0; top: 0; transform: translate(calc(var(--kp) * var(--dx)), calc(var(--kp) * var(--dy))) rotate(var(--drop-rot, var(--r, 0deg))); }
+.atilan-alan .kart.yerles { animation: kartYerles .18s ease-out forwards; }
+@keyframes kartYerles {
+  from { transform: translate(calc(var(--kp) * var(--dx)), calc(var(--kp) * var(--dy))) scale(1.06) rotate(var(--drop-rot, 0deg)); }
+  to { transform: translate(calc(var(--kp) * var(--dx)), calc(var(--kp) * var(--dy))) scale(1) rotate(var(--drop-rot, 0deg)); }
+}
 .renk-rozet { position: absolute; right: calc(var(--kp) * -.14); top: calc(var(--kp) * -.2); z-index: 4; width: calc(var(--kp) * .5); height: calc(var(--kp) * .5); min-width: 30px; min-height: 30px; border-radius: 50%; display: grid; place-items: center;
   background: #fff; border: 3px solid var(--altin); box-shadow: 0 2px 6px rgba(0,0,0,.5); }
 .renk-rozet svg { width: 62%; height: 62%; }

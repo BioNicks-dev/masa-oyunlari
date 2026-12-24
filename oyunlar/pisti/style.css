@@ -141,7 +141,12 @@ button { font-family: inherit; font-weight: inherit; cursor: pointer; }
 .deste .say { position: absolute; left: 0; right: 0; bottom: -1.7em; text-align: center; font-size: 1.05rem; text-shadow: var(--yazi-golge); }
 .yer { position: relative; width: calc(var(--kg) * 2); height: calc(var(--kg) * 1.75); }
 .yer .kart { position: absolute; left: 50%; top: 50%;
-  transform: translate(-50%, -50%) translate(calc(var(--kg) * var(--dx)), calc(var(--kg) * var(--dy))) rotate(var(--r)); }
+  transform: translate(-50%, -50%) translate(calc(var(--kg) * var(--dx)), calc(var(--kg) * var(--dy))) rotate(var(--drop-rot, var(--r, 0deg))); }
+.yer .kart.yerles { animation: kartYerles .18s ease-out forwards; }
+@keyframes kartYerles {
+  from { transform: translate(-50%, -50%) translate(calc(var(--kg) * var(--dx)), calc(var(--kg) * var(--dy))) scale(1.06) rotate(var(--drop-rot, 0deg)); }
+  to { transform: translate(-50%, -50%) translate(calc(var(--kg) * var(--dx)), calc(var(--kg) * var(--dy))) scale(1) rotate(var(--drop-rot, 0deg)); }
+}
 .etiket { position: absolute; left: 50%; top: -6px; transform: translateX(-50%); z-index: 6; padding: 2px 14px; border-radius: 14px; font-size: 1.15rem;
   background: var(--altin); color: var(--vurgu-yazi); opacity: 0; pointer-events: none; text-shadow: none; }
 .etiket.goster { animation: etiket 1s ease-out; }
@@ -213,17 +218,36 @@ button { font-family: inherit; font-weight: inherit; cursor: pointer; }
 /* ================= Revizyon: masa (çuha + ahşap çerçeve) ================= */
 #masa { --cf: clamp(8px, 2.1vmin, 18px); padding: calc(var(--cf) + 6px) calc(var(--cf) + 8px) calc(var(--cf) + 8px); }
 @media (orientation: landscape) { #masa { padding: calc(var(--cf) + 6px) 150px calc(var(--cf) + 8px); } }
-/* ahşap plaka: damar dokusu + yumuşak parlama, dış kenarda koyu pah */
-#masa::before { content: ""; position: absolute; inset: 0; z-index: -2; pointer-events: none;
-  background: var(--ahsap-doku), repeating-linear-gradient(90deg, rgba(0,0,0,0) 0 11px, rgba(0,0,0,.09) 11px 12px, rgba(255,235,200,.05) 12px 23px),
-    linear-gradient(180deg, var(--ahsap-ust), var(--ahsap-orta) 52%, var(--ahsap-alt));
-  box-shadow: inset 0 2px 0 var(--ahsap-parlak), inset 0 -3px 0 var(--ahsap-koyu), inset 0 0 0 1px rgba(0,0,0,.4); }
-/* çuha: ışık hüzmesi + kumaş tanesi + dokuma çizgileri, çerçeveye gömülü (iç gölge) */
-#masa::after { content: ""; position: absolute; inset: var(--cf); z-index: -1; pointer-events: none; border-radius: calc(var(--cf) * 1.1);
-  background: var(--cuha-doku), radial-gradient(ellipse 70% 55% at 50% 38%, var(--cuha-isik), transparent 70%),
-    repeating-linear-gradient(45deg, rgba(255,255,255,.028) 0 1px, transparent 1px 4px), repeating-linear-gradient(-45deg, rgba(0,0,0,.05) 0 1px, transparent 1px 4px),
-    radial-gradient(ellipse at 50% 42%, #2f9a54 0%, #1f7a40 40%, #145a2e 72%, #0c3d20 100%);
-  box-shadow: inset 0 0 0 2px rgba(0,0,0,.5), inset 0 10px 22px var(--cuha-golge), inset 0 -6px 16px rgba(0,18,8,.45), 0 1px 0 var(--ahsap-parlak); }
+.rakip, .orta, .oyuncu { position: relative; z-index: 2; }
+/* ahşap plaka (border-box) + çuha yüzeyi (padding-box); #masa::after ortak vinyeti taşır */
+#masa::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border: var(--cf) solid transparent;
+  background:
+    var(--cuha-doku) padding-box,
+    radial-gradient(ellipse 70% 55% at 50% 38%, var(--cuha-isik), transparent 70%) padding-box,
+    repeating-linear-gradient(45deg, rgba(255,255,255,.028) 0 1px, transparent 1px 4px) padding-box,
+    repeating-linear-gradient(-45deg, rgba(0,0,0,.05) 0 1px, transparent 1px 4px) padding-box,
+    radial-gradient(ellipse at 50% 42%, #2f9a54 0%, #1f7a40 40%, #145a2e 72%, #0c3d20 100%) padding-box,
+    var(--ahsap-doku) border-box,
+    repeating-linear-gradient(90deg, rgba(0,0,0,0) 0 11px, rgba(0,0,0,.09) 11px 12px, rgba(255,235,200,.05) 12px 23px) border-box,
+    linear-gradient(180deg, var(--ahsap-ust), var(--ahsap-orta) 52%, var(--ahsap-alt)) border-box;
+  box-shadow: inset 0 0 0 2px rgba(0,0,0,.5), inset 0 10px 22px var(--cuha-golge), inset 0 -6px 16px rgba(0,18,8,.45); }
+#masa::after { transition: box-shadow .3s ease; }
+#masa.sicak-seri::after { box-shadow: inset 0 0 35px rgba(255, 165, 0, 0.45); }
+#masa.table-shake { animation: tableShake 150ms ease-in-out; }
+@keyframes tableShake {
+  0%, 100% { transform: translate(0, 0); }
+  25% { transform: translate(-2px, 2px); }
+  50% { transform: translate(2px, -2px); }
+  75% { transform: translate(-2px, -1px); }
+}
+.hiz-yazi { position: fixed; z-index: 26; pointer-events: none; font-size: 1.35rem; font-weight: 900; color: #ffe58a;
+  -webkit-text-stroke: .1em #4a2a00; paint-order: stroke fill; filter: drop-shadow(0 2px 3px rgba(0,0,0,.55));
+  white-space: nowrap; animation: hizYazi 700ms ease-out forwards; }
+@keyframes hizYazi {
+  0% { opacity: 0; transform: translate(-50%, 6px) scale(.85); }
+  20% { opacity: 1; transform: translate(-50%, -6px) scale(1.08); }
+  100% { opacity: 0; transform: translate(-50%, -44px) scale(1); }
+}
 .skor-panel { left: calc(var(--cf, 8px) + 6px); top: calc(var(--cf, 8px) + 6px); }
 .ikonlar { right: calc(var(--cf, 8px) + 6px); top: calc(var(--cf, 8px) + 6px); }
 .skor-hedef { font-size: .9rem; }

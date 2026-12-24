@@ -28,6 +28,7 @@ export function yeniOyun(ayar = {}, tohum = Date.now()) {
     botRng: seedliRng(tohum + 7919),
     toplam: [0, 0], turNo: 0, dagitici: 1, // 0 = insan, 1 = bilgisayar
     tur: null, bitti: false, kazanan: null,
+    pistiStreak: 0, turnStartTime: null, speedBonus: 0,
   };
 }
 
@@ -87,6 +88,11 @@ export function oyna(oyun, oyuncu, kartId) {
     t.yer = []; t.yerGizli.clear(); t.sonAlan = oyuncu;
   } else {
     t.yer.push(kart);
+  }
+  if (oyuncu === 0) {
+    oyun.pistiStreak = olay.pisti ? (oyun.pistiStreak || 0) + 1 : 0;
+  } else if (olay.pisti) {
+    oyun.pistiStreak = 0;
   }
   t.sira = 1 - oyuncu;
 
