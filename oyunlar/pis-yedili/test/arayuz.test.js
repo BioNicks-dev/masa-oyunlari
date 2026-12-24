@@ -107,7 +107,7 @@ test('bot adları dile göre: TR, EN, RU, ES, PT ayrı listeler; yapı dil -> li
   assert.doesNotMatch(main, /ad_mehmet|ad_ayse/);
 });
 
-test('masa: mor çuha ve ahşap çerçeve CSS ile (dış görsel yok); HUD yazıları en az 14px, oyun içi düğmeler en az 18px', () => {
+test('masa: sıcak hardal/terakota çuha ve ahşap çerçeve CSS ile (dış görsel yok); HUD yazıları en az 14px, oyun içi düğmeler en az 18px', () => {
   assert.match(css, /\.masa-yuzey \{/); assert.match(css, /linear-gradient\(135deg, #8a5a2d/);
   assert.match(tema, /--masa-zemin: radial-gradient/);
   // HUD sınıfları .875rem (14px) altına inmez
@@ -175,9 +175,9 @@ test('R3: hamle sonucu ilgili oyuncunun yanında duyuruyla ~1 sn görünür; bot
 
 test('R3: karartmalar hafif (Pişti R3 ~.36); duyuru, el sonu ve öğretici arkayı örtmez', () => {
   assert.match(css, /#modal \{[^}]*background: rgba\(0,0,0,\.36\)/);
-  assert.match(css, /\.ogr-kok \.ogr-k \{[^}]*rgba\(20, 6, 40, \.36\)/);
-  assert.match(css, /#buyukYazi \.etki \{[^}]*rgba\(22, 5, 44, \.52\)/);
-  assert.match(tema, /--serit-zemin: rgba\(18, 4, 34, \.6\)/);
+  assert.match(css, /\.ogr-kok \.ogr-k \{[^}]*rgba\(34, 14, 2, \.36\)/);
+  assert.match(css, /#buyukYazi \.etki \{[^}]*rgba\(42, 21, 7, \.78\)/);
+  assert.match(tema, /--serit-zemin: rgba\(36, 18, 6, \.72\)/);
 });
 
 test('R3: kart simgesi ipucu (fareyle üzerine gelince / dokunmatikte basılı tutunca) TR+EN kısa yazı', () => {

@@ -1,9 +1,9 @@
-// Tüm metinler burada. Dil YALNIZ platform.dil()'den gelir (tarayıcı dili kullanılmaz).
+// Tüm metinler burada. Dil, kayıtlı oyuncu seçimi varsa ondan, yoksa platform.dil()'den gelir (tarayıcı dili kullanılmaz).
 // Varsayılan ve yedek dil: İngilizce.
 export const SOZLUK = {
   en: {
     baslik: 'Pisti', marka: 'Masa Games',
-    oyna: 'Play', nasil: 'How to play', ayarlar: 'Settings', kapat: 'Close',
+    oyna: 'Play', nasil: 'How to play', ayarlar: 'Settings', kapat: 'Close', dilSec: 'Language',
     istatistik: 'Played {a} · Won {b} · Pisti {c}',
     kurallar: 'Rules', ogretici: 'Tutorial', ogrBaslat: 'Play the tutorial',
     demoYazi: 'Match the card: take the pile', demoPisti: 'PISTI! +10',
@@ -41,11 +41,13 @@ export const SOZLUK = {
     hedefPuan: 'Target score', muzik: 'Music', efekt: 'Sound effects', acik: 'On', kapali: 'Off',
     skor: 'Score', sen: 'You', rakip: 'Opponent', hedef: 'Goal {n}',
     sira: 'Your turn! Pick a card.', oynuyor: '{ad} is playing...',
-    vale: 'Jack!', pisti: 'PISTI!',
+    vale: 'Jack!', pisti: 'PISTI!', hizli: 'Fast!', kartAldi: '+{n} cards',
     ipucu: 'Hint', ses: 'Sound', menu: 'Menu',
     elBitti: 'Hand over', kartSayisi: 'Cards taken', rAs: 'Aces (1 each)', rVale: 'Jacks (1 each)', rSinek: 'Club 2 (2)', rKaro: 'Diamond 10 (3)',
     enCok: 'Most cards (+3)', pistiSatir: 'Pisti (10; J on J 20)', buEl: 'This hand', genel: 'Total',
     sonrakiEl: 'Next hand', sonucuGor: 'See result',
+    geriAlDugme: '↶ Undo (ad)',
+    reklamYok: 'No ad available right now. Try again later.',
     reklamDugme: 'Watch an ad: get 3 hints',
     reklamNot: 'A short ad will play. Reward: 3 hints.',
     odulAlindi: 'Reward received: +3 hints',
@@ -54,7 +56,7 @@ export const SOZLUK = {
   },
   tr: {
     baslik: 'Pisti', marka: 'Masa Games',
-    oyna: 'Oyna', nasil: 'Nasıl oynanır', ayarlar: 'Ayarlar', kapat: 'Kapat',
+    oyna: 'Oyna', nasil: 'Nasıl oynanır', ayarlar: 'Ayarlar', kapat: 'Kapat', dilSec: 'Dil',
     istatistik: 'Oynanan {a} · Kazanılan {b} · Pişti {c}',
     kurallar: 'Kurallar', ogretici: 'Öğretici', ogrBaslat: 'Öğreticiyi oyna',
     demoYazi: 'Aynı sayıyı at, yığını al', demoPisti: 'PİŞTİ! +10',
@@ -92,11 +94,13 @@ export const SOZLUK = {
     hedefPuan: 'Hedef puan', muzik: 'Müzik', efekt: 'Ses efektleri', acik: 'Açık', kapali: 'Kapalı',
     skor: 'Skor', sen: 'Sen', rakip: 'Rakip', hedef: 'Hedef {n}',
     sira: 'Sıra sende! Bir kart seç.', oynuyor: '{ad} oynuyor...',
-    vale: 'Vale!', pisti: 'PİŞTİ!',
+    vale: 'Vale!', pisti: 'PİŞTİ!', hizli: 'Hızlı!', kartAldi: '+{n} kart',
     ipucu: 'İpucu', ses: 'Ses', menu: 'Menü',
     elBitti: 'El bitti', kartSayisi: 'Toplanan kart', rAs: 'As (her biri 1)', rVale: 'Vale (her biri 1)', rSinek: 'Sinek 2 (2)', rKaro: 'Karo 10 (3)',
     enCok: 'En çok kart (+3)', pistiSatir: 'Pişti (10; Vale-Vale 20)', buEl: 'Bu el', genel: 'Genel',
     sonrakiEl: 'Sonraki el', sonucuGor: 'Sonucu gör',
+    geriAlDugme: '↶ Geri al (reklam)',
+    reklamYok: 'Şu an reklam yok. Biraz sonra yeniden dene.',
     reklamDugme: 'Reklam izle: 3 ipucu kazan',
     reklamNot: 'Kısa bir reklam gösterilecek. Ödül: 3 ipucu.',
     odulAlindi: 'Ödül alındı: +3 ipucu',
@@ -113,8 +117,11 @@ export const BOT_ISIMLERI = {
   pt: { kolay: 'Vovó Rosa', normal: 'Tio Zé', usta: 'Mestre Raimundo' },
 };
 let dil = 'en';
+const gecerliDil = (kod) => { const k = String(kod || '').toLowerCase().slice(0, 2); return (SOZLUK[k] || BOT_ISIMLERI[k]) ? k : null; };
+/** Başlangıç dili: kayıtlı oyuncu seçimi portal dilinden önce gelir; geçersizse portal, o da yoksa 'en'. */
+export function baslangicDili(secim, portalDil = 'en') { return gecerliDil(secim) || gecerliDil(portalDil) || 'en'; }
 /** Dil kodunu ayarlar: sözlükte ya da bot adlarında olan 2 harfli kod; yoksa 'en'. */
-export function dilAyarla(kod) { const k = String(kod || '').toLowerCase().slice(0, 2); dil = (SOZLUK[k] || BOT_ISIMLERI[k]) ? k : 'en'; if (typeof document !== 'undefined') document.documentElement.lang = dil; return dil; }
+export function dilAyarla(kod) { dil = gecerliDil(kod) || 'en'; if (typeof document !== 'undefined') document.documentElement.lang = dil; return dil; }
 export const aktifDil = () => dil;
 /** Bot adı: botAdi('kolay') -> aktif dilin listesinden. */
 export function botAdi(seviye, kod = dil) { const l = BOT_ISIMLERI[kod] || BOT_ISIMLERI.en; return l[seviye] || l.normal; }
