@@ -232,7 +232,7 @@ test('varsayılan koz ayarı: ihaleci seçer (kozMaca=false); ayar menüsünde "
   assert.equal(SOZLUK.tr.kozMacaAyar, 'Koz maça'); assert.ok(SOZLUK.en.kozMacaAyar);
 });
 
-test('tema: lacivert çuha + koyu ahşap çerçeve; serif başlık fontu tanımlı', () => {
+test('tema: bordo kadife çuha + koyu ahşap çerçeve; serif başlık fontu tanımlı', () => {
   const tm = oku(join(KOK, 'tema.css')), c = oku(join(KOK, 'style.css'));
   assert.match(tm, /--ahsap:/); assert.match(tm, /--masa-zemin: radial-gradient/); assert.match(tm, /--baslik-yazi-tipi: Georgia/);
   assert.match(c, /#uygulama \{[^}]*background: var\(--ahsap\)/);

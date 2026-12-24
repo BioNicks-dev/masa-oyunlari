@@ -1,6 +1,6 @@
 import { yeniOyun, macKaydi, macGecerli, macSurdur, elBaslat, yenidenDagit, ihaleVer, ihaleSecenekleri, kozSec, oyna, elBitir, gorunum, yasalKartlar, elSirala, renkSayilari, kalanEl, kesinHepsi, hepsiniAl, RENK_SIRASI, geriAlKaydet, geriAlinabilir, geriAl, geriAlTemizle } from './mantik.js';
 import { ihaleKarar, kartSec, kozKarar } from './bot.js';
-import { kartEl, sembolleriKur, avatarSvg } from './kartcizim.js';
+import { kartEl, sembolleriKur } from './kartcizim.js';
 import { ses, muzikAyarla, muzikDuraklat, efektAyarla } from './batak_ses.js';
 import { kutla } from './kutlama.js';
 import { platform } from './platform.js';
@@ -23,7 +23,7 @@ let bekleyenKazanan = null;   // el 4. kart atılınca bellidir ama kartlar kaza
 let ogrDeal = false;          // öğretici açıkken ilk dağıtım sabit, botlar ihalede pas der
 let kalanRozet = null;
 let geriAlHazir = false, geriAlKaydedildi = false, geriAlIsliyor = false, geriAlBeklemeZaman = null;
-const KALAN_EL_SIMGE = '<svg viewBox="0 0 28 28" width="22" height="22" aria-hidden="true" focusable="false"><rect x="3" y="3" width="22" height="22" rx="5" fill="#1a6fb0" stroke="#fff" stroke-width="1.6"/><path d="M8 14.5 l4 4 8-9" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const KALAN_EL_SIMGE = '<svg viewBox="0 0 28 28" width="22" height="22" aria-hidden="true" focusable="false"><rect x="3" y="3" width="22" height="22" rx="5" fill="#8a2b3a" stroke="#fff" stroke-width="1.6"/><path d="M8 14.5 l4 4 8-9" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 let ogrIstek = false, ogrElAlindi = null;   // öğretici: ilk dağıtımda başlat; ilk el alınınca kazananın indeksi
 let ogrOtomatik = false, ogrTrick = 0;     // öğreticide ilk kartı oyuncu oynar, sonra 2. el alınana dek otomatik oynanır
 /* ---------- Geri al (reklam ödülü) ---------- */
@@ -79,9 +79,7 @@ const gorunurMu = (sel) => {
   return r.width > 0 && r.height > 0 && s.display !== 'none' && s.visibility !== 'hidden';
 };
 
-/* Koltuklar: 0 sen (alt), 1 sağ, 2 üst, 3 sol. Botların adları/yüzleri seçilen zorluğa ve dile göre gelir (hepsi o seviyede oynar). */
-const YUZLER = { kolay: ['ayse', 'abla', 'mehmet'], normal: ['riza', 'mehmet', 'abla'], usta: ['mehmet', 'riza', 'hoca'] };
-const koltuk = (i) => (i === 0 ? ['sen', 'sen'] : [i - 1, YUZLER[kayit.ayar.zorluk][i - 1]]);
+/* Koltuklar: 0 sen (alt), 1 sağ, 2 üst, 3 sol. Botların adları seçilen zorluğa ve dile göre gelir (hepsi o seviyede oynar). */
 const adi = (i) => (i === 0 ? t('ad_sen') : botAdi(kayit.ayar.zorluk, i - 1));
 const renkAdi = (r) => t({ maca: 'renk_maca', kupa: 'renk_kupa', sinek: 'renk_sinek', karo: 'renk_karo' }[r]);
 const ROZET_KUPA = '<svg class="rozet" viewBox="0 0 24 24"><path d="M7 3h10v2h3v3a4 4 0 0 1-4 4 5 5 0 0 1-3 2.9V17h3v3H8v-3h3v-2.1A5 5 0 0 1 8 12a4 4 0 0 1-4-4V5h3zm-1 4v1a2 2 0 0 0 1 1.7V7zm12 0h-1v2.7A2 2 0 0 0 18 8z"/></svg>';
@@ -190,8 +188,9 @@ function kutuHtml(i) {
   let rozet = '';
   if (el && el.evre === 'ihale' && ih.teklif[i] != null) rozet = ih.teklif[i] === 0 ? t('pas') : String(ih.teklif[i]);
   else if (ihaleci && el.evre !== 'yeniden') rozet = String(ih.deger);
-  return `<div class="av-kap"><div class="av">${avatarSvg(koltuk(i)[1])}</div>${rozet ? `<b class="puan-rozet${ihaleci ? ' ihaleci' : ''}">${rozet}</b>` : ''}</div>
-    <div class="metin"><div class="ad">${adi(i)}</div><div class="alt">${t('skor', { n: skor })}</div>${sayacHtml(i)}</div>${i ? '<div class="yel"></div>' : ''}`;
+  return `<div class="plaka-kap">${rozet ? `<b class="puan-rozet${ihaleci ? ' ihaleci' : ''}">${rozet}</b>` : ''}
+    <div class="plaka"><span class="plaka-ad">${adi(i)}</span><span class="plaka-ayrac">•</span><b class="puan">${skor}</b></div>
+    ${sayacHtml(i)}</div>${i ? '<div class="yel"></div>' : ''}`;
 }
 function kozRozetCiz() {
   const r = oyun && oyun.el && oyun.el.koz, kr = $('#kozRozet');
@@ -306,10 +305,9 @@ async function kartUc(kart, kaynak, hedefEl, rot = '0deg') {
   Object.assign(uc.style, { left: h.left + 'px', top: h.top + 'px', width: h.width + 'px', height: h.height + 'px' });
   document.body.appendChild(uc);
   const dx = kaynak.left + kaynak.width / 2 - (h.left + h.width / 2), dy = kaynak.top + kaynak.height / 2 - (h.top + h.height / 2);
-  const s0 = Math.max(.3, kaynak.width / h.width);
   uc.style.transformOrigin = '50% 50%';
-  await uc.animate([{ transform: `translate(${dx}px,${dy}px) scale(${s0}) rotate(0deg)` }, { transform: `translate(0,0) scale(1) rotate(${rot})` }],
-    { duration: 320 * HIZ + 1, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'forwards' }).finished;
+  await uc.animate([{ transform: `translate(${dx}px,${dy}px) rotate(0deg)` }, { transform: `translate(0,0) rotate(${rot})` }],
+    { duration: 320 * HIZ + 1, easing: 'cubic-bezier(0.34, 1.56, 0.64, 1)', fill: 'forwards' }).finished;
   uc.remove();
 }
 async function elTopla(kazanan) {
@@ -468,7 +466,7 @@ function insanSec() {
     };
   });
 }
-function botKaynak(o) { return ($('#kutu' + o + ' .yel') || $('#kutu' + o + ' .av')).getBoundingClientRect(); }
+function botKaynak(o) { return ($('#kutu' + o + ' .yel') || $('#kutu' + o + ' .plaka')).getBoundingClientRect(); }
 
 /** Öğretici için sabit dağıtım: senin elin hazır, kalan kartlar botlara karışık dağıtılır. */
 function ogreticiDagit() {

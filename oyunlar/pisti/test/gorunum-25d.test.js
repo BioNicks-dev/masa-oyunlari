@@ -24,10 +24,12 @@ test('Pişti 2,5D: kaynakta avatarSvg/AVATAR kodu ve .av-* stili yok', () => {
   }
 });
 
-test('Pişti 2,5D: .gorunum-25d sınıfı yalnız Pişti index.html içinde #uygulama üzerinde', () => {
-  const pisti = readFileSync(join(KOK, 'pisti/index.html'), 'utf8');
-  assert.match(pisti, /<div id="uygulama"[^>]*class="[^"]*\bgorunum-25d\b/);
-  for (const oyun of OYUNLAR.filter((x) => x !== 'pisti')) {
+test('Pişti 2,5D: .gorunum-25d sınıfı Pişti ve Batak index.html içinde #uygulama üzerinde', () => {
+  for (const oyun of ['pisti', 'batak']) {
+    const h = readFileSync(join(KOK, oyun, 'index.html'), 'utf8');
+    assert.match(h, /<div id="uygulama"[^>]*class="[^"]*\bgorunum-25d\b/, oyun);
+  }
+  for (const oyun of OYUNLAR.filter((x) => x !== 'pisti' && x !== 'batak')) {
     const h = readFileSync(join(KOK, oyun, 'index.html'), 'utf8');
     assert.doesNotMatch(h, /gorunum-25d/, oyun);
   }
