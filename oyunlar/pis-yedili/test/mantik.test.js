@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { yeniOyun, elBaslat, elKur, oyna, cek, pas, elPuanla, elBitir, gorunum, yasalKartlar, oynanabilir, kartPuani, ust, ozelMi, VARSAYILAN_AYARLAR } from '../js/mantik.js';
+import { yeniOyun, elBaslat, elKur, oyna, cek, pas, elPuanla, elBitir, gorunum, yasalKartlar, oynanabilir, kartPuani, ust, ozelMi, VARSAYILAN_AYARLAR, geriAlKaydet, geriAlinabilir, geriAl, geriAlTemizle } from '../js/mantik.js';
 import { karar, renkSec, SEVIYELER } from '../js/bot.js';
 import { botOyunu } from './yardimci.js';
 
@@ -295,4 +295,26 @@ test('bot kalitesi: usta, üç kolay bota karşı daha çok kazanır (rastgele b
 test('oynanabilir: ilk oyuncuda kart sayısı ve oynanabilirlik tutarlı (rastgele durumlar)', () => {
   const o = yeniOyun({}, 11); const el = elBaslat(o);
   for (const k of el.eller[el.sira]) assert.equal(oynanabilir(el, k), k.deger === 11 || k.renk === el.renk || k.deger === ust(el).deger);
+});
+
+
+test('geri al: hamle öncesi duruma döner (RNG ve Set dahil), bir kez kullanılır', () => {
+  const o = yeniOyun({}, 5); elBaslat(o); o.el.sira = 0;
+  const { rng, botRng, ...kalan } = o;
+  const once = structuredClone(kalan), r0 = o.rng.durum(), b0 = o.botRng.durum();
+  assert.equal(geriAlKaydet(o), true);
+  oyna(o, 0, yasalKartlar(o.el, 0)[0].id);
+  o.rng(); o.botRng();
+  assert.equal(geriAlinabilir(o), true);
+  assert.equal(geriAl(o, false), false);
+  assert.equal(geriAl(o, true), true);
+  assert.deepEqual((({ rng, botRng, ...k }) => k)(o), once);
+  assert.equal(o.rng.durum(), r0); assert.equal(o.botRng.durum(), b0);
+  assert.equal(geriAlinabilir(o), false); assert.equal(geriAl(o, true), false);
+});
+test('geri al: el bittikten sonra ve temizlenince kullanılamaz', () => {
+  const o = yeniOyun({}, 7); elBaslat(o); geriAlKaydet(o); o.el.bitti = true;
+  assert.equal(geriAl(o, true), false); assert.equal(geriAlinabilir(o), false);
+  const o2 = yeniOyun({}, 7); elBaslat(o2); geriAlKaydet(o2); geriAlTemizle(o2);
+  assert.equal(geriAl(o2, true), false);
 });

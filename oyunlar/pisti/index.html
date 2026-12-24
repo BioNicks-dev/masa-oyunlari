@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="ortak.css">
 </head>
 <body>
-<div id="uygulama">
+<div id="uygulama" class="gorunum-25d">
   <section id="ana" class="ekran">
     <h1 class="baslik"><img class="baslik-logo" src="logo.svg" alt="Pişti" width="256" height="114"></h1>
     <div class="demo" id="demo" aria-hidden="true"></div>
@@ -50,6 +50,8 @@
         <div class="segment" data-ayar="muzik"><button data-v="true" data-t="acik"></button><button data-v="false" data-t="kapali"></button></div></div>
       <div class="satir"><span data-t="efekt"></span>
         <div class="segment" data-ayar="ses"><button data-v="true" data-t="acik"></button><button data-v="false" data-t="kapali"></button></div></div>
+      <div class="satir"><span data-t="dilSec"></span>
+        <div class="segment" data-ayar="dil"><button data-v="tr">Türkçe</button><button data-v="en">English</button></div></div>
     </div>
   </section>
 
@@ -66,16 +68,17 @@
       <button class="ikon-dugme" id="bMenu" data-t-aria="menu"><svg viewBox="0 0 24 24"><path d="M4 6h16v3H4zm0 5h16v3H4zm0 5h16v3H4z"/></svg></button>
       <button class="ikon-dugme" id="bIpucu" data-t-aria="ipucu" hidden><svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2zM9 19h6v2H9z"/></svg><i id="ipucuSay"></i></button>
     </div>
+    <button class="geri-al-dugme" id="bGeriAl" data-t="geriAlDugme" hidden>↶ Geri al (reklam)</button>
     <div class="rakip"><div class="oyuncu-kutu" id="kutuRakip"></div><div class="el" id="elRakip"></div></div>
     <div class="orta">
       <div class="tahta"><div class="deste-kutu"><div class="deste" id="deste"></div></div><div class="yer" id="yer"><span class="etiket" id="valeEtiket"></span></div></div>
       <div class="sira-serit" id="siraSerit"></div>
     </div>
     <div class="oyuncu"><div class="el" id="elSen"></div><div class="oyuncu-kutu yatay" id="kutuSen"></div></div>
-    <div id="pistiYazi"></div>
-    <div id="konfeti"></div>
   </section>
 
+  <div id="pistiYazi"></div>
+  <div id="konfeti"></div>
   <div id="modal" hidden><div class="modal-kutu" id="modalKutu"></div></div>
 </div>
 <script type="module" src="js/main.js"></script>

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { yeniOyun, elBaslat, ihaleVer, ihaleSecenekleri, yenidenDagit, kozSec, yasalKartlar, elKazanani, oyna, elPuanla, elBitir, gorunum, guc, kesinHepsi, hepsiniAl } from '../js/mantik.js';
+import { yeniOyun, elBaslat, ihaleVer, ihaleSecenekleri, yenidenDagit, kozSec, yasalKartlar, elKazanani, oyna, elPuanla, elBitir, gorunum, guc, kesinHepsi, hepsiniAl, geriAlKaydet, geriAlinabilir, geriAl, geriAlTemizle } from '../js/mantik.js';
 import { ihaleKarar, kartSec, kozKarar, SEVIYELER, elTahmini } from '../js/bot.js';
 import { botOyunu } from './yardimci.js';
 
@@ -245,6 +245,17 @@ test('elBitir: toplama eklenir, dağıtıcı ilerler, el sayısı dolunca oyun b
   assert.equal(o.gecmis.length, 2);
 });
 
+test('tur numarası: el bitti ama puanlanmadıysa hâlâ bu tur, elBitir sonrası kapandı işareti (Tur 0/5 hatası)', () => {
+  const o = yeniOyun({ elSayisi: 5 }, 3);
+  elBaslat(o); o.el.ihale.kazanan = 0; o.el.ihale.deger = 5; o.el.kazanilan = [5, 3, 3, 2];
+  o.el.evre = 'bitti';
+  assert.ok(!o.el.kapandi); assert.equal(o.elNo, 0);   // ekranda elNo+1 = 1 gösterilir
+  elBitir(o);
+  assert.equal(o.el.kapandi, true); assert.equal(o.elNo, 1);   // ekranda elNo = 1 gösterilir
+  elBaslat(o);
+  assert.ok(!o.el.kapandi);   // yeni el: ekranda 2
+});
+
 test('botlar: tüm seviyelerde 13 el, 52 kart oynanır, kural dışı hamle yok, oyun biter', () => {
   for (const lv of SEVIYELER) {
     for (let s = 1; s <= 25; s++) {
@@ -409,4 +420,26 @@ test('tam oyun denetimi (400+ el): her elin kazananı bağımsız hesapla aynı,
       assert.equal(o.toplam.reduce((a, b) => a + b, 0), o.gecmis.reduce((a, r) => a + r.delta.reduce((x, y) => x + y, 0), 0));
     }
   }
+});
+
+
+test('geri al: hamle öncesi duruma döner (RNG ve Set dahil), bir kez kullanılır', () => {
+  const o = yeniOyun({ kozMaca: true }, 5); elBaslat(o);
+  const { rng, botRng, ...kalan } = o;
+  const once = structuredClone(kalan), r0 = o.rng.durum(), b0 = o.botRng.durum();
+  assert.equal(geriAlKaydet(o), true);
+  ihaleVer(o, o.el.ihale.sira, 5);
+  o.rng(); o.botRng();
+  assert.equal(geriAlinabilir(o), true);
+  assert.equal(geriAl(o, false), false);
+  assert.equal(geriAl(o, true), true);
+  assert.deepEqual((({ rng, botRng, ...k }) => k)(o), once);
+  assert.equal(o.rng.durum(), r0); assert.equal(o.botRng.durum(), b0);
+  assert.equal(geriAlinabilir(o), false); assert.equal(geriAl(o, true), false);
+});
+test('geri al: el bittikten sonra ve temizlenince kullanılamaz', () => {
+  const o = yeniOyun({}, 7); elBaslat(o); geriAlKaydet(o); o.el.bitti = true;
+  assert.equal(geriAl(o, true), false); assert.equal(geriAlinabilir(o), false);
+  const o2 = yeniOyun({}, 7); elBaslat(o2); geriAlKaydet(o2); geriAlTemizle(o2);
+  assert.equal(geriAl(o2, true), false);
 });
