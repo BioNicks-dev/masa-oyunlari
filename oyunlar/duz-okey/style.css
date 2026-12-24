@@ -229,3 +229,16 @@
   #uygulama.gorunum-25d .plaka-serit .plaka,
   #uygulama.gorunum-25d .koltuk .plaka { padding: 2px 4px 3px; }
 }
+
+/* 320 px dikey ekran: deste grubu üstteki atık yerine binmesin; arada en az 4 px boşluk kalsın */
+@media (max-width: 340px) {
+  #uygulama.gorunum-25d .deste-grup { transform: translateY(10px); }
+}
+
+@media (max-height: 460px) {
+  #uygulama.gorunum-25d .plaka-kap { flex-direction: row; gap: 5px; }
+  #uygulama.gorunum-25d .plaka, #uygulama.gorunum-25d .plaka-serit .plaka { font-size: .8rem; padding: 2px 7px 3px; }
+}
+@media (max-width: 460px) and (max-aspect-ratio: 6/5) {
+  #uygulama.gorunum-25d .plaka-serit .plaka-kap .alt { position: absolute; right: -6px; bottom: -7px; z-index: 2; }
+}
