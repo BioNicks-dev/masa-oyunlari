@@ -23,3 +23,4 @@
 2026-12-24 kod PR: dal oc/51538133446 (PR'i Claude acar) | # pass 429 # fail 0 
 - 2026-12-24: Batak 2,5D dar ekran — yan plakalar iki satır (ad üstte, puan altta), adlar kesilmiyor; 320x568'de "İhale sırası sende!" tek satır; tüm testler 429/429; kanıt: oyunlar/ekran-goruntuleri/batak/25d-dar/.
 2026-12-24 kod PR: dal oc/51548099206 (PR'i Claude acar) | # pass 429 # fail 0 
+2026-12-24 kod PR: dal oc/51556421826 (PR'i Claude acar) | # pass 429 # fail 0 
