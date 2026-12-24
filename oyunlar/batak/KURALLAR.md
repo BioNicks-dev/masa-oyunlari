@@ -26,7 +26,7 @@ Kaynak: gamerules.com "Batak" sayfası (WebFetch ile okundu) temel alındı; Tü
 9. **Puanlama (B1, `elPuanla`)** — tur sonunda, tek tutarlı kural:
    - İhaleci en az ihale kadar el aldıysa aldığı **tüm eller kadar** puan alır (4 dedi 6 aldı → +6); alamadıysa (batarsa) **-ihale**.
    - Savunmacılar (ihaleci olmayanlar) aldıkları **her el için +1** puan alır.
-   - **Seçilen varyant:** savunmada **hiç el alamayan** oyuncu **-ihale** puan kaybeder (`sifirElCezasi: true`, gamerules.com B1: "savunmada hiç el alamayan ihale kadar puan kaybeder"). Kapatılırsa 0 alır. Tur özetinde bu durum "Hiç el alamadı: ihale kadar kayıp" diye ayrıca yazılır.
+   - **Seçilen varyant:** savunmada **hiç el alamayan** oyuncu **-ihale** puan kaybeder (`sifirElCezasi: true`, gamerules.com B1: "savunmada hiç el alamayan ihale kadar puan kaybeder"). Kapatılırsa 0 alır. Tur özetinde bu durum "Hiç el alamadı: ihale kadar kayıp" diye ayrıca yazılır. **Kullanıcı doğruladı (20 Ara 2026).**
    - Puanlar eksiye düşebilir. Grup çarpanları (x10 vb.) yok.
    - Tur sonu özeti madde madde: her oyuncu için "Dedi: ... · Aldı: ... el" ve kazandığı/kaybettiği puan + nedeni.
    - Oyun içi sayaç: her oyuncunun yanında canlı **alınan / ihale** (ihaleci: "3 / 5", savunma: "3"). Sayaç, dört kart atılınca kartlar kazananın tarafına kayıp toplandığında kısa bir vurguyla artar. Ortada "Kalan el: N" (13 elden kaç el kaldı) rozeti vardır.
