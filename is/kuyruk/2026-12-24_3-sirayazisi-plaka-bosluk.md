@@ -1,4 +1,4 @@
-durum: bekliyor
+durum: yapiliyor:oc-51526211715
 oncelik: normal
 uygun: kod
 kaynak: Claude denetimi (24 Ara), Playgama testinde bulundu; kullanıcı son görünüm kararını Claude'a bıraktı (24 Ara 00:06 ET)
