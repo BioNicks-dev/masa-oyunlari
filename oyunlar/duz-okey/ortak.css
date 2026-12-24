@@ -55,4 +55,7 @@ button, .dugme, .kucuk-dugme { font-weight: 800; letter-spacing: .01em; }
   transform: translateY(calc(var(--kg) * var(--yo, 0) - 6px)) rotate(var(--rot, 0deg));
   box-shadow: var(--kart-parlama), var(--kart-golge-hover);
 }
+/* Kart kalkınca altında kalan şerit de karta ait sayılır: imleç alt kenardayken kart inip kalkmaz (titreme) */
+#elSen.oynanabilir .kart.yuz:hover::before,
+.el .kart.yasal:hover::before { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 14px; }
 

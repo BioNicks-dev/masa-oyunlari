@@ -255,8 +255,9 @@ function konfeti() {
       { duration: 900 + Math.random() * 500, easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'forwards' });
   }
 }
-function valeEtiketi() {
-  const e = $('#valeEtiket'); e.textContent = L('vale'); e.classList.remove('goster'); void e.offsetWidth; e.classList.add('goster');
+/** Kazanılan yığının üstünde "+5 kart" etiketi (puansız kazançta da görünür). */
+function aldinEtiketi(vale, n) {
+  const e = $('#valeEtiket'); e.textContent = (vale ? L('vale') + ' ' : '') + L('kartAldi', { n }); e.classList.remove('goster'); void e.offsetWidth; e.classList.add('goster');
 }
 let sarsZaman = null;
 function masaSars() {
@@ -335,8 +336,8 @@ async function hamle(oyuncu, kartId, kaynakEl, id, hizli = false) {
       kutla(valePisti ? 3 : 2, { yazi: '', sesCal: () => ses.pisti() });
       await bekle(1000);
     } else {
-      ses.al(); if (olay.kart.deger === 11) valeEtiketi();
-      await bekle(420);
+      ses.al(); aldinEtiketi(olay.kart.deger === 11, olay.alinan.length);
+      await bekle(620);
     }
     if (id !== oyunId) return olay;
     await topla(oyuncu);

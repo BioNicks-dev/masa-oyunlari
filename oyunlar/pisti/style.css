@@ -143,7 +143,7 @@ button { font-family: inherit; font-weight: inherit; cursor: pointer; }
 .yer .kart { position: absolute; left: 50%; top: 50%;
   transform: translate(-50%, -50%) translate(calc(var(--kg) * var(--dx)), calc(var(--kg) * var(--dy))) rotate(var(--drop-rot, var(--r, 0deg))); }
 .yer .kart.yerles { animation: none; }
-.etiket { position: absolute; left: 50%; top: -6px; transform: translateX(-50%); z-index: 6; padding: 2px 14px; border-radius: 14px; font-size: 1.15rem;
+.etiket { position: absolute; left: 50%; top: -6px; transform: translateX(-50%); z-index: 6; padding: 2px 14px; border-radius: 16px; font-size: 1.6rem; font-weight: 900; white-space: nowrap; box-shadow: 0 3px 8px rgba(0,0,0,.45), 0 0 18px 4px rgba(255,213,79,.6);
   background: var(--altin); color: var(--vurgu-yazi); opacity: 0; pointer-events: none; text-shadow: none; }
 .etiket.goster { animation: etiket 1s ease-out; }
 @keyframes etiket { 0% { opacity: 0; transform: translate(-50%, 10px) scale(.6); } 20% { opacity: 1; transform: translate(-50%, 0) scale(1.1); } 80% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -14px); } }
