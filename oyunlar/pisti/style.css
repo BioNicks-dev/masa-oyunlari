@@ -96,6 +96,7 @@ button { font-family: inherit; font-weight: inherit; cursor: pointer; }
 #elRakip { min-height: calc(var(--kg) * .85); align-items: flex-start; }
 #elRakip .kart { width: calc(var(--kg) * .58); height: calc(var(--kg) * .81); margin: 0 calc(var(--kg) * -.2); }
 #elSen { min-height: calc(var(--kg) * 1.6); padding-top: calc(var(--kg) * .3); }
+@media (orientation: portrait) { #elSen { padding-bottom: calc(var(--kg) * .2 + 4px); } }
 #elSen .kart { margin: 0 calc(var(--kg) * -.17); --yo: 0; --rot: 0deg;
   transform: translateY(calc(var(--kg) * var(--yo))) rotate(var(--rot)); transform-origin: 50% 130%; }
 

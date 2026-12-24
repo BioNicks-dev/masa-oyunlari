@@ -224,7 +224,7 @@ function dugmeDurumu() {
   $('#atikBolge').classList.toggle('hazir', atabilir && secili !== null);
   ['#bRenk', '#bSayi', '#bPer', '#bCift'].forEach((s) => { $(s).disabled = !(oyun && oyun.el) || dagitiliyor; });
 }
-let seritAnahtar = null, reklamYokZaman = 0, reklamYokBekleyen = null;
+let seritAnahtar = null, reklamYokZaman = 0, reklamYokBekleyen = null, reklamYokOnceki = null;
 function seritYenile() { if (seritAnahtar) $('#siraSerit').textContent = t(seritAnahtar[0], ...seritAnahtar.slice(1)); }
 function seritK(...a) {
   if (Date.now() < reklamYokZaman) { reklamYokBekleyen = a; return; }
@@ -232,13 +232,20 @@ function seritK(...a) {
   $('#siraSerit').textContent = a.length ? t(a[0], ...a.slice(1)) : '';
 }
 function reklamYokGoster() {
-  reklamYokZaman = Date.now() + 2500; reklamYokBekleyen = null;
+  if (Date.now() >= reklamYokZaman && $('#siraSerit').textContent !== t('reklamYok')) {
+    reklamYokOnceki = seritAnahtar; reklamYokBekleyen = null;
+  }
+  reklamYokZaman = Date.now() + 2500;
   seritAnahtar = ['reklamYok']; $('#siraSerit').textContent = t('reklamYok');
   setTimeout(() => {
     if (Date.now() < reklamYokZaman) return;
     if ($('#siraSerit').textContent !== t('reklamYok')) return;
     if (reklamYokBekleyen) { const a = reklamYokBekleyen; reklamYokBekleyen = null; seritK(...a); }
-    else { seritAnahtar = null; $('#siraSerit').textContent = ''; }
+    else {
+      seritAnahtar = reklamYokOnceki;
+      $('#siraSerit').textContent = seritAnahtar ? t(seritAnahtar[0], ...seritAnahtar.slice(1)) : '';
+    }
+    reklamYokOnceki = null;
   }, 2500);
 }
 

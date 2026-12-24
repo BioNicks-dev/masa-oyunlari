@@ -212,18 +212,22 @@ function bilgiCiz() {
 }
 function sesCiz() { $('#bSes').innerHTML = kayit.ayar.ses ? SES_ACIK : SES_KAPALI; $('#bSes').classList.toggle('kapali', !kayit.ayar.ses); }
 function muzikCiz() { $('#bMuzik').innerHTML = kayit.ayar.muzik ? MUZIK_ACIK : MUZIK_KAPALI; $('#bMuzik').classList.toggle('kapali', !kayit.ayar.muzik); }
-let reklamYokZaman = 0, reklamYokBekleyen = '';
+let reklamYokZaman = 0, reklamYokBekleyen = null, reklamYokOnceki = '';
 function seritYaz(m) {
   if (Date.now() < reklamYokZaman) { reklamYokBekleyen = m || ''; return; }
   $('#siraSerit').textContent = m || '';
 }
 function reklamYokGoster() {
-  reklamYokZaman = Date.now() + 2500; reklamYokBekleyen = '';
+  if (Date.now() >= reklamYokZaman && $('#siraSerit').textContent !== t('reklamYok')) {
+    reklamYokOnceki = $('#siraSerit').textContent; reklamYokBekleyen = null;
+  }
+  reklamYokZaman = Date.now() + 2500;
   $('#siraSerit').textContent = t('reklamYok');
   setTimeout(() => {
     if (Date.now() < reklamYokZaman) return;
     if ($('#siraSerit').textContent !== t('reklamYok')) return;
-    $('#siraSerit').textContent = reklamYokBekleyen; reklamYokBekleyen = '';
+    $('#siraSerit').textContent = reklamYokBekleyen !== null ? reklamYokBekleyen : reklamYokOnceki;
+    reklamYokBekleyen = null; reklamYokOnceki = '';
   }, 2500);
 }
 const eylem = () => (DOKUNMATIK ? t('dokun') : t('tikla'));

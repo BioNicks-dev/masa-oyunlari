@@ -20,7 +20,7 @@ const MIN_YUVA = 28, MAX_TAS = 22;
 
 let kayit = { ayar: { zorluk: 'normal', elSayisi: 3, ses: true, muzik: true, hizliDagitim: false, dil: null }, istatistik: { oynanan: 0, kazanilan: 0 }, ipucu: 3 };
 let oyun = null, oyunId = 0, bekleyen = null, secili = null, ist = yeniIstaka(12, 2), duraklatildi = false, ipucuTas = null, ipucuKaynak = null, ipucuAc = false, ipucuMasa = null;
-let rackUI = null, rozet = null, dagitiliyor = false, og = null, egitimde = false, seritAnahtar = null, ogBitis = null, reklamYokZaman = 0, reklamYokBekleyen = null;
+let rackUI = null, rozet = null, dagitiliyor = false, og = null, egitimde = false, seritAnahtar = null, ogBitis = null, reklamYokZaman = 0, reklamYokBekleyen = null, reklamYokOnceki = null;
 let parlayanYuva = null, parlayanZaman = null;
 let geriAlHazir = false, geriAlKaydedildi = false, geriAlIsliyor = false, geriAlBeklemeZaman = null;
 const OW = { ust: 16, yan: 16, altUst: 200, altYan: 200 };
@@ -296,13 +296,20 @@ function seritK(...a) {
   $('#siraSerit').textContent = a.length ? t(a[0], ...a.slice(1)) : '';
 }
 function reklamYokGoster() {
-  reklamYokZaman = Date.now() + 2500; reklamYokBekleyen = null;
+  if (Date.now() >= reklamYokZaman && $('#siraSerit').textContent !== t('reklamYok')) {
+    reklamYokOnceki = seritAnahtar; reklamYokBekleyen = null;
+  }
+  reklamYokZaman = Date.now() + 2500;
   seritAnahtar = ['reklamYok']; $('#siraSerit').textContent = t('reklamYok');
   setTimeout(() => {
     if (Date.now() < reklamYokZaman) return;
     if ($('#siraSerit').textContent !== t('reklamYok')) return;
     if (reklamYokBekleyen) { const a = reklamYokBekleyen; reklamYokBekleyen = null; seritK(...a); }
-    else { seritAnahtar = null; $('#siraSerit').textContent = ''; }
+    else {
+      seritAnahtar = reklamYokOnceki;
+      $('#siraSerit').textContent = seritAnahtar ? t(seritAnahtar[0], ...seritAnahtar.slice(1)) : '';
+    }
+    reklamYokOnceki = null;
   }, 2500);
 }
 function mesaj(metin) {
