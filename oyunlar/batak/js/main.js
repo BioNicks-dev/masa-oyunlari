@@ -73,7 +73,7 @@ const gorunurMu = (sel) => {
 };
 
 /* Koltuklar: 0 sen (alt), 1 sağ, 2 üst, 3 sol. Botların adları/yüzleri seçilen zorluğa ve dile göre gelir (hepsi o seviyede oynar). */
-const YUZLER = { kolay: ['ayse', 'ayse', 'mehmet'], normal: ['riza', 'mehmet', 'ayse'], usta: ['mehmet', 'riza', 'riza'] };
+const YUZLER = { kolay: ['ayse', 'abla', 'mehmet'], normal: ['riza', 'mehmet', 'abla'], usta: ['mehmet', 'riza', 'hoca'] };
 const koltuk = (i) => (i === 0 ? ['sen', 'sen'] : [i - 1, YUZLER[kayit.ayar.zorluk][i - 1]]);
 const adi = (i) => (i === 0 ? t('ad_sen') : botAdi(kayit.ayar.zorluk, i - 1));
 const renkAdi = (r) => t({ maca: 'renk_maca', kupa: 'renk_kupa', sinek: 'renk_sinek', karo: 'renk_karo' }[r]);

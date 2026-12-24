@@ -9,10 +9,13 @@
   /* Masa: ortası açık, kenarı koyu lacivert çuha */
   --masa-kenar: #1d0f07;
   /* koyu ahşap çerçeve: damar çizgileri + koyu kahve gradyan */
-  --ahsap: repeating-linear-gradient(90deg, rgba(0,0,0,0) 0 9px, rgba(0,0,0,.18) 9px 10px, rgba(255,190,120,.05) 10px 23px), repeating-linear-gradient(0deg, rgba(0,0,0,.14) 0 2px, rgba(255,200,140,.035) 2px 7px), linear-gradient(135deg, #3b2010, #24120a 45%, #3a1d0d 70%, #1d0f07);
+  /* tepe ışığı: üst kenar gölgede, ön kenar aydınlık (2,5D) */
+  --ahsap: linear-gradient(180deg, rgba(0,0,0,.42), rgba(0,0,0,0) 10%, rgba(0,0,0,0) 86%, rgba(255,200,130,.30) 99%, rgba(0,0,0,.25)), repeating-linear-gradient(90deg, rgba(0,0,0,0) 0 9px, rgba(0,0,0,.16) 9px 10px, rgba(255,190,120,.06) 10px 23px), repeating-linear-gradient(0deg, rgba(0,0,0,.12) 0 2px, rgba(255,200,140,.05) 2px 7px), linear-gradient(135deg, #7a4523, #5b3017 45%, #794322 70%, #4a2611);
   --masa-zemin: radial-gradient(ellipse at 50% 42%, #3a7fd6 0%, #2459a8 36%, #153a78 68%, #0a1c3d 100%);
   --masa-doku-opaklik: .05;
   --masa-doku: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  --masa-motif: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'><g fill='none' stroke='%23ffd98a' stroke-opacity='.5' stroke-width='2'><circle cx='100' cy='100' r='97'/><circle cx='100' cy='100' r='90' stroke-dasharray='3 5'/><rect x='46' y='46' width='108' height='108'/><rect x='46' y='46' width='108' height='108' transform='rotate(45 100 100)'/></g><g fill='%23ffd98a' fill-opacity='.13'><rect x='46' y='46' width='108' height='108'/><rect x='46' y='46' width='108' height='108' transform='rotate(45 100 100)'/></g><path d='M100 58l12 30 30 12-30 12-12 30-12-30-30-12 30-12z' fill='%23c0392f' fill-opacity='.72' stroke='%23ffd98a' stroke-opacity='.55' stroke-width='2'/></svg>");
+  --cay: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 84'><ellipse cx='32' cy='75' rx='31' ry='8' fill='%23000' fill-opacity='.35'/><ellipse cx='32' cy='71' rx='29' ry='8' fill='%23fff8ea'/><ellipse cx='32' cy='70' rx='21' ry='5' fill='%23c0392f'/><ellipse cx='32' cy='69' rx='17' ry='4' fill='%23fff8ea'/><path d='M17 12c0 20 10 22 7 32-4 11-3 22 8 23 11-1 12-12 8-23-3-10 7-12 7-32z' fill='%23fff' fill-opacity='.28' stroke='%23fff' stroke-opacity='.75' stroke-width='1.5'/><path d='M18.5 21c2 13 9 15 7 24-4 10-3 19 6.5 20 9.5-1 10.5-10 6.5-20-2-9 5-11 7-24z' fill='%23b5381a'/><path d='M45 21c-2 13-9 15-7 24 4 10 3 19-6 20 4-5 4-12 1-20-2-9 3-12 4-24z' fill='%23000' fill-opacity='.18'/><ellipse cx='32' cy='21' rx='13.5' ry='3' fill='%23e0662f'/><ellipse cx='32' cy='12' rx='15' ry='3.5' fill='none' stroke='%23fff' stroke-opacity='.85' stroke-width='1.5'/><path d='M26 28q-2 10 1 15' stroke='%23fff' stroke-opacity='.7' stroke-width='2' fill='none' stroke-linecap='round'/></svg>");
   --masa-cizgi: rgba(255, 255, 255, .035);
   --kapak-vurgu: #7db4ff;            /* Batak kapak rengi vurgusu: buz mavisi */
 
@@ -33,6 +36,11 @@
   --kart-kirmizi: #d32f2f;
   --kart-yuz-cerceve: #c9ccc9;
   --kart-figur-zemin: #fdf4de;
+  --figur-kumas-kirmizi: #b8262b;
+  --figur-kumas-siyah: #24457f;
+  --figur-altin: #f0b437;
+  --figur-ten: #f3c79e;
+  --figur-cizgi: #2a1a12;
   --kart-golge: 0 2px 4px rgba(0, 0, 0, .28), 0 6px 12px rgba(0, 0, 0, .18);
   --kart-parlama: 0 0 0 3px var(--altin), 0 0 16px 4px rgba(255, 214, 90, .75);
 
@@ -79,4 +87,9 @@
   --avatar-arka-mehmet: #8e7cc3;
   --avatar-arka-riza: #e6a23c;
   --avatar-aksesuar: #ffffff;
+  --avatar-biyik-gri: #8f8f98;
+  --avatar-arka-abla: #4fae8c;
+  --avatar-arka-hoca: #7c93b8;
+  --avatar-kumas-sen: #f4f7ff;  --avatar-kumas2-sen: #1f3f7a;
+  --avatar-kumas-ayse: #7a3d8f; --avatar-kumas-abla: #c0392f; --avatar-kumas-mehmet: #2f6b4f; --avatar-kumas-riza: #6b4a2c; --avatar-kumas-hoca: #2c3f63;
 }
