@@ -20,13 +20,16 @@ export function yeniDeste() {
 /** Seed'li rastgele sayı üreteci (mulberry32). 0 <= x < 1 döndürür. */
 export function seedliRng(tohum) {
   let a = tohum >>> 0;
-  return function () {
+  const r = function () {
     a = (a + 0x6d2b79f5) >>> 0;
     let t = a;
     t = Math.imul(t ^ (t >>> 15), t | 1);
     t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
+  r.durum = () => a;
+  r.durumYaz = (v) => { a = v >>> 0; };
+  return r;
 }
 
 /** Fisher-Yates; yeni dizi döndürür, girdiyi bozmaz. */
@@ -57,3 +60,9 @@ export function kartBilgi(kart) {
     ad: `${RENK_AD[kart.renk]} ${DEGER_AD[kart.deger] || kart.deger}`,
   };
 }
+
+/** Ortaya atılan kart için -4 ile +4 derece arası rastgele düşme açısı döndürür. */
+export function dusmeAcisi(rng = Math.random) {
+  return ((rng() * 8) - 4).toFixed(2) + 'deg';
+}
+

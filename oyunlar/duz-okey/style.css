@@ -1,5 +1,18 @@
 /* Okey'e özgü biçimler (ortak olanlar okey-ortak.css içinde). */
 @font-face { font-family: 'Lilita One'; font-style: normal; font-display: swap; src: url(font/LilitaOne-Regular.woff2) format('woff2'); }
+/* R4: canlı yazı — Okey'de soluk/gri/yarı saydam metin kalmasın; menü, HUD ve el sonu yazıları zemine net otursun. */
+:root {
+  --yazi: #ffffff;
+  --yazi-soluk: #f2fbf5;
+  --yazi-golge: 0 1px 3px rgba(0, 0, 0, .9), 0 2px 0 rgba(0, 0, 0, .55);
+  --panel-zemin: rgba(5, 16, 10, .84);
+  --panel-kenar: rgba(255, 255, 255, .30);
+  --serit-zemin: rgba(4, 14, 9, .88);
+  --modal-zemin: rgba(9, 20, 14, .97);
+  --modal-cizgi: rgba(255, 255, 255, .26);
+  --altin: #ffd24a;
+  --altin-acik: #ffe98a;
+}
 .baslik { line-height: 0; background: none; color: inherit; -webkit-text-stroke: 0; filter: none; letter-spacing: 0; }
 .baslik-logo { display: block; width: min(66vw, 300px); height: auto; }
 @media (orientation: landscape) { #ana .baslik-logo { width: min(38vw, 60vh, 360px); } }
@@ -10,5 +23,74 @@
 .kd-grup { display: flex; gap: 1px; }
 .etk { text-align: center; }
 .rakipler .oyuncu-kutu { padding: 4px 5px; }
-@media (max-width: 420px) { .oyuncu-kutu .av { width: 34px; height: 34px; border-width: 2px; } .oyuncu-kutu .ad { font-size: .78rem; } .oyuncu-kutu .alt { font-size: .7rem; } .kucuk-dugme { padding: 6px 9px; font-size: .88rem; } }
+
+/* Menu: istatistik ve marka saf beyaz, güçlü gölgeyle net. */
+#ana .istatistik, #ana .marka { color: #ffffff; text-shadow: 0 2px 4px rgba(0, 0, 0, .9), 0 1px 0 rgba(0, 0, 0, .8); }
+.dugme { text-shadow: 0 1px 0 rgba(255, 255, 255, .6), 0 0 1px rgba(0, 0, 0, .35); }
+.dugme.yesil, .modal-kutu .dugme, .kucuk-dugme.yesil { text-shadow: 0 2px 0 rgba(0, 0, 0, .5), 0 0 3px rgba(0, 0, 0, .35); }
+/* Pasif düğmeler yarı saydam/soluk değil: opak, doygunluğu azaltılmış zemin + tam okunur yazı. */
+.dugme:disabled { opacity: 1; filter: saturate(.55) brightness(.86); cursor: default; }
+.ikon-dugme:disabled, .ikon-dugme.kapali { opacity: 1; filter: saturate(.45) brightness(.88); }
+.kucuk-dugme:disabled { opacity: 1; filter: saturate(.55) brightness(.82); cursor: default; }
+.kucuk-dugme.pasif { opacity: 1; filter: saturate(.55) brightness(.95); }
+
+/* HUD: isimler, puanlar, taş sayısı ve el bilgisi daha büyük/kalın ve tam opak. */
+.oyuncu-kutu { background: var(--panel-zemin); border-color: var(--panel-kenar); }
+.oyuncu-kutu .ad { font-size: 1rem; font-weight: 800; color: #ffffff; text-shadow: 0 1px 3px rgba(0, 0, 0, .9), 0 1px 0 rgba(0, 0, 0, .8); }
+.oyuncu-kutu .alt { font-size: .92rem; color: #f2fbf5; }
+.oyuncu-kutu .puan { color: #ffe98a; text-shadow: 0 1px 3px rgba(0, 0, 0, .95), 0 1px 0 rgba(0, 0, 0, .85); }
+.oyuncu-kutu .say-tas { font-size: .95rem; font-weight: 800; color: #ffffff; background: #17624f; border-color: #c8f3e5; }
+.el-metin { font-size: 1rem; color: #ffffff; text-shadow: 0 1px 3px rgba(0, 0, 0, .9), 0 1px 0 rgba(0, 0, 0, .8); }
+
+/* Masa etiketleri ve sıra şeridi. */
+.gosterge-yer .gm span { font-size: 15px; font-weight: 800; color: #ffffff; text-shadow: 0 2px 3px rgba(0, 0, 0, .95), 0 1px 0 rgba(0, 0, 0, .85); }
+.sira-serit { font-size: 1.05rem; color: #ffffff; background: var(--serit-zemin); border-color: var(--panel-kenar); text-shadow: 0 1px 3px rgba(0, 0, 0, .9), 0 1px 0 rgba(0, 0, 0, .8); }
+
+/* El sonu / oyun sonu penceresi. */
+.modal-kutu { background: var(--modal-zemin); border-color: var(--panel-kenar); color: #ffffff; }
+.modal-kutu h2 { color: var(--altin-acik); text-shadow: 0 2px 4px rgba(0, 0, 0, .9), 0 1px 0 rgba(0, 0, 0, .75); }
+.modal-kutu .not, .not { color: #f2fbf5; }
+.ozet { font-size: 18px; color: #ffffff; }
+.ozet b { color: #ffffff; }
+.tablo { color: #ffffff; }
+.tablo th { color: var(--altin-acik); }
+.tablo td { color: #ffffff; }
+
+@media (max-width: 420px) { .oyuncu-kutu .av { width: 34px; height: 34px; border-width: 2px; } .kucuk-dugme { padding: 6px 8px; font-size: 1rem; } }
 @media (max-height: 460px) { .ust-serit { min-height: 38px; } .ikon-dugme { width: 36px; height: 36px; } .oyuncu-kutu .av { width: 30px; height: 30px; } .oyuncu-kutu .alt { display: none; } .sira-serit { font-size: .9rem; min-height: 1.8em; } .kucuk-dugme { min-height: 34px; } }
+/* Geri al görünürken dar ekranlarda başlık şeridi taşmasın. */
+@media (max-width: 420px) {
+  #masa.geri-acik .ust-serit { gap: 6px; }
+  #masa.geri-acik .el-bilgi .av-kap { display: none; }
+  #masa.geri-acik .geri-al-dugme { padding: 4px 7px; font-size: .72rem; }
+  #masa.geri-acik .ikonlar { gap: 6px; }
+  #masa.geri-acik .ikon-dugme { width: 36px; height: 36px; }
+  #masa.geri-acik .ikon-dugme svg { width: 20px; height: 20px; }
+}
+/* Dar ekranda geri al düğmesi ikinci satıra insin; "Sen" kutusu, "El N" ve simgeler üst satırda okunur kalsın. */
+@media (max-width: 430px) {
+  #masa.geri-acik .ust-serit { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "bilgi ikonlar" "geri geri"; gap: 4px 6px; }
+  #masa.geri-acik .el-bilgi { grid-area: bilgi; }
+  #masa.geri-acik .ikonlar { grid-area: ikonlar; justify-self: end; }
+  #masa.geri-acik .geri-al-dugme { grid-area: geri; justify-self: end; }
+}
+/* 360 px'te rakip adları kesilmesin. */
+@media (max-width: 370px) {
+  #masa.minik .plaka-serit .oyuncu-kutu { padding: 2px 4px; gap: 2px; }
+  #masa.minik .plaka-serit .oyuncu-kutu .ad { font-size: 13px; }
+  #masa.minik .plaka-serit .oyuncu-kutu .say-tas { min-width: 20px; padding: 0 4px; }
+}
+/* Kısa yatay ekranda el sonu / oyun sonu penceresi kaydırmadan sığsın. */
+@media (max-height: 460px) and (orientation: landscape) {
+  #modal { padding: 6px; }
+  .modal-kutu { width: min(94vw, 680px); max-height: calc(100% - 2px); padding: 8px 14px 10px; gap: 5px; border-radius: 16px; }
+  .modal-kutu h2 { font-size: 1.25rem; margin: 0 34px; }
+  .modal-kutu .rozet { width: 30px; height: 30px; margin: 0 auto -2px; }
+  .modal-x { width: 30px; height: 30px; right: 6px; top: 6px; }
+  .modal-x svg { width: 16px; height: 16px; }
+  .modal-kutu .kazanan-dizi { --mw: 16px; gap: 2px 4px; padding: 3px; border-radius: 8px; }
+  .modal-kutu .ozet { display: grid; grid-template-columns: 1fr 1fr; column-gap: 18px; font-size: 13px; line-height: 1.25; padding-left: 1em; }
+  .modal-kutu .ozet li + li { margin-top: 0; }
+  .modal-kutu .dugme { min-height: 38px; padding: 4px 16px; font-size: 1.05rem; }
+  .modal-kutu .dugme.ikincil { min-height: 34px; font-size: .95rem; }
+}
