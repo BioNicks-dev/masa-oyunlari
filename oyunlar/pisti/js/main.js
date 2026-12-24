@@ -474,7 +474,7 @@ function ogrSahne(ad) {                      // sabit sahneyi masaya kurar
   oyun = ogrOyunu(ad, { hedef: kayit.ayar.hedef }); puanOnce = [0, 0];
   izinli = null; ekran('masa'); modalKapat(); seritYaz('');
   $('#yer').classList.remove('ogr-hedef-yer');
-  hepsiniCiz(true); $('#elSen').classList.add('ogr-tanit');   // R2: kartlar tek tek vurgulanır
+  hepsiniCiz(false); $('#elSen').classList.add('ogr-tanit');   // R2: kartlar tek tek vurgulanır
   document.querySelectorAll('.ipucu').forEach((e) => e.classList.remove('ipucu'));
 }
 function ogrHamleBekle(ad) {                 // yalnız izinli kartı oynatır; hamle bitince 'kart_oynandi' bildirir
@@ -483,6 +483,7 @@ function ogrHamleBekle(ad) {                 // yalnız izinli kartı oynatır; 
   new Promise((r) => { secimBekleyen = r; $('#elSen').classList.add('oynanabilir'); }).then(async ({ id: kid, el }) => {
     if (tid !== oyunId) return;
     izinli = null; $('#elSen').classList.remove('ogr-kilit'); $('#yer').classList.remove('ogr-hedef-yer');
+    og.gizle();
     await hamle(0, kid, el, tid);
     if (tid === oyunId) og.bildir('kart_oynandi');
   });
@@ -492,7 +493,7 @@ const ogrSozluk = () => ({ tr: { giris: LL('ogr_giris', 'tr'), esle: LL('ogr_esl
 const og = ogretici({
   anahtar: 'ogretici_pisti', sozluk: ogrSozluk(),
   adimlar: [
-    { id: 'giris', metin: 'giris', hedef: '#elSen', bekle: 'devam', hazirla: async () => { ogrSahne('A'); $('#yer').classList.add('ogr-hedef-yer'); } },
+    { id: 'giris', metin: 'giris', hedef: () => [...document.querySelectorAll('#elSen .kart')], bekle: 'devam', hazirla: async () => { ogrSahne('A'); $('#yer').classList.add('ogr-hedef-yer'); } },
     { id: 'esle', metin: 'esle', hedef: kartSec('ma5'), bekle: { olay: 'kart_oynandi' }, hazirla: async () => ogrHamleBekle('A') },
     { id: 'vale', metin: 'vale', hedef: kartSec('ma11'), bekle: { olay: 'kart_oynandi' }, hazirla: async () => { ogrSahne('B'); ogrHamleBekle('B'); } },
     { id: 'pisti', metin: 'pisti', hedef: kartSec('ka6'), bekle: { olay: 'kart_oynandi' }, gecikme: 300, hazirla: async () => { ogrSahne('C'); ogrHamleBekle('C'); } },
