@@ -1,4 +1,4 @@
-durum: bekliyor
+durum: yapiliyor:oc-51614104577
 oncelik: normal
 uygun: kod
 kaynak: kullanıcı planı (23 Ara 23:50 ET); Pişti, Batak, Okey ve 101 2,5D bitti ve denetimden geçti (24 Ara)
