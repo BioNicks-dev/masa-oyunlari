@@ -28,6 +28,8 @@ const S = {
     devam: 'Next hand', sonuc: 'Result', kazandin: 'You win!', yerin: 'You finished #{0}', tekrar: 'Play again', anaEkran: 'Main menu', tebrik: 'Well played!',
     duraklat: 'Paused', devamEt: 'Resume', ana: 'Main menu', baslangic: 'Start', elK: 'Hand {0}', toplamCol: 'Total',
     skorNot: 'Everyone starts with 20. The game ends when someone reaches 0; the highest score wins.',
+    geriAlDugme: '↶ Undo (ad)',
+    reklamYok: 'No ad available right now. Try again later.',
     reklamIzle: 'Watch an ad: earn 3 hints', reklamOdul: 'Earned: +3 hints',
   },
   tr: {
@@ -57,6 +59,8 @@ const S = {
     devam: 'Sonraki el', sonuc: 'Sonuç', kazandin: 'Kazandın!', yerin: '{0}. oldun', tekrar: 'Tekrar oyna', anaEkran: 'Ana ekran', tebrik: 'Güzel oyundu!',
     duraklat: 'Duraklatıldı', devamEt: 'Devam', ana: 'Ana ekrana dön', baslangic: 'Başlangıç', elK: 'El {0}', toplamCol: 'Toplam',
     skorNot: 'Herkes 20 puanla başlar. Biri 0\'a düşünce oyun biter; en yüksek puanlı kazanır.',
+    geriAlDugme: '↶ Geri al (reklam)',
+    reklamYok: 'Şu an reklam yok. Biraz sonra yeniden dene.',
     reklamIzle: 'Reklam izle: 3 ipucu kazan', reklamOdul: 'Kazandın: +3 ipucu',
   },
   // Bot adları yalnız bu dillerde çevrilir; diğer arayüz metinleri EN'ye düşer (R27).
