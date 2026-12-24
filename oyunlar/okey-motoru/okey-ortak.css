@@ -375,3 +375,6 @@ button { font-family: inherit; font-weight: inherit; cursor: pointer; }
 .geri-al-dugme[hidden] { display: none; }
 #masa > .geri-al-dugme { position: absolute; right: 8px; top: 54px; }
 #masa.minik > .geri-al-dugme { top: 46px; }
+
+/* Ortak vinyet (ortak.css #masa::after) masanın zemininde kalsın: yan oyuncu kutuları, taşlar ve yazılar kararmasın */
+#uygulama #masa::after { z-index: -1; }
