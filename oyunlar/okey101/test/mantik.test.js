@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as M from '../js/mantik.js';
-import { botTurunuOyna, SEVIYELER } from '../js/bot.js';
+import { botTurunuOyna, botCek, botAc, SEVIYELER } from '../js/bot.js';
 import { perCoz, SEC_101 } from '../js/motor/per.js';
 import { jokerMi, tas } from '../js/motor/tas.js';
 import { id, bagimsizPerMi } from '../../okey-motoru/test/yardimci.js';
@@ -98,26 +98,66 @@ test('işleme: okey (joker) uca/gruba işlenir; el tek taşa inerse işlenmez', 
   assert.ok(M.isle(o, J1, 2).masa);
   assert.equal(M.isle(o, id(0, 2, 2), 0).hata, 'birTasKalmali');
 });
-test('atıktan alınan taş kullanılmadan atış yapılamaz; geri verilebilir; açışta kullanılırsa serbest', () => {
+test('açılmamışken kullanılamayan atık alınamaz; bot da almaz', () => {
   const o = M.yeniOyun({}, 2); M.elBaslat(o); const e = o.el;
-  e.okey = OKEY; e.sira = 1; e.asama = 'cek'; e.atik[0] = [id(0, 2, 2)];
-  e.eller[1] = [...GRUP13, ...SERI_K, ...SERI_M, id(0, 2, 5), id(1, 3, 3), id(1, 2, 9)];
-  const r = M.cek(o, 'atik'); assert.equal(r.tas, id(0, 2, 2)); assert.equal(e.alinanAtik, id(0, 2, 2));
-  assert.equal(M.at(o, id(1, 3, 3)).hata, 'atikKullan');
-  assert.equal(M.ac(o, [GRUP13, SERI_K, SERI_M]).hata, 'atikKullan');          // alınan taş açışta olmalı
-  assert.equal(M.atigiGeriVer(o), true); assert.equal(e.asama, 'cek'); assert.equal(e.atik[0].length, 1);
-  M.cek(o, 'deste'); assert.equal(e.alinanAtik, null);
-  // alınan taşla açış: atıktaki mavi 12 ile 12'li dörtlü grup kurulur
-  const o2 = M.yeniOyun({}, 2); M.elBaslat(o2); const e2 = o2.el; e2.okey = OKEY; e2.sira = 1; e2.asama = 'cek';
-  e2.atik[0] = [id(0, 1, 12)];
-  e2.eller[1] = [id(0, 3, 13), id(0, 0, 13), id(0, 2, 13), id(0, 1, 13), id(0, 0, 12), id(0, 2, 12), id(0, 3, 12), id(0, 1, 9), id(0, 1, 10), id(0, 1, 11), id(1, 2, 2), id(1, 3, 3)];
-  M.cek(o2, 'atik');
+  e.okey = OKEY; e.sira = 1; e.asama = 'cek';
+  const u = id(0, 3, 2);
+  e.atik[0] = [u];
+  e.eller[1] = [id(0, 0, 1), id(0, 1, 3), id(0, 2, 5), id(0, 3, 7), id(0, 0, 9), id(0, 1, 11), id(0, 2, 13), id(1, 0, 2), id(1, 1, 4), id(1, 2, 6), id(1, 3, 8), id(1, 0, 10)];
+  assert.equal(M.atikKullanilabilir(o, 1, u), false);
+  assert.throws(() => M.cek(o, 'atik'), /kullanamazsın/);
+  assert.equal(e.alinanAtik, null); assert.equal(e.atik[0].length, 1); assert.equal(e.eller[1].length, 12); assert.equal(e.asama, 'cek');
+  assert.equal(botCek(o, 1, 'normal', () => 0.9), 'deste');
+});
+test('açılmamışken 101 puan açılabiliyorsa atık alınabilir; alınan taş kullanılmadan atış yapılamaz', () => {
+  const o = M.yeniOyun({}, 2); M.elBaslat(o); const e = o.el;
+  e.okey = OKEY; e.sira = 1; e.asama = 'cek';
   const dortlu = [id(0, 0, 13), id(0, 1, 13), id(0, 2, 13), id(0, 3, 13)], seri3 = [id(0, 1, 9), id(0, 1, 10), id(0, 1, 11)];
   const grup12 = [id(0, 0, 12), id(0, 1, 12), id(0, 2, 12), id(0, 3, 12)];
-  assert.equal(M.ac(o2, [dortlu, seri3]).hata, 'atikKullan');                    // alınan taş açışta yok
-  const res2 = M.ac(o2, [dortlu, grup12, seri3]);
-  assert.equal(res2.hata, undefined); assert.equal(res2.puan, 52 + 48 + 30); assert.equal(e2.alinanAtik, null);
-  assert.equal(M.at(o2, id(1, 2, 2)).hata, undefined);
+  const u = id(0, 1, 12);
+  e.atik[0] = [u];
+  e.eller[1] = [id(0, 3, 13), id(0, 0, 13), id(0, 2, 13), id(0, 1, 13), id(0, 0, 12), id(0, 2, 12), id(0, 3, 12), id(0, 1, 9), id(0, 1, 10), id(0, 1, 11), id(1, 2, 2), id(1, 3, 3)];
+  assert.equal(M.atikKullanilabilir(o, 1, u), true);
+  assert.equal(botCek(o, 1, 'normal', () => 0.5), 'atik');
+  const r = M.cek(o, 'atik'); assert.equal(r.tas, u); assert.equal(e.alinanAtik, u);
+  assert.equal(M.at(o, id(1, 2, 2)).hata, 'atikKullan');
+  assert.equal(M.ac(o, [dortlu, seri3]).hata, 'atikKullan');          // alınan taş açışta olmalı
+  const res = M.ac(o, [dortlu, grup12, seri3]);
+  assert.equal(res.hata, undefined); assert.equal(res.puan, 52 + 48 + 30); assert.equal(e.alinanAtik, null);
+  assert.equal(M.at(o, id(1, 2, 2)).hata, undefined);
+});
+test('açılmamışken 5 çift açılabiliyorsa atık alınabilir (ikiz taş dahil)', () => {
+  const c = (r, s) => [id(0, r, s), id(1, r, s)];
+  const o = M.yeniOyun({}, 2); M.elBaslat(o); const e = o.el;
+  e.okey = OKEY; e.sira = 1; e.asama = 'cek';
+  const u = id(0, 0, 9);
+  e.atik[0] = [u];
+  e.eller[1] = [id(1, 0, 9), ...c(1, 1), ...c(2, 2), ...c(3, 3), ...c(0, 4), id(1, 2, 12)];
+  assert.equal(M.atikKullanilabilir(o, 1, u), true);
+  const r = M.cek(o, 'atik'); assert.equal(r.tas, u);
+  const a = botAc(o, 1, 'normal', () => 0.5);
+  assert.equal(a && a.tur, 'cift');
+  assert.equal(M.ac(o, a.perler, a.tur).hata, undefined);
+  assert.equal(e.alinanAtik, null);
+});
+test('açıldıktan sonra işlenebilen ya da yeni per kurabilen atık alınabilir; kullanılamayan alınamaz', () => {
+  const masa = [{ pid: 0, sahip: 0, tur: 'seri', siralama: SERI_M.map((x, i) => ({ id: x, renk: 1, sayi: 9 + i, joker: false })), puan: 30 }];
+  const o = kur([id(1, 3, 7), id(1, 2, 2), id(0, 0, 3)], { acilan: [0], masa });
+  const e = o.el; e.asama = 'cek'; e.atik[3] = [id(0, 1, 12)];
+  const u = id(0, 1, 12);
+  assert.equal(M.atikKullanilabilir(o, 0, u), true);
+  M.cek(o, 'atik');
+  assert.ok(M.isle(o, u, 0).masa); assert.equal(e.masa[0].siralama.length, 4); assert.equal(e.alinanAtik, null);
+  const o2 = kur([id(1, 3, 7), id(1, 2, 2), id(0, 0, 3)], { acilan: [0], masa });
+  const e2 = o2.el; e2.asama = 'cek'; e2.atik[3] = [id(0, 3, 9)];
+  assert.equal(M.atikKullanilabilir(o2, 0, id(0, 3, 9)), false);
+  assert.throws(() => M.cek(o2, 'atik'), /kullanamazsın/);
+  const o3 = kur([id(0, 0, 3), id(0, 0, 4), id(0, 0, 6), id(1, 2, 2)], { acilan: [0], masa });
+  const e3 = o3.el; e3.asama = 'cek'; e3.atik[3] = [id(0, 0, 2)];
+  assert.equal(M.atikKullanilabilir(o3, 0, id(0, 0, 2)), true);         // elinde sarı 2-3-4 yeni peri kurulur
+  M.cek(o3, 'atik');
+  assert.equal(M.perKoy(o3, [[id(0, 0, 2), id(0, 0, 3), id(0, 0, 4)]]).hata, undefined);
+  assert.equal(e3.alinanAtik, null);
 });
 test('ceza: okey atmak 101; açıkken işlenebilir taş atmak 101; bitiş taşı cezasız', () => {
   const o = kur([...ACIS_EL, J1, id(0, 1, 12), id(1, 2, 2)]);
@@ -233,8 +273,7 @@ test('ipucu her zaman geçerli: ipucuna uyan insan, taş korunur ve el biter', (
         else if (h.tur === 'ac') { r = M.ac(o, h.perler, h.aciTur); assert.ok(!r.hata, 'ac ' + r.hata); }
         else if (h.tur === 'koy') { r = M.perKoy(o, h.perler); assert.ok(!r.hata, 'koy ' + r.hata); }
         else if (h.tur === 'isle') { r = M.isle(o, h.id, h.masaIndeks); assert.ok(!r.hata, 'isle ' + r.hata); }
-        else if (h.tur === 'geri') { assert.ok(M.atigiGeriVer(o)); }
-        else { r = M.at(o, h.id); assert.ok(!r.hata, 'at ' + r.hata); break; }
+        else { assert.notEqual(h.tur, 'geri'); r = M.at(o, h.id); assert.ok(!r.hata, 'at ' + r.hata); break; }
       }
     }
     assert.ok(e.bitti, 'el bitmeli (tohum ' + (700 + s) + ')');
@@ -253,4 +292,53 @@ test('öğretici: sabit el; ilk çekişten sonra 3 per en az 101 puanla açılı
 
 test('yerleşim: 28 yuvalık iki satırlı ıstaka 390x844 için taş genişliği >= 22px', () => {
   assert.ok(yerlesimHesapla(390, 844, 28, 0, [2]).tw >= 22);
+});
+
+/* ---- 20 Ara 18:57: ortadan çekilen taş tıklanınca en sağdaki boş yuvaya gider, yuva kısa parlar ---- */
+import { readFileSync } from 'node:fs';
+import { yeniIstaka, ekle, ekleSaga } from '../js/motor/istaka.js';
+
+test('tıklamada çekilen taş ıstakanın en sağdaki boş yuvasına düşer, yuvası kısa parlar', () => {
+  const ist = yeniIstaka(12, 2);                    // 101 Okey: 22 taş soldan dolu, boş yuvalar 22 ve 23
+  for (let i = 0; i < 22; i++) ekle(ist, i);
+  assert.equal(ekleSaga(ist, 500), 23);
+  assert.equal(ist.yuva[23], 500); assert.equal(ist.yuva[22], null);
+  const dolu = yeniIstaka(2, 1); ekle(dolu, 1); ekle(dolu, 2);
+  assert.equal(ekleSaga(dolu, 3), -1);               // yer yoksa -1
+  // insan tıklayarak çekince (main.js insanTur) en sağdaki boş yuvaya eklenir ve yuva parlatılır
+  const main = readFileSync(new URL('../js/main.js', import.meta.url), 'utf8');
+  const tur = main.slice(main.indexOf('async function insanTur'), main.indexOf('function istakayiEsle'));
+  assert.match(tur, /const yuva = ekleSaga\(ist, r\.tas\)/);
+  assert.match(tur, /yuvaParla\(yuva\)/);
+  assert.doesNotMatch(tur, /ekle\(ist, r\.tas\)/);
+  assert.match(main, /function yuvaParla\(i\)[\s\S]{0,500}classList\.remove\('parla'\)/);
+  // ilk dağıtım hâlâ soldan doldurulur
+  const el = yeniIstaka(12, 2); for (let i = 0; i < 22; i++) ekle(el, i);
+  assert.equal(el.yuva[0], 0); assert.equal(el.yuva[22], null);
+  // CSS: kısa parlama animasyonu
+  const css = readFileSync(new URL('../okey-ortak.css', import.meta.url), 'utf8');
+  assert.match(css, /\.yuva\.parla\s*\{[^}]*animation:\s*yuvaParla/);
+  assert.match(css, /@keyframes\s+yuvaParla/);
+});
+
+
+test('geri al: hamle öncesi duruma döner (RNG ve Set dahil), bir kez kullanılır', () => {
+  const o = M.yeniOyun({}, 5); M.elBaslat(o);
+  const { rng, botRng, ...kalan } = o;
+  const once = structuredClone(kalan), r0 = o.rng.durum(), b0 = o.botRng.durum();
+  assert.equal(M.geriAlKaydet(o), true);
+  M.at(o, o.el.eller[o.el.sira][0]);
+  o.rng(); o.botRng();
+  assert.equal(M.geriAlinabilir(o), true);
+  assert.equal(M.geriAl(o, false), false);
+  assert.equal(M.geriAl(o, true), true);
+  assert.deepEqual((({ rng, botRng, ...k }) => k)(o), once);
+  assert.equal(o.rng.durum(), r0); assert.equal(o.botRng.durum(), b0);
+  assert.equal(M.geriAlinabilir(o), false); assert.equal(M.geriAl(o, true), false);
+});
+test('geri al: el bittikten sonra ve temizlenince kullanılamaz', () => {
+  const o = M.yeniOyun({}, 7); M.elBaslat(o); M.geriAlKaydet(o); o.el.bitti = true;
+  assert.equal(M.geriAl(o, true), false); assert.equal(M.geriAlinabilir(o), false);
+  const o2 = M.yeniOyun({}, 7); M.elBaslat(o2); M.geriAlKaydet(o2); M.geriAlTemizle(o2);
+  assert.equal(M.geriAl(o2, true), false);
 });

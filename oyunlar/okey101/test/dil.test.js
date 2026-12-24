@@ -28,3 +28,13 @@ test('dil seçimi: listede olmayan dil EN kullanır, arayüz metni de EN\'ye dü
   assert.equal(t('rules'), SOZLUK.en.rules);
   dil.ayarla('en');
 });
+
+test('Geri bırak kaldırıldı: eski anahtarlar ve metinler yok, yeni atık mesajı var', () => {
+  for (const [d, sozluk] of Object.entries(SOZLUK)) {
+    for (const k of ['geriBirak', 'msjAtik', 'ipucuGeri']) assert.equal(k in sozluk, false, d + '.' + k);
+    for (const [k, v] of Object.entries(sozluk)) assert.doesNotMatch(String(v), /geri bırak|put it back|put back/i, d + '.' + k);
+  }
+  assert.equal(SOZLUK.tr.msjKullanilamaz, 'Bu taşı bu turda kullanamazsın');
+  assert.ok(SOZLUK.en.msjKullanilamaz);
+  assert.ok(SOZLUK.tr.msjAlinanTas && SOZLUK.en.msjAlinanTas);
+});
