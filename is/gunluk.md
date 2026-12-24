@@ -38,3 +38,4 @@
 2026-12-24 kod PR: dal oc/51621480084 (PR'i Claude acar) | # pass 453 # fail 0 
 - 2026-12-24: Okey ve 101 Okey yarım maç — el sonunda kayıt, yenileyince "Devam" ile aynı skor/el no/dağıtıcıdan sürme, bozuk kayıt reddi, menü/ayar/bitişte silme, öğretici koruması; tüm testler 453/453 (95.3 sn); kanıt: oyunlar/ekran-goruntuleri/duz-okey/yarim-mac/ ve oyunlar/ekran-goruntuleri/okey101/yarim-mac/.
 2026-12-24 kod PR: dal oc/51624585675 (PR'i Claude acar) | # pass 453 # fail 0 
+2026-12-24 kod PR: dal oc/51629886807 (PR'i Claude acar) | # pass 453 # fail 0 
