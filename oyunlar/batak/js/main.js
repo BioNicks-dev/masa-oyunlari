@@ -1,4 +1,4 @@
-import { yeniOyun, elBaslat, yenidenDagit, ihaleVer, ihaleSecenekleri, kozSec, oyna, elBitir, gorunum, yasalKartlar, elSirala, renkSayilari, kalanEl, kesinHepsi, hepsiniAl, RENK_SIRASI } from './mantik.js';
+import { yeniOyun, macKaydi, macGecerli, macSurdur, elBaslat, yenidenDagit, ihaleVer, ihaleSecenekleri, kozSec, oyna, elBitir, gorunum, yasalKartlar, elSirala, renkSayilari, kalanEl, kesinHepsi, hepsiniAl, RENK_SIRASI, geriAlKaydet, geriAlinabilir, geriAl, geriAlTemizle } from './mantik.js';
 import { ihaleKarar, kartSec, kozKarar } from './bot.js';
 import { kartEl, sembolleriKur, avatarSvg } from './kartcizim.js';
 import { ses, muzikAyarla, muzikDuraklat, efektAyarla } from './batak_ses.js';
@@ -7,7 +7,7 @@ import { platform } from './platform.js';
 import { t, SOZLUK, dilAyarla, sayfayiCevir, botAdi, OGRETICI_SOZLUK, OGRETICI_ELI } from './dil.js';
 import { desteRozeti } from './deste.js';
 import { ogretici } from './ogretici.js';
-import { yeniDeste, karistir, seedliRng } from './motor/kart.js';
+import { yeniDeste, karistir, seedliRng, dusmeAcisi } from './motor/kart.js';
 
 const $ = (s) => document.querySelector(s);
 const params = new URLSearchParams(location.search);
@@ -17,21 +17,70 @@ const bekle = async (ms) => { await new Promise((r) => setTimeout(r, ms * HIZ));
 const ANAHTAR = 'batak.v1';
 const DOKUNMATIK = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
 
-let kayit = { ayar: { zorluk: 'normal', elSayisi: 5, ses: true, muzik: true, kozMaca: false }, istatistik: { oynanan: 0, kazanilan: 0, enIyi: 0 }, ipucu: 0, ogrGoruldu: false };
+let kayit = { ayar: { zorluk: 'normal', elSayisi: 5, ses: true, muzik: true, kozMaca: false }, istatistik: { oynanan: 0, kazanilan: 0, enIyi: 0 }, ipucu: 0, ogrGoruldu: false, mac: null };   // mac: yarım kalan maç (tur aralarında yazılır)
 let oyun = null, oyunId = 0, secimBekleyen = null, ihaleBekleyen = null, kozBekleyen = null, modalKapatFn = null;
 let bekleyenKazanan = null;   // el 4. kart atılınca bellidir ama kartlar kazananın tarafına kayana dek sayaç artmaz
 let ogrDeal = false;          // öğretici açıkken ilk dağıtım sabit, botlar ihalede pas der
 let kalanRozet = null;
+let geriAlHazir = false, geriAlKaydedildi = false, geriAlIsliyor = false, geriAlBeklemeZaman = null;
 const KALAN_EL_SIMGE = '<svg viewBox="0 0 28 28" width="22" height="22" aria-hidden="true" focusable="false"><rect x="3" y="3" width="22" height="22" rx="5" fill="#1a6fb0" stroke="#fff" stroke-width="1.6"/><path d="M8 14.5 l4 4 8-9" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 let ogrIstek = false, ogrElAlindi = null;   // öğretici: ilk dağıtımda başlat; ilk el alınınca kazananın indeksi
 let ogrOtomatik = false, ogrTrick = 0;     // öğreticide ilk kartı oyuncu oynar, sonra 2. el alınana dek otomatik oynanır
+/* ---------- Geri al (reklam ödülü) ---------- */
+function masaCiz() {
+  tahtaTemizle();
+  if (!oyun || !oyun.el) return;
+  for (const m of oyun.el.masa || []) {
+    const slot = $(`#tahta .slot[data-o="${m.oyuncu}"]`);
+    if (slot) slot.appendChild(kartEl(m.kart, 'masada'));
+  }
+}
+function geriAlDugmeCiz() {
+  const b = $('#bGeriAl'); if (!b) return;
+  const el = oyun && oyun.el;
+  const goster = !!platform.odulluDestek && !ogrDeal && !oyun?.bitti && !!el && !el.bitti && el.evre === 'oyun' && el.sira === 0
+    && geriAlHazir && geriAlinabilir(oyun) && $('#modal').hidden;
+  b.hidden = !goster; b.disabled = geriAlIsliyor || platform.odulluBeklemeKaldi() > 0;
+  b.textContent = t('geriAlDugme');
+}
+function geriAlBeklemeKur(ms) {
+  if (geriAlBeklemeZaman) clearTimeout(geriAlBeklemeZaman);
+  geriAlBeklemeZaman = setTimeout(() => { geriAlBeklemeZaman = null; geriAlDugmeCiz(); }, ms);
+}
+async function geriAlTikla() {
+  if (geriAlIsliyor || platform.odulluBeklemeKaldi() > 0 || !geriAlHazir || !oyun || !geriAlinabilir(oyun)) return;
+  const id = oyunId;
+  geriAlIsliyor = true; geriAlDugmeCiz();
+  platform.oyuncuSirasi(false);   // oyuncunun başlattığı ödüllü reklam; sıra koruması reklamı engellemesin
+  let ok = false;
+  try { ok = await platform.odulluReklam(); } catch { ok = false; }
+  if (ok && id === oyunId && geriAl(oyun, true)) {
+    geriAlHazir = false; geriAlKaydedildi = false; bekleyenKazanan = null;
+    merkez('tahta'); masaCiz(); elCiz(); bilgiCiz();
+    const b = $('#bHepsiniAc');
+    if (secimBekleyen) {
+      const n = oyun.el.eller[0].length, kesin = kesinHepsi(gorunum(oyun, 0), 0);
+      b.textContent = t('hepsiniAc', { n }); b.hidden = !kesin;
+    }
+  } else if (!ok && platform.odulluSonuc() === 'yok') {
+    reklamYokGoster();
+    geriAlBeklemeKur(platform.odulluBeklemeKaldi());
+  }
+  if (id === oyunId) platform.oyuncuSirasi(true);   // geri alma sonrası oyuncu hâlâ kart seçiyor
+  geriAlIsliyor = false; geriAlDugmeCiz();
+}
 const beklePesinde = async (kosul, ms = 20000) => { const t0 = Date.now(); while (!kosul() && Date.now() - t0 < ms) await new Promise((r) => setTimeout(r, 100)); };
 /** Öğretici adımı bir oyun olayını beklerken eski balon ekranı kapatmasın: bekleme boyunca gizlenir. */
 const ogrBekle = async (kosul) => { const k = document.querySelector('.ogr-kok'); if (k) k.style.display = 'none'; await beklePesinde(kosul); if (k) k.style.display = ''; };
-const gorunurMu = (sel) => { const e = document.querySelector(sel); return !!e && e.offsetParent !== null; };
+const gorunurMu = (sel) => {
+  const e = document.querySelector(sel);
+  if (!e || e.disabled || e.hidden) return false;
+  const r = e.getBoundingClientRect(), s = getComputedStyle(e);
+  return r.width > 0 && r.height > 0 && s.display !== 'none' && s.visibility !== 'hidden';
+};
 
 /* Koltuklar: 0 sen (alt), 1 sağ, 2 üst, 3 sol. Botların adları/yüzleri seçilen zorluğa ve dile göre gelir (hepsi o seviyede oynar). */
-const YUZLER = { kolay: ['ayse', 'ayse', 'mehmet'], normal: ['riza', 'mehmet', 'ayse'], usta: ['mehmet', 'riza', 'riza'] };
+const YUZLER = { kolay: ['ayse', 'abla', 'mehmet'], normal: ['riza', 'mehmet', 'abla'], usta: ['mehmet', 'riza', 'hoca'] };
 const koltuk = (i) => (i === 0 ? ['sen', 'sen'] : [i - 1, YUZLER[kayit.ayar.zorluk][i - 1]]);
 const adi = (i) => (i === 0 ? t('ad_sen') : botAdi(kayit.ayar.zorluk, i - 1));
 const renkAdi = (r) => t({ maca: 'renk_maca', kupa: 'renk_kupa', sinek: 'renk_sinek', karo: 'renk_karo' }[r]);
@@ -58,7 +107,9 @@ const og = ogretici({
     { id: 'oyna', metin: 'oyna', hedef: '#elSen', kacin: '.alt-bolge', bekle: { olay: 'kart_oynandi' }, hazirla: () => ogrBekle(() => !!secimBekleyen) },
     { id: 'al', metin: 'al', hedef: () => document.querySelector(`#kutu${ogrElAlindi} .sayac`) || '#tahta', kacin: '.alt-bolge', bekle: 'devam', hazirla: () => ogrBekle(() => ogrElAlindi !== null && ogrTrick >= 2) },
   ],
+  onBasla: () => { const s = $('#siraSerit'); if (s) s.hidden = true; },   // öğretici boyunca sıra şeridi balonun gerisinde görünmesin
   onBitir: () => {
+    const s = $('#siraSerit'); if (s) s.hidden = false;
     if (!ogrDeal) return;
     ogrDeal = false; ogrOtomatik = false; ogrTrick = 0;
     oyunId++; platform.oyuncuSirasi(false);   // öğretici eli sayılmaz: eski akışı iptal et, normal yeni oyun aç
@@ -78,7 +129,8 @@ function modalAc(html, kapat) {
 function modalKapat() { $('#modal').hidden = true; modalKapatFn = null; duraklat = false; }
 
 function anaCiz() {
-  const s = kayit.istatistik;
+  const s = kayit.istatistik, o = $('#bOyna');
+  o.dataset.t = kayit.mac ? 'devam' : 'oyna'; o.textContent = t(o.dataset.t);   // yarım kalan maç varsa düğme 'Devam'
   $('#istatistik').textContent = t('istatistik', { a: s.oynanan, b: s.kazanilan, c: s.enIyi });
 }
 function segmentHtml(ad, secenekler) {
@@ -98,6 +150,7 @@ function ayarlarAc() {
   k.querySelectorAll('.segment button').forEach((b) => b.addEventListener('click', () => {
     const a = b.parentElement.dataset.ayar, v = b.dataset.v;
     kayit.ayar[a] = a === 'elSayisi' ? Number(v) : (a === 'ses' || a === 'muzik' || a === 'kozMaca') ? v === 'true' : v;
+    if (['zorluk', 'elSayisi', 'kozMaca'].includes(a) && kayit.mac) { kayit.mac = null; anaCiz(); }   // kural değişti: eski maç sürmez
     efektAyarla(kayit.ayar.ses); muzikAyarla(kayit.ayar.muzik); muzikCiz(); sesCiz(); ses.tikla(); ciz(); sakla();
   }));
   ciz();
@@ -160,11 +213,12 @@ function bilgiCiz() {
   }
   const ih = el.ihale;
   const ihaleMetin = ih.deger ? t('ihaleBilgi', { ad: adi(ih.kazanan), n: ih.deger }) : (ih.enYuksek ? t('ihaleBilgi', { ad: adi(ih.enYuksek.oyuncu), n: ih.enYuksek.deger }) : t('ihaleYok'));
-  $('#elBilgi').innerHTML = `<div>${t('elNo', { a: Math.min(el.evre === 'bitti' ? oyun.elNo : oyun.elNo + 1, oyun.ayar.elSayisi), b: oyun.ayar.elSayisi })} · ${t(seviye())}</div><div class="alt">${ihaleMetin}</div>`;
+  $('#elBilgi').innerHTML = `<div>${t('elNo', { a: Math.min(el.kapandi ? oyun.elNo : oyun.elNo + 1, oyun.ayar.elSayisi), b: oyun.ayar.elSayisi })} · ${t(seviye())}</div><div class="alt">${ihaleMetin}</div>`;
   kozRozetCiz();
   if (kalanRozet) kalanRozet.guncelle(kalanEl(el) + (bekleyenKazanan !== null ? 1 : 0));
   $('#bIpucu').hidden = !(kayit.ipucu > 0);
   $('#ipucuSay').textContent = kayit.ipucu;
+  geriAlDugmeCiz();
 }
 function sayacZipla(i) {
   const e = document.querySelector(`#kutu${i} .sayac`); if (!e) return;
@@ -172,7 +226,24 @@ function sayacZipla(i) {
 }
 function sesCiz() { $('#bSes').innerHTML = kayit.ayar.ses ? SES_ACIK : SES_KAPALI; $('#bSes').classList.toggle('kapali', !kayit.ayar.ses); }
 function muzikCiz() { $('#bMuzik').innerHTML = kayit.ayar.muzik ? MUZIK_ACIK : MUZIK_KAPALI; $('#bMuzik').classList.toggle('kapali', !kayit.ayar.muzik); }
-function seritYaz(m) { $('#siraSerit').textContent = m || ''; }
+let reklamYokZaman = 0, reklamYokBekleyen = null, reklamYokOnceki = '';
+function seritYaz(m) {
+  if (Date.now() < reklamYokZaman) { reklamYokBekleyen = m || ''; return; }
+  $('#siraSerit').textContent = m || '';
+}
+function reklamYokGoster() {
+  if (Date.now() >= reklamYokZaman && $('#siraSerit').textContent !== t('reklamYok')) {
+    reklamYokOnceki = $('#siraSerit').textContent; reklamYokBekleyen = null;
+  }
+  reklamYokZaman = Date.now() + 2500;
+  $('#siraSerit').textContent = t('reklamYok');
+  setTimeout(() => {
+    if (Date.now() < reklamYokZaman) return;
+    if ($('#siraSerit').textContent !== t('reklamYok')) return;
+    $('#siraSerit').textContent = reklamYokBekleyen !== null ? reklamYokBekleyen : reklamYokOnceki;
+    reklamYokBekleyen = null; reklamYokOnceki = '';
+  }, 2500);
+}
 
 /** Eldeki kartların üst üste binme miktarını ekran genişliğine göre ayarlar (tek sıra yelpaze). */
 function elSigdir() {
@@ -229,7 +300,7 @@ function konfeti() {
   }
 }
 /** Kartı kaynak dikdörtgenden hedef öğeye uçurur. */
-async function kartUc(kart, kaynak, hedefEl) {
+async function kartUc(kart, kaynak, hedefEl, rot = '0deg') {
   const h = hedefEl.getBoundingClientRect();
   const uc = kartEl(kart, 'ucan');
   Object.assign(uc.style, { left: h.left + 'px', top: h.top + 'px', width: h.width + 'px', height: h.height + 'px' });
@@ -237,7 +308,7 @@ async function kartUc(kart, kaynak, hedefEl) {
   const dx = kaynak.left + kaynak.width / 2 - (h.left + h.width / 2), dy = kaynak.top + kaynak.height / 2 - (h.top + h.height / 2);
   const s0 = Math.max(.3, kaynak.width / h.width);
   uc.style.transformOrigin = '50% 50%';
-  await uc.animate([{ transform: `translate(${dx}px,${dy}px) scale(${s0})` }, { transform: 'translate(0,0) scale(1)' }],
+  await uc.animate([{ transform: `translate(${dx}px,${dy}px) scale(${s0}) rotate(0deg)` }, { transform: `translate(0,0) scale(1) rotate(${rot})` }],
     { duration: 320 * HIZ + 1, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'forwards' }).finished;
   uc.remove();
 }
@@ -247,7 +318,8 @@ async function elTopla(kazanan) {
   await Promise.all(kartlar.map((e) => {
     const r = e.getBoundingClientRect();
     const dx = hedef.left + hedef.width / 2 - (r.left + r.width / 2), dy = hedef.top + hedef.height / 2 - (r.top + r.height / 2);
-    return e.animate([{ opacity: 1, transform: 'translate(0,0) scale(1)' }, { opacity: 0, transform: `translate(${dx}px,${dy}px) scale(.35)` }],
+    const rot = e.style.getPropertyValue('--drop-rot') || '0deg';
+    return e.animate([{ opacity: 1, transform: `translate(0,0) rotate(${rot}) scale(1)` }, { opacity: 0, transform: `translate(${dx}px,${dy}px) rotate(${rot}) scale(.35)` }],
       { duration: 450 * HIZ + 1, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' }).finished;
   }));
   tahtaTemizle();
@@ -299,11 +371,14 @@ async function hamle(o, kartId, kaynakRect, id) {
   ses.at();
   const slot = $(`#tahta .slot[data-o="${o}"]`);
   const kart = kartEl(olay.kart, 'masada');
+  const rot = dusmeAcisi();
+  kart.style.setProperty('--drop-rot', rot);
   kart.style.visibility = 'hidden';
   slot.appendChild(kart);
   if (o === 0) elCiz(); else bilgiCiz();   // rakibin yelpazesi hemen bir kart azalır
-  await kartUc(olay.kart, kaynakRect, kart);
+  await kartUc(olay.kart, kaynakRect, kart, rot);
   kart.style.visibility = '';
+  kart.classList.add('yerles');
   if (id !== oyunId) return olay;
   bilgiCiz();
   if (olay.elBitti) {
@@ -403,6 +478,7 @@ function ogreticiDagit() {
 }
 
 async function elOyna(id) {
+  geriAlTemizle(oyun); geriAlHazir = false; geriAlKaydedildi = false;
   if (ogrDeal) oyun.dagitici = 3;   // öğreticide ihaleye sen başlarsın
   elBaslat(oyun);
   if (ogrDeal) ogreticiDagit();
@@ -486,13 +562,17 @@ async function elOyna(id) {
         const n = await hepsiAc(0, id);
         if (n === null) return false;
         kutla(Math.min(5, Math.max(2, n)), { yazi: t('hepsiniAcYazi', { n }), sesCal: () => ses.al() });
-        await bekle(1300);
+        await bekle(2600);
         if (id !== oyunId) return false;
         continue;
       }
       og.bildir('kart_oynandi');
       if (ogrDeal) ogrOtomatik = true;
+      if (!ogrDeal) { geriAlKaydet(oyun); geriAlKaydedildi = true; geriAlHazir = false; geriAlDugmeCiz(); }
       await hamle(0, sec.id, sec.el.getBoundingClientRect(), id);
+      if (id !== oyunId) return false;
+      if (geriAlKaydedildi && oyun.el && oyun.el.evre === 'oyun' && !oyun.bitti) geriAlHazir = true;
+      geriAlDugmeCiz();
     } else {
       seritYaz(t('oynuyor', { ad: adi(o) })); bilgiCiz();
       await bekle(650);
@@ -502,7 +582,7 @@ async function elOyna(id) {
         const n = await hepsiAc(o, id);
         if (n === null) return false;
         kutla(Math.min(5, Math.max(2, n)), { yazi: t('hepsiniAcYazi', { n }), alt: adi(o), sesCal: () => ses.al() });
-        await bekle(1300);
+        await bekle(2600);
         if (id !== oyunId) return false;
         continue;
       }
@@ -511,6 +591,7 @@ async function elOyna(id) {
     }
   }
   seritYaz('');
+  if (id === oyunId) { geriAlTemizle(oyun); geriAlHazir = false; geriAlKaydedildi = false; geriAlDugmeCiz(); }
   return id === oyunId;
 }
 
@@ -532,7 +613,7 @@ function ozetHtml(r) {
     <div class="oz-alt">${t('ozDedi')}: ${sozMetni(x)} · ${t('ozAldi')}: ${t('ozEl', { n: x.kazanilan })}</div>
     <div class="oz-neden ${x.puan >= 0 ? 'iyi' : 'kotu'}">${nedenMetni(x)}</div></li>`).join('')}</ul>`;
 }
-function elSonuModal(r, sonOyun) {
+async function elSonuModal(r, sonOyun) {
   $('#buyukYazi').classList.remove('goster');   // büyük yazı pencerenin arkasında kalmasın
   const toplamlar = [0, 1, 2, 3].map((i) => `<span class="${i === 0 ? 'ben' : ''}">${adi(i)} <b class="${oyun.toplam[i] >= 0 ? '' : 'kotu'}">${oyun.toplam[i]}</b></span>`).join('');
   return new Promise((res) => {
@@ -542,16 +623,13 @@ function elSonuModal(r, sonOyun) {
       <p class="oz-koz-satir">${t('kozEtiket')}: <span class="${KIRMIZI(r.kozRenk) ? 'kirmizi' : ''}">${rSvg(r.kozRenk, 'oz-koz')} ${renkAdi(r.kozRenk)}</span></p>
       ${ozetHtml(r)}
       <div class="toplamlar"><em>${t('toplamlar')}</em>${toplamlar}</div>
-      <button class="dugme" id="bDevam">${sonOyun ? t('sonucuGor') : t('sonrakiEl')}</button>
-      <button class="dugme ikincil" id="bOdul" ${sonOyun || !platform.odulluDestek ? 'hidden' : ''}>${t('reklamDugme')}</button>
-      <p class="not" ${sonOyun || !platform.odulluDestek ? 'hidden' : ''}>${t('reklamNot')}</p>`, bitir);
-    kutu.querySelector('#bDevam').onclick = bitir;
-    const odul = kutu.querySelector('#bOdul');
-    odul.onclick = async () => {
-      odul.disabled = true;
-      if (await platform.odulluReklam()) { kayit.ipucu += 3; sakla(); odul.textContent = t('odulAlindi'); bilgiCiz(); }
-      else odul.disabled = false;
-    };
+      <button class="dugme" id="bDevam" disabled>${sonOyun ? t('sonucuGor') : t('sonrakiEl')}</button>`, bitir);
+    const devam = kutu.querySelector('#bDevam');
+    devam.onclick = bitir;
+    (async () => {
+      if (!sonOyun) await platform.araReklam('hand_end'); // el sonu (doğal durak); sıklığı Bridge belirler
+      devam.disabled = false;
+    })();
   });
 }
 
@@ -578,9 +656,13 @@ async function oyunBaslat(ogr = false) {
   const id = ++oyunId;
   const tp = params.get('tohum'); // hata ayıklama: ?tohum=123
   og.yokEt();
+  { const s = $('#siraSerit'); if (s) s.hidden = false; }
   const goster = ogr || !kayit.ogrGoruldu;   // ilk oyunda öğretici otomatik açılır
+  if (!goster) await platform.araReklam('game_start');   // ara reklam: öğreticiden önce değil, masa açılmadan önce
   ogrDeal = goster; ogrIstek = goster; ogrOtomatik = false; ogrTrick = 0;
-  oyun = yeniOyun({ elSayisi: kayit.ayar.elSayisi, kozMaca: goster ? false : !!kayit.ayar.kozMaca }, tp ? Number(tp) : (goster ? 2024 : (Date.now() ^ (Math.random() * 1e9)) >>> 0));
+  const tohum = tp ? Number(tp) : (goster ? 2024 : (Date.now() ^ (Math.random() * 1e9)) >>> 0);
+  oyun = !goster && kayit.mac ? macSurdur(kayit.mac, tohum) : yeniOyun({ elSayisi: kayit.ayar.elSayisi, kozMaca: goster ? false : !!kayit.ayar.kozMaca }, tohum);
+  geriAlTemizle(oyun); geriAlHazir = false; geriAlKaydedildi = false; geriAlIsliyor = false;
   bekleyenKazanan = null;
   ekran('masa'); modalKapat(); secimBekleyen = null; ihaleBekleyen = null; kozBekleyen = null;
   while (!oyun.bitti && id === oyunId) {
@@ -588,6 +670,7 @@ async function oyunBaslat(ogr = false) {
     if (!tamam || id !== oyunId) return;
     if (ogrDeal) { ogrDeal = false; oyun.ayar.kozMaca = !!kayit.ayar.kozMaca; }   // öğretici dağıtımı bitti, sonrası normal oyun
     const r = elBitir(oyun);
+    kayit.mac = macKaydi(oyun); if (kayit.mac) sakla();   // son turda kayıt oyunSonuModal'da temizlenip yazılır
     bilgiCiz();
     const ih = oyun.el.ihale;
     buyukYazi(r.tuttu ? t('tuttuYazi') : t('yattiYazi'), r.ihaleci === 0 ? '' : adi(ih.kazanan));
@@ -601,7 +684,9 @@ async function oyunBaslat(ogr = false) {
 }
 
 async function anaGit(reklam) {
+  if (kayit.mac) { kayit.mac = null; sakla(); }   // oyuncu maçı kendisi bıraktı
   oyunId++; secimBekleyen = null; ihaleBekleyen = null; kozBekleyen = null; bekleyenKazanan = null; og.yokEt(); platform.oyuncuSirasi(false);
+  geriAlTemizle(oyun); geriAlHazir = false; geriAlKaydedildi = false; geriAlIsliyor = false; geriAlDugmeCiz();
   $('#bHepsiniAc').hidden = true;
   tahtaTemizle();
   anaCiz(); ekran('ana');
@@ -633,6 +718,7 @@ async function basla() {
   platform.yuklemeIlerleme(10);
   const k = await platform.yukle(ANAHTAR);    // 2) tüm kayıt tek storage.get ile okunur
   if (k) kayit = { ...kayit, ...k, ayar: { ...kayit.ayar, ...k.ayar }, istatistik: { ...kayit.istatistik, ...k.istatistik } };
+  if (!macGecerli(kayit.mac)) kayit.mac = null;
   platform.yuklemeIlerleme(30);
   dilAyarla(platform.dil());                  // dil: bridge.platform.language (initialize'dan sonra bir kez)
   sayfayiCevir();
@@ -654,6 +740,7 @@ async function basla() {
   $('#bAyarlar').onclick = () => { ses.tikla(); ayarlarAc(); };
   $('#modalKapat').onclick = () => { ses.tikla(); (modalKapatFn || modalKapat)(); };
   $('#bMenu').onclick = menuAc;
+  $('#bGeriAl').onclick = geriAlTikla;
   $('#bIpucu').onclick = () => {
     if (kayit.ipucu <= 0) return;
     if (secimBekleyen) {
