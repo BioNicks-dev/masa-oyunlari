@@ -227,7 +227,7 @@ function hizBonusuGoster() {
   const r = y.getBoundingClientRect();
   const e = document.createElement('div');
   e.className = 'hiz-yazi';
-  e.textContent = '+5 Hız';
+  e.textContent = L('hizli');
   e.style.left = (r.left + r.width / 2) + 'px';
   e.style.top = (r.top + r.height / 2) + 'px';
   document.body.appendChild(e);
