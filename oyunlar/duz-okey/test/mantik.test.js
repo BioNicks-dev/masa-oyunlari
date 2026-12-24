@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { yeniOyun, elBaslat, gorunum, cek, at, bitisTuru, bitisTasi, sonrakiEl, yer } from '../js/mantik.js';
+import { yeniOyun, elBaslat, gorunum, cek, at, bitisTuru, bitisTasi, sonrakiEl, yer, geriAlKaydet, geriAlinabilir, geriAl, geriAlTemizle } from '../js/mantik.js';
 import { botCek, botAt, SEVIYELER } from '../js/bot.js';
 import { bolumle, ciftlerMi, SEC_DUZ } from '../js/motor/per.js';
 import { jokerMi, tas } from '../js/motor/tas.js';
@@ -232,4 +232,53 @@ test('ipucu her zaman geçerli ve bitiş varsa bitiren hamle (3000 rastgele duru
     }
   }
   assert.ok(say.cek > 500 && say.at > 500);
+});
+
+/* ---- 20 Ara 18:57: ortadan çekilen taş tıklanınca en sağdaki boş yuvaya gider, yuva kısa parlar ---- */
+import { readFileSync } from 'node:fs';
+import { yeniIstaka, ekle, ekleSaga } from '../js/motor/istaka.js';
+
+test('tıklamada çekilen taş ıstakanın en sağdaki boş yuvasına düşer, yuvası kısa parlar', () => {
+  const ist = yeniIstaka(11, 2);                    // Okey: 15 taş soldan dolu, boş yuvalar 15..21
+  for (let i = 0; i < 15; i++) ekle(ist, i);
+  assert.equal(ekleSaga(ist, 500), 21);
+  assert.equal(ist.yuva[21], 500); assert.equal(ist.yuva[15], null);
+  const dolu = yeniIstaka(2, 1); ekle(dolu, 1); ekle(dolu, 2);
+  assert.equal(ekleSaga(dolu, 3), -1);               // yer yoksa -1
+  // insan tıklayarak çekince (main.js insanTur) en sağdaki boş yuvaya eklenir ve yuva parlatılır
+  const main = readFileSync(new URL('../js/main.js', import.meta.url), 'utf8');
+  const tur = main.slice(main.indexOf('async function insanTur'), main.indexOf('async function botTur'));
+  assert.match(tur, /const yuva = ekleSaga\(ist, r\.tas\)/);
+  assert.match(tur, /yuvaParla\(yuva\)/);
+  assert.doesNotMatch(tur, /ekle\(ist, r\.tas\)/);
+  assert.match(main, /function yuvaParla\(i\)[\s\S]{0,500}classList\.remove\('parla'\)/);
+  // ilk dağıtım hâlâ soldan doldurulur
+  const el = yeniIstaka(11, 2); for (let i = 0; i < 15; i++) ekle(el, i);
+  assert.equal(el.yuva[0], 0); assert.equal(el.yuva[15], null);
+  // CSS: kısa parlama animasyonu
+  const css = readFileSync(new URL('../okey-ortak.css', import.meta.url), 'utf8');
+  assert.match(css, /\.yuva\.parla\s*\{[^}]*animation:\s*yuvaParla/);
+  assert.match(css, /@keyframes\s+yuvaParla/);
+});
+
+
+test('geri al: hamle öncesi duruma döner (RNG dahil), bir kez kullanılır', () => {
+  const o = yeniOyun({}, 5); elBaslat(o);
+  const { rng, botRng, ...kalan } = o;
+  const once = structuredClone(kalan), r0 = o.rng.durum(), b0 = o.botRng.durum();
+  assert.equal(geriAlKaydet(o), true);
+  at(o, o.el.eller[o.el.sira][0]);
+  o.rng(); o.botRng();
+  assert.equal(geriAlinabilir(o), true);
+  assert.equal(geriAl(o, false), false);
+  assert.equal(geriAl(o, true), true);
+  assert.deepEqual((({ rng, botRng, ...k }) => k)(o), once);
+  assert.equal(o.rng.durum(), r0); assert.equal(o.botRng.durum(), b0);
+  assert.equal(geriAlinabilir(o), false); assert.equal(geriAl(o, true), false);
+});
+test('geri al: el bittikten sonra ve temizlenince kullanılamaz', () => {
+  const o = yeniOyun({}, 7); elBaslat(o); geriAlKaydet(o); o.el.bitti = true;
+  assert.equal(geriAl(o, true), false); assert.equal(geriAlinabilir(o), false);
+  const o2 = yeniOyun({}, 7); elBaslat(o2); geriAlKaydet(o2); geriAlTemizle(o2);
+  assert.equal(geriAl(o2, true), false);
 });
