@@ -1,4 +1,4 @@
-import { yeniOyun, elBaslat, elKur, oyna, cek, pas, elBitir, gorunum, yasalKartlar, RENKLER, geriAlKaydet, geriAlinabilir, geriAl, geriAlTemizle } from './mantik.js';
+import { yeniOyun, elBaslat, elKur, oyna, cek, pas, elBitir, gorunum, yasalKartlar, RENKLER, geriAlKaydet, geriAlinabilir, geriAl, geriAlTemizle, macKaydi, macGecerli, macSurdur } from './mantik.js';
 import { karar } from './bot.js';
 import { kartEl, sembolleriKur, kartIpucuAyarla } from './kartcizim.js';
 import { ses, muzikAyarla, muzikDuraklat, efektAyarla } from './yedili_ses.js';
@@ -87,7 +87,8 @@ function modalAc(html, kapat) {
 function modalKapat() { $('#modal').hidden = true; modalKapatFn = null; duraklat = false; geriAlDugmeCiz(); }
 
 function anaCiz() {
-  const s = kayit.istatistik;
+  const s = kayit.istatistik, o = $('#bOyna');
+  o.dataset.t = kayit.mac ? 'devam' : 'oyna'; o.textContent = t(o.dataset.t);   // yarım kalan maç varsa düğme 'Devam'
   $('#istatistik').textContent = t('istatistik', { a: s.oynanan, b: s.kazanilan, c: s.enIyi });
 }
 function segmentHtml(ad, secenekler) {
@@ -108,6 +109,7 @@ function ayarlarAc() {
     const a = b.parentElement.dataset.ayar, v = b.dataset.v;
     kayit.ayar[a] = a === 'hedef' ? Number(v) : a === 'ses' || a === 'muzik' || a === 'kartIpucu' ? v === 'true' : v;
     if (a === 'kartIpucu') { kartIpucuAyarla(kayit.ayar.kartIpucu); kartIpuclariCiz(); }
+    if ((a === 'zorluk' || a === 'hedef') && kayit.mac) { kayit.mac = null; anaCiz(); }   // kural değişti: eski maç sürmez
     efektAyarla(kayit.ayar.ses); muzikAyarla(kayit.ayar.muzik); muzikCiz(); sesCiz(); ses.tikla(); ciz(); sakla();
   }));
   ciz();
@@ -631,12 +633,14 @@ async function oyunBaslat() {
   const tp = params.get('tohum'); // hata ayıklama: ?tohum=123
   if (!(await ogr.gorulduMu())) { await ogrCalis(id); if (id !== oyunId) return; }
   await platform.araReklam('game_start');     // ara reklam: öğreticiden önce değil, masa açılmadan önce
-  oyun = yeniOyun({ hedef: kayit.ayar.hedef }, tp ? Number(tp) : (Date.now() ^ (Math.random() * 1e9)) >>> 0);
+  const tohum = tp ? Number(tp) : (Date.now() ^ (Math.random() * 1e9)) >>> 0;
+  oyun = kayit.mac ? macSurdur(kayit.mac, tohum) : yeniOyun({ hedef: kayit.ayar.hedef }, tohum);
   ekran('masa'); modalKapat(); secimBekleyen = null;
   while (!oyun.bitti && id === oyunId) {
     const tamam = await elOyna(id);
     if (!tamam || id !== oyunId) return;
     const r = elBitir(oyun);
+    kayit.mac = macKaydi(oyun); sakla();   // el sonu: skor/el no/dağıtıcı pencere açılmadan önce saklanır; maç bittiyse kayıt silinir
     bilgiCiz();
     r.kazanan === 0 ? ses.kazan() : ses.kaybet();
     await bekle(700);
@@ -647,7 +651,8 @@ async function oyunBaslat() {
   if (id === oyunId) await oyunSonuModal();
 }
 
-async function anaGit(reklam) {
+async function anaGit(reklam, kayitKoru = false) {
+  if (kayit.mac && !kayitKoru) { kayit.mac = null; sakla(); }   // oyuncu maçı kendisi bıraktı (öğreticiden çıkışta maç korunur)
   oyunId++; secimBekleyen = null; platform.oyuncuSirasi(false); ogr.yokEt(); $('#uygulama').classList.remove('ogr-acik');
   geriAlHazir = false; geriAlKaydedildi = false; geriAlIsliyor = false;
   if (oyun) geriAlTemizle(oyun);
@@ -682,6 +687,7 @@ async function basla() {
   platform.yuklemeIlerleme(10);
   const k = await platform.yukle(ANAHTAR);    // 2) tüm kayıt tek storage.get ile okunur
   if (k) kayit = { ...kayit, ...k, ayar: { ...kayit.ayar, ...k.ayar }, istatistik: { ...kayit.istatistik, ...k.istatistik } };
+  if (!macGecerli(kayit.mac)) kayit.mac = null;
   delete kayit.hizliGoruldu;
   kartIpucuAyarla(kayit.ayar.kartIpucu);
   platform.yuklemeIlerleme(30);
@@ -701,7 +707,7 @@ async function basla() {
   platform.yuklemeIlerleme(90);
   anaYelpaze(); anaCiz(); muzikCiz(); sesCiz();
   $('#bOyna').onclick = () => { ses.tikla(); oyunBaslat(); };
-  $('#bNasil').onclick = async () => { ses.tikla(); const id = ++oyunId; await ogrCalis(id); if (id === oyunId) anaGit(false); };
+  $('#bNasil').onclick = async () => { ses.tikla(); const id = ++oyunId; await ogrCalis(id); if (id === oyunId) anaGit(false, true); };
   $('#bKartlar').onclick = () => { ses.tikla(); duraklat = !!(oyun && oyun.el && !oyun.bitti); rehberAc(() => { modalKapat(); }); duraklat = !!(oyun && oyun.el && !oyun.bitti); };
   $('#bAyarlar').onclick = () => { ses.tikla(); ayarlarAc(); };
   $('#modalKapat').onclick = () => { ses.tikla(); (modalKapatFn || modalKapat)(); };

@@ -1,4 +1,4 @@
-import { yeniOyun, elBaslat, gorunum, cek, at, bitisTasi, sonrakiEl, yer, gostergeGosterebilir, gostergeGoster, geriAlKaydet, geriAlinabilir, geriAl, geriAlTemizle } from './mantik.js';
+import { yeniOyun, elBaslat, gorunum, cek, at, bitisTasi, sonrakiEl, yer, gostergeGosterebilir, gostergeGoster, macKaydi, macGecerli, macSurdur, geriAlKaydet, geriAlinabilir, geriAl, geriAlTemizle } from './mantik.js';
 import { botCek, botAt, ipucuHamle } from './bot.js';
 import { tasEl, perTasEl, IKON, modalAc, modalKapat, konfeti, yerlesimHesapla, IstakaUI, bekle, $, dokunmatikMi } from './motor/arayuz.js';
 import * as MS from './motor/masa.js';
@@ -76,7 +76,11 @@ const ad = (s) => (s === 0 ? t('sen') : t(koltukKisi(s)));
 
 /* ---------- Ekranlar ---------- */
 function ekran(adi) { document.querySelectorAll('.ekran').forEach((e) => e.classList.toggle('acik', e.id === adi)); if (adi === 'masa') yerlesim(); }
-function anaCiz() { $('#istatistik').textContent = t('istatistik', kayit.istatistik.oynanan, kayit.istatistik.kazanilan); }
+function anaCiz() {
+  $('#istatistik').textContent = t('istatistik', kayit.istatistik.oynanan, kayit.istatistik.kazanilan);
+  const b = $('#bOyna');
+  if (b) { b.dataset.i = kayit.mac ? 'devamEt' : 'play'; b.textContent = t(b.dataset.i); }   // yarım kalan maç varsa düğme 'Devam'
+}
 function ayarCiz() {
   document.querySelectorAll('.segment').forEach((g) => {
     const k = g.dataset.ayar, v = k === 'dil' ? dil.kod : String(kayit.ayar[k]);
@@ -90,6 +94,7 @@ function ayarBagla() {
     else {
       kayit.ayar[k] = ['ses', 'muzik', 'hizliDagitim'].includes(k) ? v === 'true' : v;
       ses.ayarla(kayit.ayar.ses); muzikAyarla(kayit.ayar.muzik);
+      if (k === 'zorluk' && kayit.mac) { kayit.mac = null; anaCiz(); }   // kural değişti: eski maç sürmez
     }
     ses.tikla(); ayarCiz(); sakla();
   }));
@@ -517,15 +522,19 @@ async function gercekOyun() {
   await platform.araReklam('game_start');     // ara reklam: öğreticiden önce değil, masa açılmadan önce
   const id = ++oyunId; egitimde = false;
   const tp = PARAM.get('tohum');
-  oyun = yeniOyun({}, tp ? Number(tp) : (Date.now() ^ (Math.random() * 1e9)) >>> 0);
+  if (kayit.mac && !macGecerli(kayit.mac)) kayit.mac = null;
+  const devam = kayit.mac;
+  oyun = devam ? macSurdur(devam, tp ? Number(tp) : (Date.now() ^ (Math.random() * 1e9)) >>> 0)
+    : yeniOyun({ zorluk: kayit.ayar.zorluk }, tp ? Number(tp) : (Date.now() ^ (Math.random() * 1e9)) >>> 0);
   geriAlTemizle(oyun); geriAlHazir = false; geriAlKaydedildi = false; geriAlIsliyor = false; geriAlDugmeCiz();
   const hizBaslangic = PARAM.get('baslangic'); if (hizBaslangic) { oyun.ayar.baslangic = Number(hizBaslangic); oyun.skor.fill(Number(hizBaslangic)); }
   modalKapat(); ekran('masa');
-  let ilk = true;
+  let ilk = !devam;                             // yarım maçta ilk el, kaldığı elden sonraki eldir
   while (!oyun.bitti && id === oyunId) {
     const e = await elOyna(id, ilk);
     ilk = false;
     if (id !== oyunId || !e) return;
+    kayit.mac = macKaydi(oyun); sakla();        // el sonu penceresi açılmadan önce yarım maç kaydı
     await bitisKutla(e);
     if (id !== oyunId) return;
     await elSonuModal();
@@ -533,7 +542,8 @@ async function gercekOyun() {
   }
   if (id === oyunId) await oyunSonuModal();
 }
-async function anaGit(reklam) {
+async function anaGit(reklam, egitimDonusu = false) {
+  if (!egitimDonusu && !egitimde && kayit.mac) { kayit.mac = null; sakla(); }   // oyuncu maçı kendisi bıraktı
   oyunId++; bekleyen = null; egitimde = false; if (og) og.yokEt(); platform.oyuncuSirasi(false);
   geriAlTemizle(oyun); geriAlHazir = false; geriAlKaydedildi = false; geriAlIsliyor = false; geriAlDugmeCiz();
   anaCiz(); ekran('ana');
@@ -557,7 +567,7 @@ async function egitimOyna(sonrasiOyun) {
   if (oyun.el && oyun.el.bitti) await bekle(1800);   // kutlama görünsün
   if (id !== oyunId) return;
   egitimde = false; oyunId++;
-  if (sonrasiOyun) await gercekOyun(); else await anaGit(false);
+  if (sonrasiOyun) await gercekOyun(); else await anaGit(false, true);
 }
 let ogBitis = null;
 function ogreticiKur() {
@@ -610,6 +620,7 @@ async function basla() {
   if (k) kayit = { ...kayit, ...k, ayar: { ...kayit.ayar, ...k.ayar }, istatistik: { ...kayit.istatistik, ...k.istatistik } };
   const zp = PARAM.get('zorluk'); if (['kolay', 'normal', 'usta'].includes(zp)) kayit.ayar.zorluk = zp;
   if (PARAM.get('hizlidagitim') === '1') kayit.ayar.hizliDagitim = true;
+  if (!macGecerli(kayit.mac) || kayit.mac.ayar.zorluk !== kayit.ayar.zorluk) kayit.mac = null;
   const dilP = PARAM.get('dil');
   dil.ayarla(dilP === 'tr' || dilP === 'en' ? dilP : (kayit.ayar.dil || platform.language)); // dil: bridge.platform.language (initialize'dan sonra bir kez)
   platform.yuklemeIlerleme(40);
