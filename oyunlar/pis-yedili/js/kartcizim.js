@@ -31,9 +31,10 @@ const PIP = {
   10: [[0, 80], [2, 80], [1, 110], [0, 140], [2, 140], [0, 210], [2, 210], [1, 240], [0, 270], [2, 270]],
 };
 
-function pip(renk, cx, cy, boy) {
+function pip(renk, cx, cy, boy, sinif = '') {
   const dondur = cy > 175 ? ` transform="rotate(180 ${cx} ${cy})"` : '';
-  return `<use href="#s-${renk}" x="${cx - boy / 2}" y="${cy - boy / 2}" width="${boy}" height="${boy}"${dondur}/>`;
+  const ek = sinif ? ` class="${sinif}"` : '';
+  return `<use href="#s-${renk}" x="${cx - boy / 2}" y="${cy - boy / 2}" width="${boy}" height="${boy}"${ek}${dondur}/>`;
 }
 
 /* ---- R11: özel kartların köşesinde büyük, saydam simge (kart değerini örtmez) ---- */
@@ -77,7 +78,7 @@ function yuzSvg(kart) {
       ${pip(b.renk, 125, 270, 30)}
       <g transform="rotate(180 125 175)">${pip(b.renk, 125, 270, 30)}</g>`;
   }
-  const kose = `<text x="30" y="52" text-anchor="middle" class="k-rakam">${b.etiket}</text>${pip(b.renk, 30, 76, 28)}`;
+  const kose = `<text x="30" y="52" text-anchor="middle" class="k-rakam">${b.etiket}</text>${pip(b.renk, 30, 76, 33, 'k-kose-sembol')}`;
   const rozet = kartIpucu ? kartRozeti(b.deger) : '';
   return `<svg viewBox="0 0 250 350" class="${sn}" role="img" aria-label="${b.etiket} ${b.sembol}">
     <g class="${sn}">${kose}<g transform="rotate(180 125 175)">${kose}</g>${orta}</g>${rozet}</svg>`;
@@ -100,20 +101,4 @@ export function kartEl(kart, sinif = '') {
   if (kart) { el.dataset.id = kart.id; el.innerHTML = yuzSvg(kart); }
   else el.innerHTML = arkaSvg();
   return el;
-}
-
-/* ---- Avatarlar: basit sevimli yüzler (renkler tema değişkenlerinden) ---- */
-const AVATAR = {
-  sen: { arka: 'sen', ekstra: '<path d="M14 36c0-14 10-22 26-22s26 8 26 22c-6-6-14-8-26-8s-20 2-26 8z" class="av-sac-koyu"/><path d="M12 36h56c0 4-6 5-12 4z" class="av-aksesuar"/>' },
-  ayse: { arka: 'ayse', ekstra: '<path d="M14 44c-2-22 10-34 26-34s28 12 26 34c-2-14-8-18-26-18S16 30 14 44z" class="av-sac-gri"/><circle cx="40" cy="12" r="9" class="av-sac-gri"/><g class="av-cerceve-g"><circle cx="30" cy="44" r="7"/><circle cx="50" cy="44" r="7"/><path d="M37 44h6"/></g>' },
-  mehmet: { arka: 'mehmet', ekstra: '<path d="M14 38c0-16 10-26 26-26s26 10 26 26c-4-10-12-12-26-12s-22 2-26 12z" class="av-sac-kahve"/><path d="M26 58c4-5 10-6 14-3 4-3 10-2 14 3-4 4-10 4-14 1-4 3-10 3-14-1z" class="av-sac-kahve"/>' },
-  riza: { arka: 'riza', ekstra: '<path d="M14 36c2-16 12-24 26-24s24 8 26 24z" class="av-aksesuar"/><rect x="12" y="34" width="56" height="6" rx="3" class="av-sac-koyu"/><path d="M22 58c6-6 12-6 18-3 6-3 12-3 18 3-6 5-12 4-18 1-6 3-12 4-18-1z" class="av-sac-gri"/>' },
-};
-export function avatarSvg(tur) {
-  const a = AVATAR[tur] || AVATAR.sen;
-  return `<svg viewBox="0 0 80 80" aria-hidden="true"><rect width="80" height="80" class="av-arka av-${a.arka}"/>
-    <ellipse cx="40" cy="86" rx="30" ry="20" class="av-gomlek"/>
-    <circle cx="40" cy="44" r="22" class="av-cilt"/>${a.ekstra}
-    <circle cx="32" cy="46" r="2.6" class="av-goz"/><circle cx="48" cy="46" r="2.6" class="av-goz"/>
-    <path d="M32 56q8 7 16 0" class="av-agiz"/><circle cx="26" cy="53" r="3.5" class="av-yanak"/><circle cx="54" cy="53" r="3.5" class="av-yanak"/></svg>`;
 }

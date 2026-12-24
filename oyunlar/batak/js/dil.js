@@ -43,6 +43,8 @@ export const SOZLUK = {
     nedenTuttu: 'Bid made: +{n} (tricks taken)', nedenYatti: 'Bid failed: -{n} (the bid)',
     nedenSavunma: 'Defending: 1 point per trick', nedenSifir: 'No tricks: loses the bid, -{n}',
     toplamlar: 'Totals',
+    geriAlDugme: '↶ Undo (ad)',
+    reklamYok: 'No ad available right now. Try again later.',
     reklamDugme: 'Watch an ad: get 3 hints', reklamNot: 'An ad will play. Reward: 3 hints.', odulAlindi: 'Reward received: +3 hints',
     kazandin: 'You win!', kaybettin: 'Game over', tekrar: 'Play again', anaEkran: 'Home', siralama: 'Final standings',
     duraklatildi: 'Paused', devam: 'Resume', anaDon: 'Back to home',
@@ -89,13 +91,15 @@ export const SOZLUK = {
     nedenTuttu: 'İhale tuttu: +{n} (aldığın el kadar)', nedenYatti: 'İhale yattı: -{n} (ihale kadar)',
     nedenSavunma: 'Savunma: her el 1 puan', nedenSifir: 'Hiç el alamadı: ihale kadar kayıp, -{n}',
     toplamlar: 'Toplam',
+    geriAlDugme: '↶ Geri al (reklam)',
+    reklamYok: 'Şu an reklam yok. Biraz sonra yeniden dene.',
     reklamDugme: 'Reklam izle: 3 ipucu kazan', reklamNot: 'Kısa bir reklam gösterilecek. Ödül: 3 ipucu.', odulAlindi: 'Ödül alındı: +3 ipucu',
     kazandin: 'Kazandın!', kaybettin: 'Oyun bitti', tekrar: 'Tekrar oyna', anaEkran: 'Ana ekran', siralama: 'Son sıralama',
     duraklatildi: 'Duraklatıldı', devam: 'Devam', anaDon: 'Ana ekrana dön',
   },
 };
 
-/** Bot adları: dil -> seviye -> 3 isim (sıra: sağ, karşı, sol). Yeni dil eklemek için yalnız buraya bir kol eklenir; bulunamazsa İngilizce. */
+/** Bot adları: dil -> seviye -> 3 isim (sıra: sağ, karşı, sol; normal = erkek, erkek, kadın). Yeni dil eklemek için yalnız buraya bir kol eklenir; bulunamazsa İngilizce. */
 export const BOT_ADLARI = {
   tr: {
     kolay: ['Hatice Hala', 'Ayşe Teyze', 'Cemil Amca'],
@@ -104,22 +108,22 @@ export const BOT_ADLARI = {
   },
   en: {
     kolay: ['Grandma Rose', 'Aunt Betty', 'Uncle Joe'],
-    normal: ['Big Dave', 'Miss Carol', 'Frank'],
+    normal: ['Big Dave', 'Frank', 'Miss Carol'],
     usta: ['Ace Walter', 'Captain Hank', 'Professor Gus'],
   },
   ru: {
     kolay: ['Баба Нина', 'Тётя Валя', 'Дядя Петя'],
-    normal: ['Дядя Коля', 'Тётя Люда', 'Михалыч'],
+    normal: ['Дядя Коля', 'Михалыч', 'Тётя Люда'],
     usta: ['Мастер Иван', 'Капитан Семён', 'Профессор Глеб'],
   },
   es: {
     kolay: ['Abuela Rosa', 'Tía Carmen', 'Tío Paco'],
-    normal: ['Don Miguel', 'Doña Laura', 'Pepe'],
+    normal: ['Don Miguel', 'Pepe', 'Doña Laura'],
     usta: ['Maestro Rafael', 'Capitán Álvaro', 'Profesor Néstor'],
   },
   pt: {
     kolay: ['Vovó Rosa', 'Tia Cida', 'Tio Zé'],
-    normal: ['Seu Manoel', 'Dona Lurdes', 'Zeca'],
+    normal: ['Seu Manoel', 'Zeca', 'Dona Lurdes'],
     usta: ['Mestre Raimundo', 'Capitão Joaquim', 'Professor Nélson'],
   },
 };
