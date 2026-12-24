@@ -1,4 +1,4 @@
-durum: bekliyor
+durum: yapiliyor:oc-51629886807
 oncelik: yuksek
 uygun: kod
 kaynak: Playgama kalite testi, okey-1.0.1 (24 Ara): yatay telefonda atılan taşlar 18 px, dikey telefonda atık sayacı "Indicator" yazısını, taş sayısı puanı kapatıyor
