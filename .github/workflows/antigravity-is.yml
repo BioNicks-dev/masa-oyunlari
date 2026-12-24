@@ -1,0 +1,147 @@
+name: antigravity-is
+# "[antigravity]" baslikli issue acilinca hemen calisir (saatli calisma yok). Isi Antigravity CLI (agy) yapar, sonuc taslak PR olur.
+# Yalniz depo sahibinin actigi issue'lar calisir. main ve deneme'ye yazmaz, birlestirme yapmaz.
+# Issue'da istege bagli satir: "temel: <dal>" (varsayilan: deneme).
+# Guvenlik: ajan isi GitHub yazma yetkisi olmadan, testler anahtarsiz, kayit ajan kodu calistirmadan ayri islerde kosar.
+on:
+  issues:
+    types: [opened, reopened]
+  workflow_dispatch:
+    inputs:
+      issue: { description: "Issue numarasi", required: true }
+      model: { description: "agy model adi", required: false, default: "gemini-3.8-flash-medium" }
+permissions: {}
+concurrency: { group: antigravity-is, cancel-in-progress: false }
+env:
+  NO: ${{ inputs.issue || github.event.issue.number }}
+jobs:
+  hazirla:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.issue.user.login == github.repository_owner && github.event.sender.login == github.repository_owner
+      && startsWith(github.event.issue.title, '[antigravity]'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: { contents: read, issues: write }
+    outputs:
+      temel: ${{ steps.oku.outputs.temel }}
+      sha: ${{ steps.oku.outputs.sha }}
+    steps:
+      - name: Issue'yu dogrula ve oku
+        id: oku
+        env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}", SAHIP: "${{ github.repository_owner }}" }
+        run: |
+          [[ "$NO" =~ ^[0-9]+$ ]] || { echo "::error::gecersiz issue no"; exit 1; }
+          gh api "repos/$GH_REPO/issues/$NO" > is.json
+          jq -e --arg s "$SAHIP" '.state == "open" and .user.login == $s and (.title | startswith("[antigravity]")) and (has("pull_request") | not)' is.json >/dev/null \
+            || { echo "::error::issue acik degil, sahibi farkli ya da basligi [antigravity] degil"; exit 1; }
+          jq -r '"# " + .title + "\n\n" + (.body // "")' is.json | tr -d '\r' > is.md
+          TEMEL=$(sed -n 's/^temel: *//p' is.md | head -n 1 | tr -d ' `')
+          TEMEL=${TEMEL:-deneme}
+          [[ "$TEMEL" =~ ^[A-Za-z0-9._/-]+$ ]] || { echo "::error::gecersiz temel dal"; exit 1; }
+          SHA=$(gh api "repos/$GH_REPO/git/ref/heads/$TEMEL" --jq .object.sha)
+          { echo "temel=$TEMEL"; echo "sha=$SHA"; } >> "$GITHUB_OUTPUT"
+          gh issue comment "$NO" --body "Başladım: $GITHUB_SERVER_URL/$GH_REPO/actions/runs/$GITHUB_RUN_ID (temel dal: $TEMEL)"
+      - uses: actions/upload-artifact@v4
+        with: { name: is, path: is.md, retention-days: 7 }
+
+  ajan:
+    needs: hazirla
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    permissions: { contents: read }
+    steps:
+      - uses: actions/checkout@v5
+        with: { ref: "${{ needs.hazirla.outputs.sha }}", persist-credentials: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/download-artifact@v4
+        with: { name: is, path: /tmp/is }
+      - name: Antigravity CLI ve ekran goruntusu araci
+        run: |
+          curl -fsSL https://antigravity.google/cli/install.sh | bash
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          mkdir -p ~/.gemini/antigravity-cli /tmp/arac
+          echo '{ "modelProvider": "gemini" }' > ~/.gemini/antigravity-cli/settings.json
+          (cd /tmp/arac && npm init -y >/dev/null && PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm install --silent playwright)
+          "$HOME/.local/bin/agy" --version
+      - name: Isi yap
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          MODEL: ${{ inputs.model || 'gemini-3.8-flash-medium' }}
+          NODE_PATH: /tmp/arac/node_modules
+        run: |
+          [ -n "$GEMINI_API_KEY" ] || { echo "::error::GEMINI_API_KEY depo sirri yok"; exit 1; }
+          ISTEK="/tmp/is/is.md dosyasindaki isi bu depoda yap. Yalniz oyunlar/ klasorunu degistir. git commit, push, dal ve PR islerini yapma: dosyalari degistirmen yeterli, kaydi is akisi yapar. Oyun kodunu degistirebilirsin (ANTIGRAVITY.md'deki yasak gece kontrolu icindir). Testleri silme ya da atlama. Ekran goruntusu icin Playwright hazir: require('playwright').chromium.launch({channel: 'chrome'}). Bitince testleri calistir ve yaptiklarini kisaca yaz."
+          KOD=0
+          # Izin istemeden calisir: makine gecici, GitHub yazma yetkisi yok, is metnini yalniz depo sahibi yazar
+          timeout 85m agy --model "$MODEL" --dangerously-skip-permissions --print-timeout 80m -p "$ISTEK" > /tmp/ajan.log 2>&1 || KOD=$?
+          tail -n 80 /tmp/ajan.log
+          [ "$KOD" = 0 ] || echo "::warning::agy cikis kodu $KOD (124 = sure doldu); yapilan kisim yine kaydedilir"
+          git add -A -- oyunlar
+          git diff --cached --binary > /tmp/is.patch
+          if grep -qF -- "$GEMINI_API_KEY" /tmp/is.patch; then rm /tmp/is.patch; echo "::error::degisiklikte anahtar bulundu, kaydedilmedi"; exit 1; fi
+          [ -s /tmp/is.patch ] || { echo "::error::ajan dosya degistirmedi (kota ya da giris sorunu olabilir, gunluge bak)"; exit 1; }
+      - uses: actions/upload-artifact@v4
+        with: { name: yama, path: /tmp/is.patch, retention-days: 14 }
+
+  test:
+    needs: [hazirla, ajan]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions: { contents: read }
+    outputs:
+      sonuc: ${{ steps.t.outputs.sonuc }}
+    steps:
+      - uses: actions/checkout@v5
+        with: { ref: "${{ needs.hazirla.outputs.sha }}", persist-credentials: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/download-artifact@v4
+        with: { name: yama, path: /tmp/yama }
+      - id: t
+        run: |
+          git apply --binary /tmp/yama/is.patch
+          cd oyunlar
+          find . -name '*.test.js' -not -path '*/node_modules/*' -not -path './test_paket/*' -print0 | xargs -0 node --test > /tmp/test.log 2>&1 || true
+          grep -E '^not ok' /tmp/test.log || true
+          G=$(sed -n 's/^# pass \([0-9]*\)$/\1/p' /tmp/test.log | tail -n 1); K=$(sed -n 's/^# fail \([0-9]*\)$/\1/p' /tmp/test.log | tail -n 1)
+          echo "sonuc=${G:-?} geçti, ${K:-?} kaldı" >> "$GITHUB_OUTPUT"
+
+  kaydet:
+    needs: [hazirla, ajan, test]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions: { contents: write, pull-requests: write, issues: write }
+    steps:
+      - uses: actions/checkout@v5
+        with: { ref: "${{ needs.hazirla.outputs.sha }}" }
+      - uses: actions/download-artifact@v4
+        with: { name: yama, path: /tmp/yama }
+      - name: Dala yaz ve taslak PR ac
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          SONUC: ${{ needs.test.outputs.sonuc }}
+        run: |
+          DAL="antigravity/is-$NO-$GITHUB_RUN_ID"
+          git config user.name "antigravity-ajan"; git config user.email "actions@users.noreply.github.com"
+          git checkout -q -b "$DAL"
+          git apply --index --binary --include='oyunlar/*' /tmp/yama/is.patch
+          git commit -qm "antigravity: issue #$NO | testler: $SONUC"
+          git push -q origin "$DAL"
+          printf 'Issue #%s, Antigravity CLI yaptı.\n\nTestler: **%s**\n\nBirleştirme kullanıcı onayıyla.\n' "$NO" "$SONUC" > /tmp/pr.md
+          BASLIK=$(gh api "repos/$GH_REPO/issues/$NO" --jq .title)
+          PR=$(gh pr create --draft --base deneme --head "$DAL" --title "$BASLIK" --body-file /tmp/pr.md) || PR="dal $DAL (PR açılamadı, Claude açar)"
+          gh issue comment "$NO" --body "Bitti: $PR. Testler: $SONUC"
+
+  hata:
+    needs: [hazirla, ajan, test, kaydet]
+    if: failure() && needs.hazirla.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: { issues: write }
+    steps:
+      - env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}" }
+        run: |
+          gh issue comment "$NO" --body "Tamamlanamadı, günlük: $GITHUB_SERVER_URL/$GH_REPO/actions/runs/$GITHUB_RUN_ID"
