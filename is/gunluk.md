@@ -30,3 +30,4 @@
 2026-12-24 kod PR: dal oc/51586538379 (PR'i Claude acar) | # pass 433 # fail 0 
 - 2026-12-24: 101 Okey 2,5D plaka/masa — petrol çuha, plakalar, açı rozeti/taş sayısı/D, gömülü per paneli, yatay telefon ve 320px EN ada/düğme düzeltmeleri; tüm testler 433/433; kanıt: oyunlar/ekran-goruntuleri/okey101/25d-1/.
 2026-12-24 kod PR: dal oc/51595578151 (PR'i Claude acar) | # pass 438 # fail 0 
+2026-12-24 kod PR: dal oc/51610788350 (PR'i Claude acar) | # pass 438 # fail 0 
