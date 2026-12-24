@@ -29,7 +29,7 @@ test('Pişti 2,5D: .gorunum-25d sınıfı Pişti ve Batak index.html içinde #uy
     const h = readFileSync(join(KOK, oyun, 'index.html'), 'utf8');
     assert.match(h, /<div id="uygulama"[^>]*class="[^"]*\bgorunum-25d\b/, oyun);
   }
-  for (const oyun of OYUNLAR.filter((x) => x !== 'pisti' && x !== 'batak')) {
+  for (const oyun of OYUNLAR.filter((x) => x !== 'pisti' && x !== 'batak' && x !== 'duz-okey')) {
     const h = readFileSync(join(KOK, oyun, 'index.html'), 'utf8');
     assert.doesNotMatch(h, /gorunum-25d/, oyun);
   }

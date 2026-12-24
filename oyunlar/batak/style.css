@@ -492,7 +492,7 @@ button { font-family: inherit; font-weight: inherit; cursor: pointer; }
 }
 @media (max-width: 360px) {
   .koz-panel { padding: 6px; gap: 4px; }
-  .kp-baslik { font-size: 1.1rem; padding: 0 18px; }
+  .kp-baslik { font-size: 1.1rem; padding: 0 32px 0 8px; }
   .kp-renkler { gap: 4px; }
   .koz-dugme { min-height: 56px; padding: 1px; }
   .koz-d-ikon { width: 24px; height: 24px; }

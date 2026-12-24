@@ -61,8 +61,14 @@ export function yelpazeCiz(kap, n, yon, ow, alan, adimOran = 0.6) {
 /** o: {ad, avatar, skor, say, sirada, dagitici, rozet, skorEtiket, tasEtiket} */
 export function kutuYaz(kap, o) {
   const dRozet = o.dagitici ? `<span class="dagitici" title="${o.daEtiket || ''}">D</span>` : '';
-  kap.innerHTML = `<div class="av-kap"><div class="av">${avatarSvg(o.avatar)}</div>${o.rozet || ''}</div>
-    <div class="metin"><div class="ad"><span class="ad-metin">${o.ad}</span>${dRozet}</div><div class="alt"><b class="puan" title="${o.skorEtiket || ''}">${o.skor}</b>${o.say != null ? `<span class="say-tas" title="${o.tasEtiket || ''}">${o.say}</span>` : ''}</div></div>`;
+  if (o.plaka) {
+    kap.innerHTML = `<div class="plaka-kap">${o.rozet ? `<span class="plaka-rozet">${o.rozet}</span>` : ''}
+      <div class="plaka"><span class="plaka-ad">${o.ad}</span><span class="plaka-ayrac">•</span><b class="puan" title="${o.skorEtiket || ''}">${o.skor}</b></div>
+      <div class="alt">${o.say != null ? `<span class="say-tas" title="${o.tasEtiket || ''}">${o.say}</span>` : ''}${dRozet}</div></div>`;
+  } else {
+    kap.innerHTML = `<div class="av-kap"><div class="av">${avatarSvg(o.avatar)}</div>${o.rozet || ''}</div>
+      <div class="metin"><div class="ad"><span class="ad-metin">${o.ad}</span>${dRozet}</div><div class="alt"><b class="puan" title="${o.skorEtiket || ''}">${o.skor}</b>${o.say != null ? `<span class="say-tas" title="${o.tasEtiket || ''}">${o.say}</span>` : ''}</div></div>`;
+  }
   kap.classList.toggle('sirada', !!o.sirada);
 }
 
@@ -110,7 +116,7 @@ export function gostergeCiz(kap, gosterge, okey, etiketler) {
 /* ---------------- Uçan taş ---------------- */
 /** Element ya da önceden alınmış DOMRect benzeri konum ({left,top,width,height}). */
 const konumAl = (k) => (k && typeof k.getBoundingClientRect === 'function' ? k.getBoundingClientRect() : k);
-export async function ucur(id, kaynak, hedef, ms, okey, ctw) {
+export async function ucur(id, kaynak, hedef, ms, okey, ctw, secenek = null) {
   if (!kaynak || !hedef) return;
   const a = konumAl(kaynak), b = konumAl(hedef);
   if (!a || !b) return;
@@ -120,7 +126,11 @@ export async function ucur(id, kaynak, hedef, ms, okey, ctw) {
   g.style.left = a.left + a.width / 2 - tw / 2 + 'px'; g.style.top = a.top + a.height / 2 - tw * 0.69 + 'px';
   document.body.appendChild(g);
   const dx = (b.left + b.width / 2) - (a.left + a.width / 2), dy = (b.top + b.height / 2) - (a.top + a.height / 2);
-  try { await g.animate([{ transform: 'translate(0,0)' }, { transform: `translate(${dx}px,${dy}px)` }], { duration: ms, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'forwards' }).finished; } catch (err) { /* yoksay */ }
+  const aci = secenek && secenek.aci;
+  const kareler = aci ? [{ transform: 'translate(0,0) rotate(0deg)' }, { transform: `translate(${dx}px,${dy}px) rotate(${aci})` }]
+    : [{ transform: 'translate(0,0)' }, { transform: `translate(${dx}px,${dy}px)` }];
+  const yumusama = aci ? 'cubic-bezier(0.34, 1.56, 0.64, 1)' : 'cubic-bezier(.2,.8,.3,1)';
+  try { await g.animate(kareler, { duration: ms, easing: yumusama, fill: 'forwards' }).finished; } catch (err) { /* yoksay */ }
   g.remove();
 }
 /** Kısa dağıtım: ortadan dört kenara kapalı taşlar uçar (toplam ~0,7 sn). */

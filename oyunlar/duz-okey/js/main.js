@@ -22,6 +22,9 @@ let rackUI = null, rozet = null, dagitiliyor = false, og = null, egitimde = fals
 let parlayanYuva = null, parlayanZaman = null;
 let geriAlHazir = false, geriAlKaydedildi = false, geriAlIsliyor = false, geriAlBeklemeZaman = null;
 const OW = { ust: 20, yan: 22, altUst: 200, altYan: 200 };
+const ATIK_ACILARI = new Map();
+const dusmeAcisi = () => ((Math.random() * 8) - 4).toFixed(2) + 'deg';
+const atikHedefi = (hedef) => !!hedef && (hedef.id === 'atikBolge' || /^pile[123]$/.test(hedef.id));
 const KISILER = { kolay: 'ayse', normal: 'mehmet', usta: 'riza' };
 const SIRA_KISI = ['ayse', 'mehmet', 'riza'];
 const sakla = () => platform.kaydet(ANAHTAR, kayit);
@@ -116,9 +119,9 @@ function yerlesim() {
   const kok = $('#uygulama'), W = kok.clientWidth, H = kok.clientHeight, masa = $('#masa');
   const yanDugme = H < 460 && W > H * 1.3;             // telefon yatay: düğmeler ıstakanın yanında
   const { sut, satir, tw } = yerlesimHesapla(W, H, MIN_YUVA, yanDugme ? 200 : 0, [2]);
-  const yan = (H < 430 || W < 380) ? 34 : (W <= H * 1.15 && H < 700) ? 52 : H < 460 ? 70 : W > H * 1.15 ? 112 : W < 400 ? 76 : 92;
+  const yan = (H < 430 || W < 380) ? 34 : (W <= H * 1.15 && H < 700) ? 52 : H < 460 ? 70 : W > H * 1.15 ? 112 : W < 400 ? 76 : 112;
   masa.style.setProperty('--tw', tw + 'px'); masa.style.setProperty('--yan', yan + 'px');
-  const minik = H < 430 || W < 380, sirali = minik || W < H * 0.8 || (W <= H * 1.15 && H < 700);   // sirali: rakip plakaları üst şeritte
+  const minik = H < 430 || W < 380, sirali = minik || W < H * 0.8 || (W <= H * 1.15 && W <= 900);   // sirali: rakip plakaları üst şeritte
   masa.classList.toggle('yan-dugme', yanDugme); masa.classList.toggle('minik', minik); masa.classList.toggle('sirali', sirali); MS.plakalariYerlestir(sirali);
   if (ist.sut !== sut || ist.satir !== satir) yenidenBoyutla(ist, sut, satir);
   const alan = $('#masaAlan');
@@ -156,7 +159,7 @@ function ortaUyarla() {
 /* ---------- Çizim ---------- */
 function plakaCiz(s) {
   const e = oyun.el, sayi = dagitiliyor ? 0 : e.eller[s].length;
-  MS.kutuYaz($('#kutu' + s), { ad: ad(s), avatar: s === 0 ? 'sen' : koltukKisi(s), skor: oyun.skor[s], say: sayi, sirada: e.sira === s && !e.bitti,
+  MS.kutuYaz($('#kutu' + s), { ad: ad(s), plaka: true, avatar: s === 0 ? 'sen' : koltukKisi(s), skor: oyun.skor[s], say: sayi, sirada: e.sira === s && !e.bitti,
     dagitici: oyun.dagitici === s, skorEtiket: t('puanEt'), tasEtiket: t('tasEt'), daEtiket: t('dagiticiEt') });
 }
 function elleriCiz() {
@@ -183,6 +186,14 @@ function pileCiz() {
   if (!oyun || !oyun.el) return;
   const e = oyun.el;
   MS.atiklariCiz(e, e.okey, { alinabilir: !!(bekleyen && bekleyen.tur === 'cek' && cekIzni('atik')), ipucu: ipucuKaynak === 'atik' });
+  for (let s = 0; s < 4; s++) {
+    const a = e.atik[s]; if (!a.length) continue;
+    const id = a[a.length - 1];
+    if (!ATIK_ACILARI.has(id)) ATIK_ACILARI.set(id, dusmeAcisi());
+    const aci = ATIK_ACILARI.get(id);
+    const kap = $(s === 0 ? '#atikBolge' : '#pile' + s), tas = kap && kap.querySelector('.tas');
+    if (tas) { tas.style.setProperty('--drop-rot', aci); tas.classList.add('yerles'); }
+  }
 }
 function desteCiz() {
   if (!oyun || !oyun.el) return;
@@ -250,7 +261,14 @@ function reklamYokGoster() {
 }
 
 /* ---------- Animasyon ---------- */
-const ucur = (id, kaynak, hedef, ms) => (HIZLI ? Promise.resolve() : MS.ucur(id, kaynak, hedef, ms, oyun.el.okey));
+const ucur = (id, kaynak, hedef, ms) => {
+  if (HIZLI) return Promise.resolve();
+  if (id !== null && atikHedefi(hedef)) {
+    if (!ATIK_ACILARI.has(id)) ATIK_ACILARI.set(id, dusmeAcisi());
+    return MS.ucur(id, kaynak, hedef, ms, oyun.el.okey, undefined, { aci: ATIK_ACILARI.get(id) });
+  }
+  return MS.ucur(id, kaynak, hedef, ms, oyun.el.okey);
+};
 function buyukYazi(m, alt) {
   const e = $('#buyukYazi'); e.innerHTML = m + (alt ? `<small>${alt}</small>` : '');
   e.classList.remove('goster'); void e.offsetWidth; e.classList.add('goster');
