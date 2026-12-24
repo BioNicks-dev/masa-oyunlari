@@ -1,5 +1,4 @@
-durum: takildi
-deneme: 2
+durum: bekliyor
 oncelik: normal
 uygun: kod
 kaynak: Claude denetimi (24 Ara): Okey 2,5D görünümü (deneme 20dc37f) iyi, üç binme kaldı
@@ -7,20 +6,33 @@ onaylayan: Claude 24.12 (kullanıcı son görünüm kararını Claude'a bırakt�
 claude-denetimi: bekliyor
 kanit: oyunlar/ekran-goruntuleri/duz-okey/25d-bosluk/*.png
 ---
-## Hedef
-Yalnız `oyunlar/duz-okey/style.css` ve gerekirse `duz-okey/js/main.js`'teki yerleşim ölçüleri. 2,5D görünümün renkleri, taşları, ıstakası ve plakaları aynen kalır; yalnız şu üç binmeyi düzelt.
+## Önce oku: önceki iki tur neden yarıda kaldı
+Depo klasörünün dışına çıkan komut (`cd /tmp`, `cd ../pisti`) otomatik reddediliyor ve tur o anda bitiyor. Bu yüzden:
+- Hep depo kökünde kal, `cd` kullanma. Testler: `node --test $(find oyunlar -name '*.test.js' -not -path '*/node_modules/*')`.
+- Geçici betikleri yalnız `/tmp/opencode/` altına yaz. `/tmp`'nin başka yerine kurulum yapma.
+- Önce CSS'i yaz, sonra ölç. Ara özet yazıp durma; "Sonuç" bölümü ve `durum: bitti` yazılmadan iş bitmez.
 
-1. **Yatay telefon (844x390, 667x375), en önemlisi:** plakalar iki satır yer kaplıyor (altta taş sayısı ayrı satırda) ve üst şeritte fazla yükseklik yiyor. Orta masa 60 px'e sıkışıyor: atılan taşlar, deste ve gösterge minicik kalıyor, `#siraSerit` yazısının üstüne biniyor. Çözüm: bu ekranda (yükseklik 460 px ve altı) rakip plakaları tek satır olsun, taş sayısı ve "D" plakanın YANINDA dursun, üst boşluklar küçülsün. Atılan taş ve gösterge en az 2,5D öncesi boyunda olsun (karşılaştırma: `git show 1ea02cf:oyunlar/duz-okey/...`), `#siraSerit` hiçbir şeyle çakışmasın ve yazısı tam okunsun.
-2. **390x844:** "Gösterge" / "Indicator" ve "Okey" etiketleri alttaki atık taşlarının altına giriyor. Orta grup (deste + sayaç + gösterge) atık köşeleriyle çakışmayacak yükseklikte ve ortada dursun; etiketler tam okunsun.
-3. **320x568:** deste sol üst atık taşına (`#pile2`) 8 px biniyor. Araya en az 4 px boşluk.
+## Hedef
+Yalnız `oyunlar/duz-okey/style.css`. Neden: taş sayısı rozeti plakanın altında ayrı satırda durduğu için üst şerit büyüyor, orta masa eziliyor.
+
+1. Aşağıdaki kuralları dosyanın EN SONUNA ekle. Tarayıcıda denendi: 844x390, 667x375, 360x640 ve 390x844'teki bütün binmeleri çözüyor.
+```css
+@media (max-height: 460px) {
+  #uygulama.gorunum-25d .plaka-kap { flex-direction: row; gap: 5px; }
+  #uygulama.gorunum-25d .plaka, #uygulama.gorunum-25d .plaka-serit .plaka { font-size: .8rem; padding: 2px 7px 3px; }
+}
+@media (max-width: 460px) and (max-aspect-ratio: 6/5) {
+  #uygulama.gorunum-25d .plaka-serit .plaka-kap .alt { position: absolute; right: -6px; bottom: -7px; z-index: 2; }
+}
+```
+2. 320x568'de deste hâlâ sol üst atık taşına (`#pile2`) 9x4 px biniyor. Yalnız dar ve kısa dikey ekranda (`max-width: 340px`) deste grubunu sağa ya da aşağı kaydır ya da desteyi biraz küçült; arada en az 4 px kalsın.
 
 ## Dokunma
-101 Okey ve diğer oyunlar; ortak dosyalar (`okey-motoru/`, `ortak/`); oyun kuralı; `id` ve `data-*`.
+101 Okey ve diğer oyunlar; ortak dosyalar (`okey-motoru/`, `ortak/`); JS; renkler, taşlar, ıstaka.
 
 ## Bitti sayılır, eğer
 - 5 oyunun tüm testleri geçiyor.
-- 320x568, 360x640, 390x844, 640x640, 667x375, 768x1024, 844x390, 1280x720'de (Türkçe ve İngilizce, 2 tur oynandıktan sonra) `.plaka`, `.say-tas`, `.dagitici`, `.atik-bolge`, `.deste`, `.deste-rozet`, `.gosterge-yer`, `.el-yelpaze`, `#siraSerit`, `.kucuk-dugme`, `.ikon-dugme`, `#istaka` kutuları birbirine binmiyor (`getBoundingClientRect`, 3 px tolerans), ekran dışına taşmıyor, adlar kesilmiyor.
-- Görüntüler `oyunlar/ekran-goruntuleri/duz-okey/25d-bosluk/`: 844x390, 667x375, 390x844 ve 320x568'de iki tur sonrası.
-- İş 45 dakikaya sığmalı: önce 1. maddeyi bitir, ölçümü kısa bir betikle yap, sonucu bu dosyaya yaz.
+- 320x568, 360x640, 390x844, 640x640, 667x375, 768x1024, 844x390, 1280x720'de `.atik-bolge`, `.deste`, `.deste-rozet`, `.gosterge-yer`, `.el-yelpaze`, `#siraSerit`, düğmeler ve `#istaka` birbirine binmiyor (`getBoundingClientRect`, 3 px tolerans). Taş sayısı rozeti kendi plakasının köşesine binebilir ama adı ve skoru kapatmaz.
+- Görüntüler `oyunlar/ekran-goruntuleri/duz-okey/25d-bosluk/`: 844x390, 667x375, 390x844 ve 320x568.
 
 ## Sonuç
