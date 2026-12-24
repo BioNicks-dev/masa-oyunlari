@@ -43,7 +43,7 @@ test('Okey 2,5D: plaka yolu avatar üretmez; ad/puan/taş sayısı/D korunur', (
   assert.match(css, /@media \(max-width: 460px\) and \(max-aspect-ratio: 6\/5\)[\s\S]*?\.plaka\s*\{[\s\S]*?flex-direction:\s*column/);
 });
 
-test('Okey 2,5D: atılan taş -4..+4 derece ve yaylı easing; varsayılan 101 değişmez', () => {
+test('Okey 2,5D: atılan taş -4..+4 derece ve yaylı easing; 101 da plaka ve açı seçeneği kullanır', () => {
   const main = oku('/js/main.js');
   const motor = oku('/js/motor/masa.js');
   const motor101 = oku('../okey101/js/motor/masa.js');
@@ -54,7 +54,9 @@ test('Okey 2,5D: atılan taş -4..+4 derece ve yaylı easing; varsayılan 101 de
   assert.match(motor, /const kareler = aci \? \[[^\]]*rotate\(0deg\)[^\]]*\]\s*:\s*\[\{ transform: 'translate\(0,0\)' \}, \{ transform: `translate\(\$\{dx\}px,\$\{dy\}px\)` \}\]/);
   assert.match(oku('/style.css'), /--drop-rot/);
   const main101 = oku('../okey101/js/main.js');
-  assert.doesNotMatch(main101, /MS\.ucur\([^)]*\{ aci:/, '101 açı seçeneği göndermemeli');
+  assert.match(main101, /plaka:\s*true/, '101 plaka kullanmalı');
+  assert.match(main101, /Math\.random\(\) \* 8\)\s*-\s*4\)\.toFixed\(2\)\s*\+\s*'deg'/, '101 da -4..+4 derece açı üretmeli');
+  assert.match(main101, /MS\.ucur\([^)]*\{ aci:/, '101 açı seçeneği göndermeli');
   assert.match(motor, /export function kutuYaz\(kap, o\) \{\s*const dRozet = o\.dagitici \? `<span class="dagitici" title="\$\{o\.daEtiket \|\| ''\}">D<\/span>` : '';/);
   assert.match(motor, /class="av-kap"><div class="av">\$\{avatarSvg\(o\.avatar\)\}<\/div>\$\{o\.rozet \|\| ''\}<\/div>/);
   assert.match(motor, /<div class="metin"><div class="ad"><span class="ad-metin">\$\{o\.ad\}<\/span>\$\{dRozet\}<\/div>/);

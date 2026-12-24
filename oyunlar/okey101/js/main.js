@@ -24,6 +24,9 @@ let rackUI = null, rozet = null, dagitiliyor = false, og = null, egitimde = fals
 let parlayanYuva = null, parlayanZaman = null;
 let geriAlHazir = false, geriAlKaydedildi = false, geriAlIsliyor = false, geriAlBeklemeZaman = null;
 const OW = { ust: 16, yan: 16, altUst: 200, altYan: 200 };
+const ATIK_ACILARI = new Map();
+const dusmeAcisi = () => ((Math.random() * 8) - 4).toFixed(2) + 'deg';
+const atikHedefi = (hedef) => !!hedef && (hedef.id === 'atikBolge' || /^pile[123]$/.test(hedef.id));
 const KISILER = { kolay: 'ayse', normal: 'mehmet', usta: 'riza' };
 const SIRA_KISI = ['ayse', 'mehmet', 'riza'];
 const sakla = () => platform.kaydet(ANAHTAR, kayit);
@@ -111,7 +114,9 @@ function yerlesim() {
   if (oyun && oyun.el) [1, 2, 3].forEach(plakaCiz);
   const kok = $('#uygulama'), W = kok.clientWidth, H = kok.clientHeight, masa = $('#masa');
   const yanDugme = H < 460 && W > H * 1.3;
-  const { sut, satir, tw } = yerlesimHesapla(W, H, MIN_YUVA, yanDugme ? 200 : 0, [2]);
+  const yerl = yerlesimHesapla(W, H, MIN_YUVA, yanDugme ? 200 : 0, [2]);
+  const { sut, satir } = yerl;
+  const tw = yanDugme ? Math.max(22, Math.min(yerl.tw, Math.floor(H * 0.06))) : yerl.tw;
   const minik = H < 430 || W < 380, sirali = minik || W < H * 0.8 || (W <= H * 1.15 && H < 700);
   const yan = minik ? 34 : sirali ? 52 : H < 460 ? 70 : W > H * 1.15 ? 112 : W < 400 ? 76 : 92;
   masa.style.setProperty('--tw', tw + 'px'); masa.style.setProperty('--yan', yan + 'px');
@@ -140,10 +145,21 @@ function ortaUyarla() {
   const yanlama = $('#masa').classList.contains('minik') || w > h * 1.15 || h < 250;
   orta.classList.toggle('yanlama', yanlama);
   // Perler paneli için yer bırakılır: orta taşlar daha küçük
+  const yatayTelefon = $('#masa').classList.contains('yan-dugme');
+  const panelPay = yanlama && yatayTelefon ? 48 : 0;
   let ctw = yanlama ? Math.min((h - 34) / 2.76, (h - 56) / 1.38, (w - 40) / 6, 40) : Math.min((w - 36) / 3.6, (h - 100) / 7, 40);
   ctw = Math.max(14, Math.floor(ctw));
-  const dtw = yanlama ? Math.max(ctw, Math.floor(Math.min((h - 18) / 1.38, 40))) : ctw;
-  const gtw = yanlama ? Math.max(ctw, Math.floor(Math.min((h - 28) / 1.38, 44, (w - 2 * (ctw + 14) - dtw - 170) / 2.3))) : ctw;
+  if (panelPay) {
+    const kalan = h - 4 - panelPay;
+    ctw = Math.max(14, Math.min(ctw, Math.floor((kalan - 48 - 14) / 1.38)));
+  }
+  let dtw = yanlama ? Math.max(ctw, Math.floor(Math.min((h - 18) / 1.38, 40))) : ctw;
+  let gtw = yanlama ? Math.max(ctw, Math.floor(Math.min((h - 28) / 1.38, 44, (w - 2 * (ctw + 14) - dtw - 170) / 2.3))) : ctw;
+  if (panelPay) {
+    const tepe = Math.max(30, h - 4 - panelPay - (ctw * 1.38 + 14));
+    dtw = Math.max(ctw, Math.min(dtw, Math.floor((tepe - 8) / 1.38)));
+    gtw = Math.max(ctw, Math.min(gtw, Math.floor(tepe / 1.38)));
+  }
   orta.style.setProperty('--tw', ctw + 'px'); orta.style.setProperty('--dtw', dtw + 'px'); orta.style.setProperty('--gtw', gtw + 'px');
   orta.style.setProperty('--gdz-w', Math.max(12, Math.min(24, Math.floor((w - 24) / 8))) + 'px');
   orta.style.setProperty('--gdz-gw', Math.max(30, Math.min(54, Math.floor(h * 0.18))) + 'px');
@@ -168,7 +184,7 @@ function plakaCiz(s) {
   const e = oyun.el, sayi = dagitiliyor ? 0 : e.eller[s].length;
   const acik = e.acilan[s] ? `<span class="ac-rozet" title="${t('ac1')}"><svg viewBox="0 0 24 24"><path d="M9.5 17.3 4.7 12.5l1.8-1.8 3 3 8-8 1.8 1.8z"/></svg></span>` : '';
   MS.kutuYaz($('#kutu' + s), { ad: ad(s), avatar: s === 0 ? 'sen' : koltukKisi(s), skor: oyun.skor[s], say: sayi, sirada: e.sira === s && !e.bitti,
-    dagitici: oyun.dagitici === s, rozet: acik, skorEtiket: t('puanEt'), tasEtiket: t('tasEt'), daEtiket: t('dagiticiEt') });
+    dagitici: oyun.dagitici === s, rozet: acik, plaka: true, skorEtiket: t('puanEt'), tasEtiket: t('tasEt'), daEtiket: t('dagiticiEt') });
 }
 function elleriCiz() {
   const e = oyun.el;
@@ -197,6 +213,14 @@ function pileCiz() {
   const u = e.atik[3].length ? e.atik[3][e.atik[3].length - 1] : null;
   const kullanilabilir = !!(cekiyor && u !== null && atikKullanilabilir(oyun, 0, u));
   MS.atiklariCiz(e, e.okey, { alinabilir: kullanilabilir, ipucu: ipucuKaynak === 'atik' && kullanilabilir });
+  for (let s = 0; s < 4; s++) {
+    const a = e.atik[s]; if (!a.length) continue;
+    const id = a[a.length - 1];
+    if (!ATIK_ACILARI.has(id)) ATIK_ACILARI.set(id, dusmeAcisi());
+    const aci = ATIK_ACILARI.get(id);
+    const kap = $(s === 0 ? '#atikBolge' : '#pile' + s), tas = kap && kap.querySelector('.tas');
+    if (tas) { tas.style.setProperty('--drop-rot', aci); tas.classList.add('yerles'); }
+  }
   const p3 = $('#pile3');
   if (p3) {
     const alinamaz = !!(cekiyor && u !== null && !kullanilabilir);
@@ -321,7 +345,14 @@ const HATA_MSJ = { puanAz: 'msjPuanAz', ciftAz: 'msjPuanAz', atikKullan: 'msjAli
 const hataMesaj = (h) => mesaj(t(HATA_MSJ[h] || 'msjPerGecersiz'));
 
 /* ---------- Animasyon ---------- */
-const ucur = (id, kaynak, hedef, ms) => (HIZLI ? Promise.resolve() : MS.ucur(id, kaynak, hedef, ms, oyun.el.okey));
+const ucur = (id, kaynak, hedef, ms) => {
+  if (HIZLI) return Promise.resolve();
+  if (id !== null && atikHedefi(hedef)) {
+    if (!ATIK_ACILARI.has(id)) ATIK_ACILARI.set(id, dusmeAcisi());
+    return MS.ucur(id, kaynak, hedef, ms, oyun.el.okey, undefined, { aci: ATIK_ACILARI.get(id) });
+  }
+  return MS.ucur(id, kaynak, hedef, ms, oyun.el.okey);
+};
 function buyukYazi(m, alt) {
   const e = $('#buyukYazi'); e.innerHTML = m + (alt ? `<small>${alt}</small>` : '');
   e.classList.remove('goster'); void e.offsetWidth; e.classList.add('goster');
