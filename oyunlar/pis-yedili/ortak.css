@@ -59,3 +59,91 @@ button, .dugme, .kucuk-dugme { font-weight: 800; letter-spacing: .01em; }
 #elSen.oynanabilir .kart.yuz:hover::before,
 .el .kart.yasal:hover::before { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 14px; }
 
+/* ======== 2,5D gorunum: yalniz .gorunum-25d sinifi olan ekranda ======== */
+.gorunum-25d .dugme,
+.gorunum-25d .dugme.yesil,
+.gorunum-25d .modal-kutu .dugme,
+.gorunum-25d .modal-kutu .dugme.ikincil {
+  --g25d-dugme-golge: var(--dugme-altin-golge);
+  box-shadow: 0 4px 0 var(--g25d-dugme-golge), 0 8px 12px rgba(0, 0, 0, .32);
+  transform: translateY(0);
+  transition: transform .08s ease, box-shadow .08s ease;
+}
+.gorunum-25d .dugme.yesil,
+.gorunum-25d .modal-kutu .dugme { --g25d-dugme-golge: var(--dugme-yesil-golge); }
+.gorunum-25d .modal-kutu .dugme.ikincil { --g25d-dugme-golge: var(--dugme-altin-golge); }
+.gorunum-25d .dugme:active,
+.gorunum-25d .dugme.yesil:active,
+.gorunum-25d .modal-kutu .dugme:active,
+.gorunum-25d .modal-kutu .dugme.ikincil:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 var(--g25d-dugme-golge), 0 3px 5px rgba(0, 0, 0, .25);
+}
+.gorunum-25d .ikon-dugme,
+.gorunum-25d .kapat {
+  box-shadow: 0 4px 0 var(--dugme-altin-golge), 0 6px 9px rgba(0, 0, 0, .35);
+  transition: transform .08s ease, box-shadow .08s ease;
+}
+.gorunum-25d .ikon-dugme:active,
+.gorunum-25d .kapat:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 var(--dugme-altin-golge), 0 3px 4px rgba(0, 0, 0, .28);
+}
+.gorunum-25d .geri-al-dugme {
+  box-shadow: 0 4px 0 #2e239e, 0 6px 9px rgba(0, 0, 0, .32);
+  transition: transform .08s ease, box-shadow .08s ease;
+}
+.gorunum-25d .geri-al-dugme:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 #2e239e, 0 3px 5px rgba(0, 0, 0, .25);
+}
+.gorunum-25d .skor-panel { box-shadow: 0 4px 0 rgba(0, 0, 0, .52), 0 8px 14px rgba(0, 0, 0, .28); }
+
+/* isim plakasi: tek satir ad + puan, alt kenarda 4px koyu kalinlik */
+.gorunum-25d .plaka {
+  display: inline-flex; align-items: baseline; justify-content: center; gap: 6px; max-width: 100%;
+  padding: 5px 12px 6px; border-radius: 12px; border: 2px solid var(--g25d-plaka-cerceve, #6b4a1a);
+  background: var(--g25d-plaka-zemin, linear-gradient(#fff7df, #f0ddb0));
+  color: var(--g25d-plaka-yazi, #2b1a00); font-size: 1rem; font-weight: 800; line-height: 1.15;
+  white-space: nowrap; text-shadow: none;
+  box-shadow: 0 4px 0 var(--g25d-plaka-kenar, #4a2a00), 0 7px 10px rgba(0, 0, 0, .25);
+  transform: scale(1); transform-origin: 50% 50%;
+  transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+}
+.gorunum-25d .plaka .plaka-ad { overflow: hidden; text-overflow: ellipsis; }
+.gorunum-25d .plaka .plaka-ayrac { opacity: .55; }
+.gorunum-25d .plaka .puan {
+  display: inline-block; min-width: 0; padding: 0; border-radius: 0; background: none;
+  font-size: 1.12em; line-height: 1.1; color: inherit; text-shadow: none; text-align: center;
+}
+.gorunum-25d .oyuncu-kutu.sirada .plaka {
+  border-color: var(--g25d-altin, #ffd54f);
+  box-shadow: 0 4px 0 var(--g25d-plaka-kenar, #4a2a00), 0 0 0 3px rgba(255, 213, 79, .95), 0 0 18px 6px rgba(255, 213, 79, .75);
+  transform: scale(1.04);
+}
+
+/* gomulu birakma alani: kartlarin altinda hafif koyu, ice golgeli, yuvarlak kose */
+.gorunum-25d .yer::before {
+  content: ""; position: absolute; left: 50%; top: 50%;
+  width: calc(var(--kg) * 1.55); height: calc(var(--kg) * 1.7);
+  transform: translate(-50%, -50%); border: 0; border-radius: calc(var(--kg) * .13);
+  background: var(--g25d-gomulu-zemin, rgba(0, 22, 10, .28));
+  box-shadow: var(--g25d-gomulu-golge, inset 0 5px 12px rgba(0, 12, 6, .5), inset 0 -2px 4px rgba(190, 255, 205, .12));
+  z-index: 0;
+}
+.gorunum-25d .yer .kart { z-index: 1; }
+
+/* kart kalinligi: 2px kenar; #fcfaf5 zemin ve iki katmanli golge korunur */
+.gorunum-25d .kart.yuz,
+.gorunum-25d .kart.arka {
+  box-shadow: 0 2px 0 var(--g25d-kart-kalinlik, #c9c0ad), var(--kart-golge);
+}
+.gorunum-25d .kart.yuz { background: var(--kart-zemin, #fcfaf5); }
+.gorunum-25d #elSen.oynanabilir .kart.yuz {
+  box-shadow: 0 2px 0 var(--g25d-kart-kalinlik, #c9c0ad), var(--kart-parlama), var(--kart-golge);
+}
+.gorunum-25d #elSen.oynanabilir .kart.yuz:hover,
+.gorunum-25d #elSen.oynanabilir .kart.yuz:focus-visible {
+  box-shadow: 0 2px 0 var(--g25d-kart-kalinlik, #c9c0ad), var(--kart-parlama), var(--kart-golge-hover);
+}
+

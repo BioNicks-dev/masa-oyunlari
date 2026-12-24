@@ -4,7 +4,7 @@ import { desteRozeti } from './deste.js';
 import { ogretici } from './ogretici.js';
 import { ogrOyunu, SAHNELER } from './ogr_sahne.js';
 import { botSec } from './bot.js';
-import { kartEl, sembolleriKur, avatarSvg } from './kartcizim.js';
+import { kartEl, sembolleriKur } from './kartcizim.js';
 import { ses, muzikAyarla, muzikDuraklat, efektAyarla } from './pisti_ses.js';
 import { kutla } from './kutlama.js';
 import { t as L, l as LL, dilAyarla, sayfayiCevir, botAdi, aktifDil, baslangicDili } from './dil.js';
@@ -22,7 +22,6 @@ const RAKIP_TUR = { kolay: 'ayse', normal: 'mehmet', usta: 'riza' };
 const seviyeAdi = () => (RAKIP_TUR[kayit.ayar.zorluk] ? kayit.ayar.zorluk : 'normal');
 const rakipAd = () => botAdi(seviyeAdi());      // dile göre isim listesi (dil.js BOT_ISIMLERI)
 let izinli = null, ogrAktif = false, ogrOyundan = false, desteR = null, puanOnce = [0, 0];
-const rakipTur = () => RAKIP_TUR[kayit.ayar.zorluk] || 'mehmet';
 const ROZET_KUPA = '<svg class="rozet" viewBox="0 0 24 24"><path d="M7 3h10v2h3v3a4 4 0 0 1-4 4 5 5 0 0 1-3 2.9V17h3v3H8v-3h3v-2.1A5 5 0 0 1 8 12a4 4 0 0 1-4-4V5h3zm-1 4v1a2 2 0 0 0 1 1.7V7zm12 0h-1v2.7A2 2 0 0 0 18 8z"/></svg>';
 const ROZET_YILDIZ = '<svg class="rozet" viewBox="0 0 24 24"><path d="m12 2 2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17l-6.1 3.4 1.5-6.8L2.2 9l6.9-.7z"/></svg>';
 const SES_ACIK = '<svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>';
@@ -191,10 +190,9 @@ function yerCiz(liste, sonKartId = null) { // liste: [{kart, gizli}]
     y.appendChild(el);
   });
 }
-function kutuHtml(tur, ad, seviye, p, alinan, pisti) {
-  return `<div class="av">${avatarSvg(tur)}</div><div class="bilgi"><div class="ad">${ad}${seviye ? ` <em class="sev">${seviye}</em>` : ''}</div>
-    <div class="puan-satir"><span>${L('puanEt')}</span> <b class="puan">${p}</b></div>
-    <div class="alt">${L('kartlarKisa', { a: alinan })} · ${L('pistiKisa', { b: pisti })}</div></div>`;
+function kutuHtml(ad, seviye, p, alinan, pisti) {
+  return `<div class="plaka"><span class="plaka-ad">${ad}</span><span class="plaka-ayrac">•</span><b class="puan">${p}</b></div>
+    <div class="alt">${seviye ? `<em class="sev">${seviye}</em> · ` : ''}${L('kartlarKisa', { a: alinan })} · ${L('pistiKisa', { b: pisti })}</div>`;
 }
 function bilgiCiz() {
   const t = oyun.tur, a = oyun.ayar;
@@ -202,8 +200,8 @@ function bilgiCiz() {
   $('#hedef').textContent = L('hedef', { n: oyun.ayar.hedef });
   const kr = $('#kutuRakip'), ks = $('#kutuSen');
   const c = [canliPuan(t, a, 0), canliPuan(t, a, 1)];
-  kr.innerHTML = kutuHtml(rakipTur(), rakipAd(), ogrAktif ? '' : L('seviye_' + seviyeAdi()), c[1].toplam, c[1].kartSayisi, t.pisti[1]);
-  ks.innerHTML = kutuHtml('sen', L('sen'), '', c[0].toplam, c[0].kartSayisi, t.pisti[0]);
+  kr.innerHTML = kutuHtml(rakipAd(), ogrAktif ? '' : L('seviye_' + seviyeAdi()), c[1].toplam, c[1].kartSayisi, t.pisti[1]);
+  ks.innerHTML = kutuHtml(L('sen'), '', c[0].toplam, c[0].kartSayisi, t.pisti[0]);
   [ks, kr].forEach((k, j) => { const i = j === 0 ? 0 : 1; if (c[i].toplam > puanOnce[i]) { const e = k.querySelector('.puan'); e.classList.add('artti'); } puanOnce[i] = c[i].toplam; });
   // sıra vurgusu
   kr.classList.toggle('sirada', t.sira === 1 && !t.bitti); ks.classList.toggle('sirada', t.sira === 0 && !t.bitti);
@@ -287,7 +285,6 @@ function hizBonusuGoster() {
 }
 async function kartUc(kart, kaynakEl, rot = '0deg') {
   const r0 = kaynakEl.getBoundingClientRect(), h = $('#yer').getBoundingClientRect();
-  const kw = kaynakEl.offsetWidth || r0.width;
   const cx0 = r0.left + r0.width / 2, cy0 = r0.top + r0.height / 2;
   const rot0 = kaynakEl.style.getPropertyValue('--rot') || '0deg';
   const desteEl = $('#deste');
@@ -299,11 +296,10 @@ async function kartUc(kart, kaynakEl, rot = '0deg') {
   const uc = kartEl(kart, 'ucan');
   Object.assign(uc.style, { left: (cx1 - w / 2) + 'px', top: (cy1 - kh / 2) + 'px', width: w + 'px', height: kh + 'px', transformOrigin: '50% 50%' });
   document.body.appendChild(uc);
-  const s0 = kw / w;
   await uc.animate([
-    { transform: `translate(${(cx0 - cx1).toFixed(2)}px,${(cy0 - cy1).toFixed(2)}px) scale(${s0.toFixed(4)}) rotate(${rot0})` },
-    { transform: `translate(0px,0px) scale(1) rotate(${rot})` },
-  ], { duration: 340, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'forwards' }).finished;
+    { transform: `translate(${(cx0 - cx1).toFixed(2)}px,${(cy0 - cy1).toFixed(2)}px) rotate(${rot0})` },
+    { transform: `translate(0px,0px) rotate(${rot})` },
+  ], { duration: 380, easing: 'cubic-bezier(0.34, 1.56, 0.64, 1)', fill: 'forwards' }).finished;
   uc.remove();
 }
 async function topla(alan) {
