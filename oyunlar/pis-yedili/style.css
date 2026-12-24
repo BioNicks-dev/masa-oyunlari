@@ -532,3 +532,15 @@ button { font-family: inherit; font-weight: inherit; cursor: pointer; }
   .deste-rozet-kok .deste-rozet svg { width: 12px; height: 15px; }
   #uygulama.gorunum-25d .sira-serit { font-size: .78rem; line-height: 1.2; min-height: 0; padding: 2px 8px; max-width: 100%; }
 }
+
+/* Geniş dik ve kareye yakın ekran (461 px ve üstü): yan sütun genişler, ad bölünmez, sağ sayaç ekran içinde kalır */
+@media (min-width: 461px) and (max-aspect-ratio: 6/5) {
+  #uygulama.gorunum-25d { --yan: 126px; }
+  #uygulama.gorunum-25d .k-sol .plaka,
+  #uygulama.gorunum-25d .k-sag .plaka { flex-direction: column; align-items: center; justify-content: center; gap: 0; padding: 3px 8px 4px; }
+  #uygulama.gorunum-25d .k-sol .plaka .plaka-ayrac,
+  #uygulama.gorunum-25d .k-sag .plaka .plaka-ayrac { display: none; }
+  #uygulama.gorunum-25d .k-sol .plaka .plaka-ad,
+  #uygulama.gorunum-25d .k-sag .plaka .plaka-ad { overflow-wrap: normal; white-space: nowrap; }
+  #uygulama.gorunum-25d .k-sag .kart-say { left: 0; right: auto; transform: translate(-80%, -15%); }
+}

@@ -130,3 +130,26 @@ test('Pis Yedili 2,5D: atılan kart -4..+4 derece, yaylı easing, boyut sabit, i
   assert.match(css, /(^|\n)\.ucan \{[^}]*transform-origin:\s*50% 50%/);
   assert.match(css, /#uygulama\.gorunum-25d \.el \.kart\.yasal:hover::before,\s*#uygulama\.gorunum-25d \.el \.kart\.yasal:focus-visible::before \{[^}]*top:\s*100%;\s*height:\s*16px/);
 });
+
+test('Pis Yedili 2,5D: geniş dik/kare ekranda (461px+) yan sütun genişler, ad bölünmez, sağ sayaç içeride kalır', () => {
+  const css = oku('pis-yedili/style.css');
+  const blok = css.match(/@media \(min-width: 461px\) and \(max-aspect-ratio: 6\/5\) \{[\s\S]*?\n\}/);
+  assert.ok(blok, 'geniş dik medya kuralı yok');
+  const b = blok[0];
+  assert.match(b, /#uygulama\.gorunum-25d \{ --yan: 126px; \}/);
+  assert.match(b, /\.k-sol \.plaka,\s*#uygulama\.gorunum-25d \.k-sag \.plaka \{ flex-direction: column; align-items: center; justify-content: center; gap: 0; padding: 3px 8px 4px; \}/);
+  assert.match(b, /\.k-sol \.plaka \.plaka-ayrac,\s*#uygulama\.gorunum-25d \.k-sag \.plaka \.plaka-ayrac \{ display: none; \}/);
+  assert.match(b, /\.k-sol \.plaka \.plaka-ad,\s*#uygulama\.gorunum-25d \.k-sag \.plaka \.plaka-ad \{ overflow-wrap: normal; white-space: nowrap; \}/);
+  assert.match(b, /\.k-sag \.kart-say \{ left: 0; right: auto; transform: translate\(-80%, -15%\); \}/);
+});
+
+test('Pis Yedili: araReklam ile istenen her yerleşim ayar dosyasında tanımlı', () => {
+  const main = oku('pis-yedili/js/main.js');
+  const cfg = JSON.parse(oku('pis-yedili/playgama-bridge-config.json'));
+  const kimlikler = cfg.advertisement.interstitial.placements.map((p) => p.id);
+  const cagrilar = [...main.matchAll(/platform\.araReklam\('([a-z0-9_]+)'\)/g)].map((c) => c[1]);
+  assert.ok(cagrilar.length >= 4);
+  assert.equal([...main.matchAll(/platform\.araReklam\(/g)].length, cagrilar.length, 'araReklam yerleşim kimliği olmadan çağrılmış');
+  for (const id of cagrilar) assert.ok(kimlikler.includes(id), 'ayar dosyasında yok: ' + id);
+  assert.ok(kimlikler.includes('game_start'));
+});
