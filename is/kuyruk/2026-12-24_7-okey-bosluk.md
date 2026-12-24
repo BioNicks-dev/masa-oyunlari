@@ -1,5 +1,5 @@
-durum: yapiliyor:oc-51573987770
-deneme: 1
+durum: takildi
+deneme: 2
 oncelik: normal
 uygun: kod
 kaynak: Claude denetimi (24 Ara): Okey 2,5D görünümü (deneme 20dc37f) iyi, üç binme kaldı
