@@ -14,6 +14,8 @@ if { [ -n "$SONUC" ] && grep -q "^durum: bitti" "$F"; } || { [ "$KOD" = 0 ] && [
 fi
 N=$(grep -m1 "^deneme:" "$F" | sed 's/[^0-9]//g'); N=$(( ${N:-0} + 1 )); sed -i "/^deneme:/d" "$F"
 D=bekliyor; [ "$N" -ge 2 ] && D=takildi
+[ "$KOD" = 125 ] && D=takildi   # ayni turda iki kez hareketsiz kaldi: bekletme, denetciye birak
 sed -i "0,/^durum: .*/s//durum: $D\ndeneme: $N/" "$F"
 [ "$KOD" = 124 ] && echo "(deneme $N: 45 dk sure doldu)" >> "$F"
+[ "$KOD" = 125 ] && echo "(deneme $N: ajan iki kez 10 dk hareketsiz kaldi, durduruldu)" >> "$F"
 echo "bitmedi -> $D: $F"
