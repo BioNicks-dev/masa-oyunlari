@@ -99,7 +99,7 @@ export const SOZLUK = {
   },
 };
 
-/** Bot adları: dil -> seviye -> 3 isim (sıra: sağ, karşı, sol; main.js YUZLER ile aynı sıra: normal = erkek, erkek, kadın). Yeni dil eklemek için yalnız buraya bir kol eklenir; bulunamazsa İngilizce. */
+/** Bot adları: dil -> seviye -> 3 isim (sıra: sağ, karşı, sol; normal = erkek, erkek, kadın). Yeni dil eklemek için yalnız buraya bir kol eklenir; bulunamazsa İngilizce. */
 export const BOT_ADLARI = {
   tr: {
     kolay: ['Hatice Hala', 'Ayşe Teyze', 'Cemil Amca'],

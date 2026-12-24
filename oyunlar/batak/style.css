@@ -191,7 +191,7 @@ button { font-family: inherit; font-weight: inherit; cursor: pointer; }
 .yel .kart { box-shadow: 0 1px 3px rgba(0,0,0,.6); }
 
 /* orta üst: koz göstergesi + kalan el rozeti */
-.orta-ust { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 4px 8px; width: 100%; min-height: 50px; flex: none; }
+.orta-ust { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 4px 14px; width: 100%; min-height: 50px; flex: none; }
 .kalan-kap { display: flex; }
 .koz-rozet { position: relative; z-index: 2; display: inline-flex; align-items: center; gap: 8px; padding: 3px 14px 3px 3px; border-radius: 999px; background: rgba(30, 8, 13, .84);
   border: 3px solid var(--altin); box-shadow: 0 0 0 3px rgba(0,0,0,.3), 0 4px 10px rgba(0,0,0,.5); }

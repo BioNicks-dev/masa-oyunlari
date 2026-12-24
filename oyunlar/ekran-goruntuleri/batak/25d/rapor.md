@@ -1,7 +1,9 @@
-# Batak 2,5D denetim raporu
+# Batak 2,5D otomatik denetim
 
-## Sorunlar (4)
-- 1280x720/tr/oyuncu: örtüşme [orta göstergeler]: div#kozRozet.koz-rozet.yeni ↔ div.deste-rozet
-- 1280x720/tr/oyuncu: örtüşme: koz rozet div#kozRozet.koz-rozet.yeni ↔ kalan rozet div.deste-rozet
-- 1280x720/en/oyuncu: örtüşme [orta göstergeler]: div#kozRozet.koz-rozet.yeni ↔ div.deste-rozet
-- 1280x720/en/oyuncu: örtüşme: koz rozet div#kozRozet.koz-rozet.yeni ↔ kalan rozet div.deste-rozet
+Tarih: 2026-12-24T07:53:01.413Z
+Boyutlar: 320x568, 390x844, 640x640, 768x1024, 844x390, 1280x720 · Diller: tr, en
+Durumlar: ana menü, ihale, koz seçimi, oyuncu sırası, masada 4 kart
+
+## Sorun yok
+
+## Konsol hatası yok
