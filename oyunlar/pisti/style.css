@@ -406,3 +406,8 @@ body > .kut-kok { z-index: 10048; }
 @media (orientation: landscape) { .oyuncu { gap: max(70px, calc(var(--kg) * .75)); padding-bottom: max(8px, calc(var(--kg) * .14)); } }
 /* Kart küçülünce deste rozeti yer destesine değmesin: rozet sola kayar */
 @media (max-width: 359px), (max-height: 480px) and (orientation: landscape) { .deste-kutu .deste-rozet { left: auto; right: -4px; transform: translate(0, 50%); } }
+/* Yatay ekranda geri al düğmesi rakibin adına binmesin: sol alt köşe boş */
+@media (orientation: landscape) { #masa .geri-al-dugme { top: auto; right: auto; margin: 0; left: calc(var(--cf, 8px) + 10px); bottom: calc(var(--cf, 8px) + 12px); } }
+/* Dikey ekranda sol üst köşe boş: iki satırlık küçük düğme, rakibin kartlarına binmez */
+@media (orientation: portrait) { #masa .geri-al-dugme { right: auto; margin: 0; left: calc(var(--cf, 8px) + 5px); top: calc(var(--cf, 8px) + 8px); width: min-content; white-space: normal; border-radius: 12px; padding: 4px 5px; font-size: .66rem; } }
+@media (orientation: portrait) and (min-width: 461px) { #masa .geri-al-dugme { top: calc(var(--cf, 8px) + 112px); width: max-content; white-space: nowrap; } }
