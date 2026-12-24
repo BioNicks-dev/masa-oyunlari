@@ -3,11 +3,13 @@
 html, body { margin: 0; height: 100%; overflow: hidden; background: var(--masa-kenar); color: var(--yazi);
   font-family: var(--yazi-tipi); font-weight: var(--yazi-kalinlik); user-select: none; -webkit-user-select: none;
   touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
-#uygulama { position: fixed; inset: 0; overflow: hidden; background: var(--ahsap); --cerceve: clamp(8px, 2.2vmin, 20px); }
+#uygulama { position: fixed; inset: 0; overflow: hidden; background: var(--ahsap); --cerceve: clamp(9px, 2.4vmin, 24px); }
 /* Koyu ahşap çerçeve (#uygulama) ve içinde lacivert çuha (::before) + çuha dokusu (::after) */
 #uygulama::before { content: ""; position: absolute; inset: var(--cerceve); border-radius: 20px; pointer-events: none;
   background: repeating-linear-gradient(45deg, var(--masa-cizgi) 0 1px, transparent 1px 4px), var(--masa-zemin);
-  box-shadow: inset 0 0 0 2px rgba(0,0,0,.55), inset 0 0 70px rgba(0,0,0,.6), 0 0 0 2px #0d0602, 0 0 0 4px rgba(236,176,104,.28), 0 6px 18px rgba(0,0,0,.7); }
+  /* 2,5D: kenar çuhanın üstünde durur; üstten gölge düşer, altta ince ışık; dışta pahlı ahşap ve pirinç şerit */
+  box-shadow: inset 0 0 0 2px rgba(0,0,0,.6), inset 0 14px 22px -6px rgba(0,0,0,.62), inset 12px 0 20px -12px rgba(0,0,0,.6), inset -12px 0 20px -12px rgba(0,0,0,.6), inset 0 -3px 0 rgba(255,255,255,.10), inset 0 0 70px rgba(0,0,0,.45),
+    0 0 0 2px #0d0602, 0 0 0 3.5px rgba(240,184,108,.6), 0 0 0 5px rgba(0,0,0,.45), 0 2px 0 6px rgba(255,205,140,.28); }
 #uygulama::after { content: ""; position: absolute; inset: var(--cerceve); border-radius: 20px; pointer-events: none; opacity: var(--masa-doku-opaklik);
   background-image: var(--masa-doku); mix-blend-mode: multiply; }
 button { font-family: inherit; font-weight: inherit; cursor: pointer; }
@@ -80,6 +82,12 @@ button { font-family: inherit; font-weight: inherit; cursor: pointer; }
 .k-yuz-harf { font: 800 108px var(--yazi-tipi-kart); }
 .k-cerceve { fill: none; stroke: var(--kart-yuz-cerceve); stroke-width: 3; }
 .k-figur { fill: var(--kart-figur-zemin); }
+.f-cerceve { stroke: var(--figur-altin); stroke-width: 4; } .f-cizgi { stroke: var(--figur-cizgi); stroke-width: 2.2; stroke-linejoin: round; }
+.f-kumas { fill: var(--figur-kumas-siyah); } .k-kirmizi .f-kumas { fill: var(--figur-kumas-kirmizi); }
+.f-altin { fill: var(--figur-altin); } .f-ten { fill: var(--figur-ten); } .f-sac { fill: var(--avatar-sac-kahve); } .f-gri { fill: #e4dfd3; } .f-koyu { fill: var(--figur-cizgi); }
+.f-ince, .f-kas { fill: none; stroke: var(--figur-cizgi); stroke-width: 2; stroke-linecap: round; } .f-kas { stroke-width: 3; }
+.f-dudak { fill: none; stroke: #b5473f; stroke-width: 3; stroke-linecap: round; } .f-altin-cizgi { fill: none; stroke: var(--figur-altin); stroke-width: 5; }
+.f-kusak { stroke: var(--figur-altin); stroke-width: 7; }
 .arka-beyaz { fill: var(--kart-arka-cerceve); }
 .arka-zemin { fill: var(--kart-arka); }
 .arka-cizgi { stroke: var(--kart-arka-desen); stroke-opacity: var(--kart-arka-desen-opaklik); stroke-width: 1.6; fill: none; }
@@ -100,9 +108,13 @@ button { font-family: inherit; font-weight: inherit; cursor: pointer; }
 .oyuncu-kutu .metin { display: flex; flex-direction: column; align-items: center; min-width: 0; max-width: 100%; }
 .oyuncu-kutu.sirada .av { box-shadow: 0 0 0 4px rgba(255,213,79,.5), 0 0 14px 4px rgba(255,213,79,.7); }
 .av-arka { fill: var(--avatar-arka-sen); } .av-ayse { fill: var(--avatar-arka-ayse); } .av-mehmet { fill: var(--avatar-arka-mehmet); } .av-riza { fill: var(--avatar-arka-riza); }
-.av-gomlek { fill: var(--avatar-aksesuar); opacity: .85; } .av-cilt { fill: var(--avatar-cilt); }
-.av-sac-koyu { fill: var(--avatar-sac-koyu); } .av-sac-gri { fill: var(--avatar-sac-gri); } .av-sac-kahve { fill: var(--avatar-sac-kahve); }
-.av-aksesuar { fill: var(--avatar-aksesuar); } .av-goz { fill: var(--avatar-goz); }
+.av-abla { fill: var(--avatar-arka-abla); } .av-hoca { fill: var(--avatar-arka-hoca); }
+.av-isik { fill: #fff; opacity: .16; } .av-cilt { fill: var(--avatar-cilt); } .av-ten-golge { fill: var(--avatar-cilt-golge); opacity: .75; }
+.av-kumas { fill: var(--avatar-kumas-sen); } .av-kumas2 { fill: var(--avatar-kumas2-sen); } .av-altin { fill: var(--altin); }
+.av-ayse ~ .av-kumas { fill: var(--avatar-kumas-ayse); } .av-abla ~ .av-kumas { fill: var(--avatar-kumas-abla); } .av-mehmet ~ .av-kumas { fill: var(--avatar-kumas-mehmet); }
+.av-riza ~ .av-kumas { fill: var(--avatar-kumas-riza); } .av-hoca ~ .av-kumas { fill: var(--avatar-kumas-hoca); }
+.av-sac-gri { fill: var(--avatar-sac-gri); } .av-biyik { fill: var(--avatar-biyik-gri); } .av-sac-kahve { fill: var(--avatar-sac-kahve); }
+.av-goz { fill: var(--avatar-goz); } .av-parilti { fill: #fff; } .av-burun { fill: none; stroke: var(--avatar-cilt-golge); stroke-width: 2.2; stroke-linecap: round; }
 .av-agiz { fill: none; stroke: var(--avatar-agiz); stroke-width: 2.6; stroke-linecap: round; }
 .av-yanak { fill: var(--avatar-agiz); opacity: .25; }
 .av-cerceve-g { fill: none; stroke: var(--avatar-goz); stroke-width: 1.8; }
@@ -208,8 +220,8 @@ button { font-family: inherit; font-weight: inherit; cursor: pointer; }
 .tahta { position: relative; width: calc(var(--kt) * 3.1); height: calc(var(--kt) * 3.0); flex: none; }
 /* tahta, ortadaki alana (üst rozetler ve sıra şeridi düşüldükten sonra) sığacak büyüklükte olur */
 @supports (width: 1cqw) { .tahta { --kt: clamp(24px, min(calc((100cqw - 6px) / 3.1), calc((100cqh - var(--rez)) / 3.05)), 120px); } }
-.tahta::before { content: ""; position: absolute; left: 50%; top: 50%; width: calc(var(--kt) * 2.6); height: calc(var(--kt) * 2.6); transform: translate(-50%, -50%); border-radius: 50%;
-  background: radial-gradient(circle, rgba(255,255,255,.12), rgba(255,255,255,0) 70%); border: 2px dashed rgba(255,255,255,.16); }
+.tahta::before { content: ""; position: absolute; left: 50%; top: 50%; width: calc(var(--kt) * 3); height: calc(var(--kt) * 3); transform: translate(-50%, -50%) scaleY(.86); border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,240,200,.16), rgba(255,255,255,0) 70%), var(--masa-motif) center / 100% 100% no-repeat; }
 .slot { position: absolute; left: 50%; top: 50%; width: var(--kt); height: calc(var(--kt) * 1.4); margin-left: calc(var(--kt) * -.5); margin-top: calc(var(--kt) * -.7); }
 .slot[data-o="0"] { transform: translateY(calc(var(--kt) * .78)); }
 .slot[data-o="2"] { transform: translateY(calc(var(--kt) * -.78)); }
@@ -404,6 +416,18 @@ button { font-family: inherit; font-weight: inherit; cursor: pointer; }
   .ip-sayilar { gap: 3px; } .dugme.kucuk { min-height: 38px; padding: 2px 0; font-size: 1rem; letter-spacing: -.5px; }
   .ihale-panel .pas { min-height: 40px; padding: 4px 10px; } .sira-serit { min-height: 26px; padding: 2px 12px; font-size: .95rem; }
 }
+
+/* Köşe karartması yalnız çuhada: ahşap kenar aydınlık kalır */
+#uygulama #masa::after { inset: var(--cerceve); border-radius: 20px; background: radial-gradient(ellipse, transparent 58%, rgba(0, 0, 0, .34) 100%); }
+/* Sıra oyuncudayken elin altında sıcak ışık havuzu */
+.alt-bolge::before { content: ""; position: absolute; inset: -14px 0 -10px; z-index: -1; pointer-events: none; opacity: 0; transition: opacity .35s;
+  background: radial-gradient(ellipse at 50% 70%, rgba(255, 206, 110, .22), rgba(255, 206, 110, .08) 45%, rgba(255, 206, 110, 0) 70%); }
+.alt-bolge:has(.oyuncu-kutu.sirada)::before { opacity: 1; }
+/* Kahvehane masası: çay bardağı (yalnız boş yer olan ekranlarda, süs) */
+#masa::before { content: ""; position: absolute; display: none; width: 46px; aspect-ratio: 64 / 84; left: calc(var(--cerceve) + 12px); bottom: calc(var(--kg) * 1.4 + 52px);
+  background: var(--cay) center / contain no-repeat; pointer-events: none; }
+@media (max-aspect-ratio: 6/10) and (min-height: 780px) and (min-width: 380px) { #masa::before { display: block; } }
+@media (min-aspect-ratio: 6/5) and (min-height: 560px) and (min-width: 1200px) { #masa::before { display: block; width: min(4.2vw, 8vh); left: auto; right: calc(var(--cerceve) + 8px); bottom: calc(var(--cerceve) + 14px); } }
 
 /* El sonu / oyun sonu özeti kısa ekranlara sığsın: taşma yok */
 @media (max-height: 720px) {
