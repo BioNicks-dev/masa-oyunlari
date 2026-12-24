@@ -1,4 +1,4 @@
-durum: takildi
+durum: iptal (yerine 16)
 deneme: 2
 oncelik: yuksek
 uygun: kod
