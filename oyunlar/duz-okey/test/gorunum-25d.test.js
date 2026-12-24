@@ -61,3 +61,12 @@ test('Okey 2,5D: atılan taş -4..+4 derece ve yaylı easing; 101 da plaka ve a�
   assert.match(motor, /class="av-kap"><div class="av">\$\{avatarSvg\(o\.avatar\)\}<\/div>\$\{o\.rozet \|\| ''\}<\/div>/);
   assert.match(motor, /<div class="metin"><div class="ad"><span class="ad-metin">\$\{o\.ad\}<\/span>\$\{dRozet\}<\/div>/);
 });
+
+test('Okey 2,5D alçak masa: tek-sıra sınıfı ve dikey atık sayacı kuralları', () => {
+  const main = oku('/js/main.js');
+  assert.match(main, /const tekSira = yanlama && h < 150 && w > 420;/);
+  assert.match(main, /orta\.classList\.toggle\('tek-sira', tekSira\);/);
+  const css = oku('/style.css');
+  assert.match(css, /#uygulama\.gorunum-25d \.orta\.tek-sira\s*\{/);
+  assert.match(css, /#uygulama\.gorunum-25d \.orta:not\(\.yanlama\) \.atik-yer\.a0 \.atik-say,[\s\S]*?\.atik-yer\.a3 \.atik-say\s*\{[^}]*bottom:\s*-6px/);
+});

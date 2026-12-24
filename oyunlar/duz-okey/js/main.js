@@ -151,7 +151,9 @@ function ortaUyarla() {
   const h = orta.clientHeight, w = orta.clientWidth;
   const yanlama = $('#masa').classList.contains('minik') || w > h * 1.15 || h < 250;   // deste grubu ortada dikey sütun; atıklar iki yanda
   orta.classList.toggle('yanlama', yanlama);
-  let ctw = yanlama ? Math.min((h - 34) / 2.76, (h - 56) / 1.38, (w - 40) / 6, 52) : Math.min((w - 36) / 3.3, (h - 100) / 4.3, 52);
+  const tekSira = yanlama && h < 150 && w > 420;   // alçak masa: atıklar iki yanda yan yana, taşlar okunur boyda kalır
+  orta.classList.toggle('tek-sira', tekSira);
+  let ctw = tekSira ? Math.min((h - 22) / 1.38, (w - 330) / 4 - 12, 46) : yanlama ? Math.min((h - 34) / 2.76, (h - 56) / 1.38, (w - 40) / 6, 52) : Math.min((w - 36) / 3.3, (h - 118) / 4.3, 52);
   ctw = Math.max(14, Math.floor(ctw));
   // yanlama kipinde orta sütun tüm yüksekliği kullanır: deste ve gösterge atık taşlarından büyük olabilir
   const dtw = yanlama ? Math.max(ctw, Math.floor(Math.min((h - 18) / 1.38, 46))) : ctw;
