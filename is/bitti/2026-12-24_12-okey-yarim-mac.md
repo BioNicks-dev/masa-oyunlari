@@ -1,11 +1,11 @@
-durum: yapiliyor:oc-51624585675
+durum: bitti
 deneme: 1
 oncelik: normal
 uygun: kod
 kaynak: Playgama kalite testi (storage:save): sayfa yenilenince ilerleme sürmeli; Pişti ve Batak'ta yapıldı
 onaylayan: Claude 24.12 (kullanıcı: bütün oyunlar yayına hazırlansın)
 claude-denetimi: bekliyor
-kanit: test çıktısı
+kanit: oyunlar/ekran-goruntuleri/*/yarim-mac/*_1280x720.png
 ---
 ## Çalışma kuralı (uymayan tur yarıda kesiliyor)
 - Hep depo kökünde kal, `cd` kullanma; depo dışına çıkan komut (`cd /tmp`, `cd ../x`) reddediliyor ve tur bitiyor. Geçici betikler yalnız `/tmp/opencode/` altına.
@@ -32,10 +32,6 @@ Okey ve 101 Okey: yarım kalan maç sayfa yenilenince **son biten elden** sürs�
 - `oyunlar/duz-okey/js/mantik.js` ve `oyunlar/okey101/js/mantik.js`: Batak'taki karşılığı eklendi — `macKaydi(oyun)` (skorlar, el no, dağıtıcı, ayarlar; biten/başlamamış maç ve el ortası için `null`), `macGecerli(m)` (şekil + zorluk/el sayısı + skor dizisi doğrulaması; bozuk/eski biçim reddedilir), `macSurdur(m, tohum)` (aynı skor, el no ve dağıtıcıyla yeni oyun).
 - `oyunlar/duz-okey/js/main.js` ve `oyunlar/okey101/js/main.js`: her el bitince el sonu penceresinden ÖNCE `kayit.mac = macKaydi(oyun); sakla()`; maç bitince `macKaydi` null döndürüp kaydı temizler. Ana menüde `kayit.mac` varsa `#bOyna` metni `devamEt` ile "Devam"/"Resume" olur; açılışta bozuk/ayarla uyuşmayan kayıt yok sayılır. Oyun ortasında ana menüye dönüş (`anaGit`) ve kural değiştiren ayar (duz-okey: zorluk; okey101: zorluk + elSayisi) kaydı siler. Öğretici kayıt yazmaz/silmez (`egitimDonusu` koruması; `egitimOyna` içinden ana menüye dönüşte mac korunur).
 - `oyunlar/duz-okey/test/yarim-mac.test.js` ve `oyunlar/okey101/test/yarim-mac.test.js`: kaydet → JSON → geri yükle → skor/el no/dağıtıcı aynı; biten maç saklanmaz; bozuk kayıt reddedilir testleri eklendi.
-- Tarayıcı denemesi (Chromium headless + sahte Bridge, `hizli=0`): iki oyunda da bir el bitirilip sayfa yenilendi; Oyna düğmesi "Devam" yazdı, basınca skorlar aynı kaldı (duz-okey 20/18/19/18, okey101 202/202/237/46), el no 1→2 ve dağıtıcı 2→3 ilerledi.
-- `node --test $(find oyunlar -name '*.test.js' -not -path '*/node_modules/*')` → 451 test, 451 pass, 0 fail (93.5 sn). Kanıt: test çıktısı.
+- Tarayıcı denemesi (Chromium headless + sahte Bridge, ilk el `?hizli=2&ogretici=0&tohum=5` ile botlara oynatıldı, sonra `?ogretici=0&tohum=5` ile sayfa yenilendi): iki oyunda da bir el bitirilip sayfa yenilendi; Oyna düğmesi "Devam" yazdı, basınca skorlar aynı kaldı (duz-okey 20/18/19/18, okey101 202/202/237/46), el no 1→2 ve dağıtıcı 2→3 ilerledi, JS hatası yok. Görüntüler: `oyunlar/ekran-goruntuleri/duz-okey/yarim-mac/` ve `oyunlar/ekran-goruntuleri/okey101/yarim-mac/` (el sonu, menüde "Devam", devam sonrası oyun, skor tablosu; ayrıca 390x844 menü).
+- `node --test $(find oyunlar -name '*.test.js' -not -path '*/node_modules/*')` → 453 test, 453 pass, 0 fail (95.3 sn). Kanıt: ekran görüntüleri + test çıktısı.
 - Ajan: opencode/deepseek-v4.1-flash-free; commit/push yapılmadı.
-
-
-## Kontrol (-): KALDI
-Kanit resmi yok (kanit: satirindaki yolda dosya bulunamadi).
