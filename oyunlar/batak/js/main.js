@@ -1,4 +1,4 @@
-import { yeniOyun, elBaslat, yenidenDagit, ihaleVer, ihaleSecenekleri, kozSec, oyna, elBitir, gorunum, yasalKartlar, elSirala, renkSayilari, kalanEl, kesinHepsi, hepsiniAl, RENK_SIRASI, geriAlKaydet, geriAlinabilir, geriAl, geriAlTemizle } from './mantik.js';
+import { yeniOyun, macKaydi, macGecerli, macSurdur, elBaslat, yenidenDagit, ihaleVer, ihaleSecenekleri, kozSec, oyna, elBitir, gorunum, yasalKartlar, elSirala, renkSayilari, kalanEl, kesinHepsi, hepsiniAl, RENK_SIRASI, geriAlKaydet, geriAlinabilir, geriAl, geriAlTemizle } from './mantik.js';
 import { ihaleKarar, kartSec, kozKarar } from './bot.js';
 import { kartEl, sembolleriKur, avatarSvg } from './kartcizim.js';
 import { ses, muzikAyarla, muzikDuraklat, efektAyarla } from './batak_ses.js';
@@ -17,7 +17,7 @@ const bekle = async (ms) => { await new Promise((r) => setTimeout(r, ms * HIZ));
 const ANAHTAR = 'batak.v1';
 const DOKUNMATIK = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
 
-let kayit = { ayar: { zorluk: 'normal', elSayisi: 5, ses: true, muzik: true, kozMaca: false }, istatistik: { oynanan: 0, kazanilan: 0, enIyi: 0 }, ipucu: 0, ogrGoruldu: false };
+let kayit = { ayar: { zorluk: 'normal', elSayisi: 5, ses: true, muzik: true, kozMaca: false }, istatistik: { oynanan: 0, kazanilan: 0, enIyi: 0 }, ipucu: 0, ogrGoruldu: false, mac: null };   // mac: yarım kalan maç (tur aralarında yazılır)
 let oyun = null, oyunId = 0, secimBekleyen = null, ihaleBekleyen = null, kozBekleyen = null, modalKapatFn = null;
 let bekleyenKazanan = null;   // el 4. kart atılınca bellidir ama kartlar kazananın tarafına kayana dek sayaç artmaz
 let ogrDeal = false;          // öğretici açıkken ilk dağıtım sabit, botlar ihalede pas der
@@ -122,7 +122,8 @@ function modalAc(html, kapat) {
 function modalKapat() { $('#modal').hidden = true; modalKapatFn = null; duraklat = false; }
 
 function anaCiz() {
-  const s = kayit.istatistik;
+  const s = kayit.istatistik, o = $('#bOyna');
+  o.dataset.t = kayit.mac ? 'devam' : 'oyna'; o.textContent = t(o.dataset.t);   // yarım kalan maç varsa düğme 'Devam'
   $('#istatistik').textContent = t('istatistik', { a: s.oynanan, b: s.kazanilan, c: s.enIyi });
 }
 function segmentHtml(ad, secenekler) {
@@ -142,6 +143,7 @@ function ayarlarAc() {
   k.querySelectorAll('.segment button').forEach((b) => b.addEventListener('click', () => {
     const a = b.parentElement.dataset.ayar, v = b.dataset.v;
     kayit.ayar[a] = a === 'elSayisi' ? Number(v) : (a === 'ses' || a === 'muzik' || a === 'kozMaca') ? v === 'true' : v;
+    if (['zorluk', 'elSayisi', 'kozMaca'].includes(a) && kayit.mac) { kayit.mac = null; anaCiz(); }   // kural değişti: eski maç sürmez
     efektAyarla(kayit.ayar.ses); muzikAyarla(kayit.ayar.muzik); muzikCiz(); sesCiz(); ses.tikla(); ciz(); sakla();
   }));
   ciz();
@@ -634,7 +636,8 @@ async function oyunBaslat(ogr = false) {
   const goster = ogr || !kayit.ogrGoruldu;   // ilk oyunda öğretici otomatik açılır
   if (!goster) await platform.araReklam('game_start');   // ara reklam: öğreticiden önce değil, masa açılmadan önce
   ogrDeal = goster; ogrIstek = goster; ogrOtomatik = false; ogrTrick = 0;
-  oyun = yeniOyun({ elSayisi: kayit.ayar.elSayisi, kozMaca: goster ? false : !!kayit.ayar.kozMaca }, tp ? Number(tp) : (goster ? 2024 : (Date.now() ^ (Math.random() * 1e9)) >>> 0));
+  const tohum = tp ? Number(tp) : (goster ? 2024 : (Date.now() ^ (Math.random() * 1e9)) >>> 0);
+  oyun = !goster && kayit.mac ? macSurdur(kayit.mac, tohum) : yeniOyun({ elSayisi: kayit.ayar.elSayisi, kozMaca: goster ? false : !!kayit.ayar.kozMaca }, tohum);
   geriAlTemizle(oyun); geriAlHazir = false; geriAlKaydedildi = false; geriAlIsliyor = false;
   bekleyenKazanan = null;
   ekran('masa'); modalKapat(); secimBekleyen = null; ihaleBekleyen = null; kozBekleyen = null;
@@ -643,6 +646,7 @@ async function oyunBaslat(ogr = false) {
     if (!tamam || id !== oyunId) return;
     if (ogrDeal) { ogrDeal = false; oyun.ayar.kozMaca = !!kayit.ayar.kozMaca; }   // öğretici dağıtımı bitti, sonrası normal oyun
     const r = elBitir(oyun);
+    kayit.mac = macKaydi(oyun); if (kayit.mac) sakla();   // son turda kayıt oyunSonuModal'da temizlenip yazılır
     bilgiCiz();
     const ih = oyun.el.ihale;
     buyukYazi(r.tuttu ? t('tuttuYazi') : t('yattiYazi'), r.ihaleci === 0 ? '' : adi(ih.kazanan));
@@ -656,6 +660,7 @@ async function oyunBaslat(ogr = false) {
 }
 
 async function anaGit(reklam) {
+  if (kayit.mac) { kayit.mac = null; sakla(); }   // oyuncu maçı kendisi bıraktı
   oyunId++; secimBekleyen = null; ihaleBekleyen = null; kozBekleyen = null; bekleyenKazanan = null; og.yokEt(); platform.oyuncuSirasi(false);
   geriAlTemizle(oyun); geriAlHazir = false; geriAlKaydedildi = false; geriAlIsliyor = false; geriAlDugmeCiz();
   $('#bHepsiniAc').hidden = true;
@@ -689,6 +694,7 @@ async function basla() {
   platform.yuklemeIlerleme(10);
   const k = await platform.yukle(ANAHTAR);    // 2) tüm kayıt tek storage.get ile okunur
   if (k) kayit = { ...kayit, ...k, ayar: { ...kayit.ayar, ...k.ayar }, istatistik: { ...kayit.istatistik, ...k.istatistik } };
+  if (!macGecerli(kayit.mac)) kayit.mac = null;
   platform.yuklemeIlerleme(30);
   dilAyarla(platform.dil());                  // dil: bridge.platform.language (initialize'dan sonra bir kez)
   sayfayiCevir();
