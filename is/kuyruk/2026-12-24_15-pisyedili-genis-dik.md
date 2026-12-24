@@ -1,4 +1,4 @@
-durum: bekliyor
+durum: yapiliyor:oc-51637384116
 oncelik: yuksek
 uygun: kod
 kaynak: Claude denetimi (24 Ara): 640x640'ta "Mehmet Abi" adı ortadan bölünüyor; 640x640 ve 768x1024'te sağdaki kart sayısı ekran dışına taşıyor; `game_start` reklam yeri ayar dosyasında yok
