@@ -220,8 +220,12 @@ function ucanPuan(oyuncu, n) {
   const yon = oyuncu === 0 ? -1 : 1;
   const bit = () => e.remove();
   if (!e.animate) return setTimeout(bit, 900);
-  e.animate([{ transform: 'translate(-50%, 0) scale(.6)', opacity: 0 }, { transform: `translate(-50%, ${yon * 14}px) scale(1.25)`, opacity: 1, offset: .25 },
-    { transform: `translate(-50%, ${yon * 44}px) scale(1)`, opacity: 0 }], { duration: 1100 * HIZ + 150, easing: 'ease-out', fill: 'forwards' }).finished.then(bit, bit);
+  e.animate([
+    { transform: 'translate(-50%, 0) scale(.55)', opacity: 0 },
+    { transform: `translate(-50%, ${yon * 18}px) scale(1.35)`, opacity: 1, offset: .2 },
+    { transform: `translate(-50%, ${yon * 28}px) scale(1.08)`, opacity: 1, offset: .72 },
+    { transform: `translate(-50%, ${yon * 52}px) scale(1)`, opacity: 0 },
+  ], { duration: 1350 * HIZ + 150, easing: 'ease-out', fill: 'forwards' }).finished.then(bit, bit);
 }
 const MUZIK_ACIK = '<svg viewBox="0 0 24 24"><path d="M9 3v11.3A3.5 3.5 0 1 0 11 17.5V7h7v7.3a3.5 3.5 0 1 0 2 3.2V3z"/></svg>';
 const MUZIK_KAPALI = '<svg viewBox="0 0 24 24"><path d="M9 3v11.3A3.5 3.5 0 1 0 11 17.5V7h2.2l6.6 6.6V3zM3.3 4.7 2 6l19 19 1.3-1.3z"/></svg>';
@@ -327,7 +331,8 @@ async function hamle(oyuncu, kartId, kaynakEl, id, hizli = false) {
     if (olay.pisti) {
       masaSars();
       const valePisti = olay.pistiPuan >= (oyun.ayar.valeValePistiPuan || 20);
-      kutla(valePisti ? 3 : 2, { yazi: L('pisti'), alt: `+${olay.pistiPuan}`, sesCal: () => ses.pisti() });
+      pistiYazisi(L('pisti'), `+${olay.pistiPuan}`);
+      kutla(valePisti ? 3 : 2, { yazi: '', sesCal: () => ses.pisti() });
       await bekle(1000);
     } else {
       ses.al(); if (olay.kart.deger === 11) valeEtiketi();
