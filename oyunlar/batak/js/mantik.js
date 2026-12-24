@@ -11,7 +11,7 @@ export const VARSAYILAN_AYARLAR = {
   hepsiPas: 'zorunlu', // dördü de pas geçerse: 'zorunlu' = ilk konuşan zorunluIhale (4) ile alır; 'yeniden' = eller yeniden dağıtılır
   zorunluIhale: 4,    // herkes pas geçince ilk konuşanın zorunlu ihalesi (gamerules.com: 4)
   enFazlaYenidenDagitim: 2, // üst üste bu kadar yeniden dağıtımdan sonra ilk konuşan zorunlu alır (sonsuz döngü olmasın)
-  sifirElCezasi: true, // hiç el almayan (ihale sahibi dışı) ihale kadar puan kaybeder (doğrulanmalı)
+  sifirElCezasi: true, // hiç el almayan (ihale sahibi dışı) ihale kadar puan kaybeder (kullanıcı doğruladı 20 Ara: "ihaleye girmeyip hiç el alamayan cezalandırılır")
 };
 
 export const OYUNCU_SAYISI = 4;
@@ -242,6 +242,7 @@ export function elBitir(oyun) {
   for (let i = 0; i < 4; i++) oyun.toplam[i] += r.delta[i];
   oyun.gecmis.push(r);
   oyun.elNo++;
+  oyun.el.kapandi = true;   // ekrandaki tur numarası bu andan sonra elNo'yu gösterir
   oyun.dagitici = sonraki(oyun.dagitici);
   if (oyun.elNo >= oyun.ayar.elSayisi) {
     oyun.bitti = true;
@@ -268,4 +269,64 @@ export function gorunum(oyun, o) {
     elKartSayisi: el.eller.map((e) => e.length),
     minIhale: oyun.ayar.minIhale, toplam: oyun.toplam.slice(), dagitici: el.dagitici,
   };
+}
+
+
+/* ---- Geri alma: son oyuncu hamlesinden önceki durumun kopyası ---- */
+function kopyaDeger(v) {
+  if (Array.isArray(v)) return v.map(kopyaDeger);
+  if (v instanceof Set) return new Set([...v].map(kopyaDeger));
+  if (v instanceof Map) return new Map([...v].map(([a, b]) => [kopyaDeger(a), kopyaDeger(b)]));
+  if (v && typeof v === 'object') {
+    const o = {};
+    for (const k of Object.keys(v)) o[k] = kopyaDeger(v[k]);
+    return o;
+  }
+  return v;
+}
+const geriAlGecmis = new WeakMap();
+export function geriAlKaydet(oyun) {
+  if (!oyun || typeof oyun !== 'object') return false;
+  const durum = {
+    oyun: {}, kullanildi: false,
+    rng: oyun.rng && typeof oyun.rng.durum === 'function' ? oyun.rng.durum() : null,
+    botRng: oyun.botRng && typeof oyun.botRng.durum === 'function' ? oyun.botRng.durum() : null,
+  };
+  for (const k of Object.keys(oyun)) durum.oyun[k] = kopyaDeger(oyun[k]);
+  geriAlGecmis.set(oyun, durum);
+  return true;
+}
+export function geriAlinabilir(oyun) {
+  if (!oyun || !geriAlGecmis.has(oyun)) return false;
+  const k = geriAlGecmis.get(oyun);
+  if (k.kullanildi || oyun.bitti) return false;
+  if (oyun.el && oyun.el.bitti) return false;
+  if (oyun.tur && oyun.tur.bitti) return false;
+  return true;
+}
+export function geriAl(oyun, basarili = true) {
+  if (!basarili || !geriAlinabilir(oyun)) return false;
+  const k = geriAlGecmis.get(oyun);
+  for (const a of Object.keys(oyun)) if (!(a in k.oyun)) delete oyun[a];
+  for (const a of Object.keys(k.oyun)) oyun[a] = kopyaDeger(k.oyun[a]);
+  if (k.rng !== null && oyun.rng && typeof oyun.rng.durumYaz === 'function') oyun.rng.durumYaz(k.rng);
+  if (k.botRng !== null && oyun.botRng && typeof oyun.botRng.durumYaz === 'function') oyun.botRng.durumYaz(k.botRng);
+  k.kullanildi = true;
+  return true;
+}
+export function geriAlTemizle(oyun) { if (oyun) geriAlGecmis.delete(oyun); }
+
+/* ---------- Yarım kalan maç: tur aralarında saklanır, sayfa yenilenince kaldığı turdan sürer ---------- */
+export function macKaydi(oyun) {
+  if (oyun.bitti || !oyun.elNo) return null;
+  return { elNo: oyun.elNo, toplam: [...oyun.toplam], dagitici: oyun.dagitici, ayar: { elSayisi: oyun.ayar.elSayisi, kozMaca: !!oyun.ayar.kozMaca } };
+}
+export function macGecerli(m) {
+  return !!m && !!m.ayar && Number.isInteger(m.elNo) && Number.isInteger(m.ayar.elSayisi) && m.elNo > 0 && m.elNo < m.ayar.elSayisi
+    && [0, 1, 2, 3].includes(m.dagitici) && Array.isArray(m.toplam) && m.toplam.length === 4 && m.toplam.every(Number.isFinite);
+}
+export function macSurdur(m, tohum) {
+  const oyun = yeniOyun(m.ayar, tohum);
+  oyun.elNo = m.elNo; oyun.toplam = [...m.toplam]; oyun.dagitici = m.dagitici;
+  return oyun;
 }

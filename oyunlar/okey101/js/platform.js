@@ -21,10 +21,13 @@ try { PARAM = new URLSearchParams(location.search); } catch (e) { /* tarayıcı 
 
 const REKLAM_ISTEK_ZAMAN = 15000;   // reklam hiç yanıt vermezse oyun devam etsin (yalnız emniyet)
 const REKLAM_ACIK_ZAMAN = 180000;   // 'opened' sonrası 'closed' hiç gelmezse emniyet
+const REKLAM_BEKLEME = 60000;       // ödüllü reklam gelmediyse (reklam yok) yeni istek bekleme süresi
 
 const durum = { hazir: false, dil: 'en', ses: true, platformDuraklat: false, reklamAcik: false };
 let oyuncuSirasinda = false;
 let aktif = null;                   // sürmekte olan reklam isteği
+let odulluSon = null;               // son ödüllü istek: 'tamam' | 'erken' (oyuncu kapattı) | 'yok' (reklam gelmedi)
+let odulluYasak = 0;                // reklam yok sonrası bu zamana dek yeni ödüllü istek gönderilmez
 let reklamDinleyici = () => {};     // reklam açılınca true, bitince false (ses/müzik durdurma)
 const duraklatDinleyicileri = [];   // (duraklatildi:boolean) => void
 const sesDinleyicileri = [];        // (sesAcik:boolean) => void
@@ -51,8 +54,12 @@ function reklamAcikYap(v) {
 }
 function reklamBitir(sonuc) {
   const a = aktif; if (!a) return;
-  aktif = null; clearTimeout(a.zaman); clearTimeout(a.acikZaman);
+  aktif = null; clearTimeout(a.zaman); clearTimeout(a.acikZaman); clearTimeout(a.sonZaman);
   reklamAcikYap(false);
+  if (a.tur === 'rewarded') {
+    odulluSon = sonuc ? 'tamam' : (a.acildi ? 'erken' : 'yok');
+    if (!sonuc && !a.acildi) odulluYasak = Date.now() + REKLAM_BEKLEME;
+  }
   a.res(sonuc);
 }
 function reklamDurumu(tur) {
@@ -60,6 +67,7 @@ function reklamDurumu(tur) {
     const a = aktif;
     if (!a || a.tur !== tur) { if (s === 'opened') reklamAcikYap(true); else if (s === 'closed' || s === 'failed') reklamAcikYap(false); return; } // oyunun istemediği (Bridge'in kendi) reklamı da oyunu durdurur
     if (s === 'opened') {
+      a.acildi = true;
       reklamAcikYap(true);
       clearTimeout(a.zaman); a.acikZaman = setTimeout(() => reklamBitir(a.odul), REKLAM_ACIK_ZAMAN);
     } else if (s === 'rewarded') {
@@ -71,8 +79,10 @@ function reklamDurumu(tur) {
 }
 function reklamIste(tur, yerlesim) {
   if (!B || aktif || oyuncuSirasinda) return Promise.resolve(false);
+  if (tur === 'rewarded' && Date.now() < odulluYasak) return Promise.resolve(false);
   return new Promise((res) => {
-    const a = { tur, res, odul: false, zaman: null, acikZaman: null, sonZaman: null };
+    const a = { tur, res, odul: false, acildi: false, zaman: null, acikZaman: null, sonZaman: null };
+    if (tur === 'rewarded') odulluSon = null;
     aktif = a;
     a.zaman = setTimeout(() => reklamBitir(false), REKLAM_ISTEK_ZAMAN);
     try {
@@ -169,6 +179,10 @@ export const platform = {
     if (!platform.odulluDestek) return false;
     return reklamIste('rewarded', yerlesim);
   },
+  /** Son ödüllü isteğin sonucu: 'tamam' | 'erken' (oyuncu kapattı) | 'yok' (reklam gelmedi) | null. */
+  odulluSonuc() { return odulluSon; },
+  /** Reklam yok sonrası kalan bekleme (ms); 0 = ödüllü istek yeniden çağrılabilir. */
+  odulluBeklemeKaldi() { return Math.max(0, odulluYasak - Date.now()); },
 
   /** Tüm anahtarları tek bridge.storage.get çağrısıyla okur: { anahtar: değer | null }. */
   async yukleHepsi(anahtarlar) {

@@ -1,4 +1,11 @@
 /* 101 Okey'e özgü biçimler (ortak olanlar okey-ortak.css içinde). Tema: BORDO çuha, KOYU ahşap ıstaka. */
+@font-face { font-family: 'Lilita One'; font-style: normal; font-display: swap; src: url(font/LilitaOne-Regular.woff2) format('woff2'); }
+.baslik { line-height: 0; background: none; color: inherit; -webkit-text-stroke: 0; filter: none; letter-spacing: 0; }
+.baslik-logo { display: block; width: min(66vw, 300px); height: auto; }
+@media (orientation: landscape) { #ana .baslik-logo { width: min(38vw, 60vh, 360px); } }
+@media (max-height: 460px) { .baslik-logo { width: min(42vw, 34vh, 240px); } }
+@media (max-height: 420px) and (max-aspect-ratio: 6/5) { #ana .baslik-logo { width: min(48vw, 40vh, 180px); } }
+
 :root {
   --masa-kenar: #2a060f;
   --masa-zemin: radial-gradient(ellipse at 50% 45%, #8d1f36 0%, #741a2e 38%, #531020 70%, #30060f 100%);
@@ -22,8 +29,10 @@
   --avatar-cerceve: #f4d27a;
   --konfeti-1: #f4d27a; --konfeti-2: #ff7a8f; --konfeti-3: #ffffff; --konfeti-4: #c9a0ff;
 }
-.oyun-rozet { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; border-radius: 50%; min-width: 34px; width: 34px; height: 34px; padding: 0; line-height: 1; font-weight: 900; font-size: .95rem; letter-spacing: 0; box-shadow: 0 2px 0 rgba(43, 18, 3, .4); }
-.oyun-rozet.buyuk { min-width: 54px; width: 54px; height: 54px; padding: 0; line-height: 1; font-size: 1.3rem; margin-top: 6px; }
+.oyun-rozet { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; border-radius: 50%; min-width: 34px; width: 34px; height: 34px; padding: 0; line-height: 1; font-family: 'Lilita One', 'Rubik', sans-serif; font-weight: 400; font-size: .95rem; letter-spacing: .02em; box-shadow: 0 2px 0 rgba(43, 18, 3, .4); }
+.oyun-rozet.buyuk { min-width: 54px; width: 54px; height: 54px; padding: 0; line-height: 1; font-size: 1.3rem; margin-top: 6px; justify-self: center; }
+.atik-bolge.alinamaz { pointer-events: auto; cursor: not-allowed; animation: none; opacity: .46; filter: grayscale(.35); }
+.atik-bolge.alinamaz .tas { opacity: .75; }
 .ipucu { outline: 3px solid #7cf08a; outline-offset: 3px; border-radius: 8px; }
 .kazanan-dizi { --mw: 20px; display: flex; flex-wrap: wrap; gap: 6px 8px; justify-content: center; padding: 6px; background: var(--per-zemin); border-radius: 12px; }
 .kd-grup { display: flex; gap: 1px; }
