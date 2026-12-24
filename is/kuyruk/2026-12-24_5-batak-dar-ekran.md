@@ -1,4 +1,4 @@
-durum: bekliyor
+durum: yapiliyor:oc-51548099206
 oncelik: normal
 uygun: kod
 kaynak: Claude denetimi (24 Ara): Batak 2,5D görünümü kabul, telefonda iki kusur kaldı
