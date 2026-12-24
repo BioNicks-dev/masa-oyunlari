@@ -1,4 +1,4 @@
-durum: bekliyor
+durum: yapiliyor:oc-51621480084
 oncelik: normal
 uygun: kod
 kaynak: Playgama kalite testi (storage:save): sayfa yenilenince ilerleme sürmeli; Pişti ve Batak'ta yapıldı
