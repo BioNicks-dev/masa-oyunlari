@@ -1,4 +1,4 @@
-durum: yapiliyor:oc-51651494462
+durum: bitti
 deneme: 1
 oncelik: yuksek
 uygun: kod
@@ -39,3 +39,11 @@ Değişiklik tarayıcıda denendi (640x640, 768x1024, 480x800, 600x560; hata yok
 - 5 oyunun tüm testleri geçiyor.
 - Görüntüler `oyunlar/ekran-goruntuleri/pis-yedili/genis-dik/`: 640x640 ve 768x1024, Türkçe ve İngilizce, oyuncu sırası.
 (deneme 1: 45 dk sure doldu)
+
+## Sonuç
+- `oyunlar/pis-yedili/style.css` sonuna istenen `@media (min-width: 461px) and (max-aspect-ratio: 6/5)` kuralı aynen eklendi: yan sütun `--yan: 126px`, yan plakalar dikey ve ortalanmış, ayraç gizli, ad `nowrap` (bölünmez), sağ sayacı aynalanıp ekran içinde kaldı (`translate(-80%, -15%)`).
+- `oyunlar/pis-yedili/playgama-bridge-config.json`: `interstitial.placements` listesinde `game_start` var (öteki 4 oyundaki gibi).
+- `oyunlar/pis-yedili/test/gorunum-25d.test.js`: geniş dik medya kuralının varlığını ve `araReklam('...')` ile istenen her yerleşimin ayar dosyasında bulunduğunu denetleyen 2 test eklendi.
+- Testler: `node --test $(find oyunlar -name '*.test.js' -not -path '*/node_modules/*')` → 455 pass, 0 fail.
+- Görüntüler: `oyunlar/ekran-goruntuleri/pis-yedili/genis-dik/` altında 4 PNG — `oyuncu_sirasi_{640x640,768x1024}_{tr,en}.png`; Playwright ile 640x640 ve 768x1024, TR/EN, oyuncu sırasında alındı (konsol/sayfa hatası yok, ad bölünmüyor, sağ kart sayacı ekran içinde).
+- Ajan: opencode/deepseek-v4.1-flash-free; commit/push yapılmadı.
