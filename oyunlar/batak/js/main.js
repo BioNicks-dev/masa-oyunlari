@@ -22,7 +22,7 @@ let oyun = null, oyunId = 0, secimBekleyen = null, ihaleBekleyen = null, kozBekl
 let bekleyenKazanan = null;   // el 4. kart atılınca bellidir ama kartlar kazananın tarafına kayana dek sayaç artmaz
 let ogrDeal = false;          // öğretici açıkken ilk dağıtım sabit, botlar ihalede pas der
 let kalanRozet = null;
-let geriAlHazir = false, geriAlKaydedildi = false, geriAlIsliyor = false;
+let geriAlHazir = false, geriAlKaydedildi = false, geriAlIsliyor = false, geriAlBeklemeZaman = null;
 const KALAN_EL_SIMGE = '<svg viewBox="0 0 28 28" width="22" height="22" aria-hidden="true" focusable="false"><rect x="3" y="3" width="22" height="22" rx="5" fill="#1a6fb0" stroke="#fff" stroke-width="1.6"/><path d="M8 14.5 l4 4 8-9" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 let ogrIstek = false, ogrElAlindi = null;   // öğretici: ilk dağıtımda başlat; ilk el alınınca kazananın indeksi
 let ogrOtomatik = false, ogrTrick = 0;     // öğreticide ilk kartı oyuncu oynar, sonra 2. el alınana dek otomatik oynanır
@@ -40,11 +40,15 @@ function geriAlDugmeCiz() {
   const el = oyun && oyun.el;
   const goster = !!platform.odulluDestek && !ogrDeal && !oyun?.bitti && !!el && !el.bitti && el.evre === 'oyun' && el.sira === 0
     && geriAlHazir && geriAlinabilir(oyun) && $('#modal').hidden;
-  b.hidden = !goster; b.disabled = geriAlIsliyor;
+  b.hidden = !goster; b.disabled = geriAlIsliyor || platform.odulluBeklemeKaldi() > 0;
   b.textContent = t('geriAlDugme');
 }
+function geriAlBeklemeKur(ms) {
+  if (geriAlBeklemeZaman) clearTimeout(geriAlBeklemeZaman);
+  geriAlBeklemeZaman = setTimeout(() => { geriAlBeklemeZaman = null; geriAlDugmeCiz(); }, ms);
+}
 async function geriAlTikla() {
-  if (geriAlIsliyor || !geriAlHazir || !oyun || !geriAlinabilir(oyun)) return;
+  if (geriAlIsliyor || platform.odulluBeklemeKaldi() > 0 || !geriAlHazir || !oyun || !geriAlinabilir(oyun)) return;
   const id = oyunId;
   geriAlIsliyor = true; geriAlDugmeCiz();
   platform.oyuncuSirasi(false);   // oyuncunun başlattığı ödüllü reklam; sıra koruması reklamı engellemesin
@@ -58,6 +62,9 @@ async function geriAlTikla() {
       const n = oyun.el.eller[0].length, kesin = kesinHepsi(gorunum(oyun, 0), 0);
       b.textContent = t('hepsiniAc', { n }); b.hidden = !kesin;
     }
+  } else if (!ok && platform.odulluSonuc() === 'yok') {
+    reklamYokGoster();
+    geriAlBeklemeKur(platform.odulluBeklemeKaldi());
   }
   if (id === oyunId) platform.oyuncuSirasi(true);   // geri alma sonrası oyuncu hâlâ kart seçiyor
   geriAlIsliyor = false; geriAlDugmeCiz();
@@ -219,7 +226,20 @@ function sayacZipla(i) {
 }
 function sesCiz() { $('#bSes').innerHTML = kayit.ayar.ses ? SES_ACIK : SES_KAPALI; $('#bSes').classList.toggle('kapali', !kayit.ayar.ses); }
 function muzikCiz() { $('#bMuzik').innerHTML = kayit.ayar.muzik ? MUZIK_ACIK : MUZIK_KAPALI; $('#bMuzik').classList.toggle('kapali', !kayit.ayar.muzik); }
-function seritYaz(m) { $('#siraSerit').textContent = m || ''; }
+let reklamYokZaman = 0, reklamYokBekleyen = '';
+function seritYaz(m) {
+  if (Date.now() < reklamYokZaman) { reklamYokBekleyen = m || ''; return; }
+  $('#siraSerit').textContent = m || '';
+}
+function reklamYokGoster() {
+  reklamYokZaman = Date.now() + 2500; reklamYokBekleyen = '';
+  $('#siraSerit').textContent = t('reklamYok');
+  setTimeout(() => {
+    if (Date.now() < reklamYokZaman) return;
+    if ($('#siraSerit').textContent !== t('reklamYok')) return;
+    $('#siraSerit').textContent = reklamYokBekleyen; reklamYokBekleyen = '';
+  }, 2500);
+}
 
 /** Eldeki kartların üst üste binme miktarını ekran genişliğine göre ayarlar (tek sıra yelpaze). */
 function elSigdir() {

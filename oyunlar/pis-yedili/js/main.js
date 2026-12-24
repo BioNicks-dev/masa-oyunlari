@@ -20,7 +20,7 @@ const DOKUNMATIK = typeof matchMedia === 'function' && matchMedia('(pointer: coa
 let kayit = { ayar: { zorluk: 'normal', hedef: 100, ses: true, muzik: true, kartIpucu: true }, istatistik: { oynanan: 0, kazanilan: 0, enIyi: 0 }, ipucu: 0 };
 let oyun = null, oyunId = 0, secimBekleyen = null, modalKapatFn = null, desteR = null;
 let ogrIzin = null, ogrBitisFn = null;   // öğretici: oynanabilir kart kısıtı, bitince çözülen söz
-let geriAlHazir = false, geriAlKaydedildi = false, geriAlIsliyor = false;
+let geriAlHazir = false, geriAlKaydedildi = false, geriAlIsliyor = false, geriAlBeklemeZaman = null;
 
 /* Koltuklar (masanın kenarları): 0 sen (alt), 1 sol, 2 üst, 3 sağ. Yön: 0 -> 1 -> 2 -> 3 ekranda saat yönü. */
 const KOLTUK = [{ tur: 'sen' }, { tur: 'mehmet' }, { tur: 'ayse' }, { tur: 'riza' }];
@@ -43,11 +43,15 @@ function geriAlDugmeCiz() {
   const el = oyun && oyun.el;
   const goster = !!platform.odulluDestek && !ogr.aktif && !oyun?.bitti && !!el && !el.bitti && el.sira === 0
     && geriAlHazir && geriAlinabilir(oyun) && $('#modal').hidden;
-  b.hidden = !goster; b.disabled = geriAlIsliyor;
+  b.hidden = !goster; b.disabled = geriAlIsliyor || platform.odulluBeklemeKaldi() > 0;
   b.textContent = t('geriAlDugme');
 }
+function geriAlBeklemeKur(ms) {
+  if (geriAlBeklemeZaman) clearTimeout(geriAlBeklemeZaman);
+  geriAlBeklemeZaman = setTimeout(() => { geriAlBeklemeZaman = null; geriAlDugmeCiz(); }, ms);
+}
 async function geriAlTikla() {
-  if (geriAlIsliyor || !geriAlHazir || !oyun || !geriAlinabilir(oyun)) return;
+  if (geriAlIsliyor || platform.odulluBeklemeKaldi() > 0 || !geriAlHazir || !oyun || !geriAlinabilir(oyun)) return;
   const id = oyunId;
   geriAlIsliyor = true; geriAlDugmeCiz();
   platform.oyuncuSirasi(false);   // oyuncunun başlattığı ödüllü reklam; sıra koruması reklamı engellemesin
@@ -63,6 +67,10 @@ async function geriAlTikla() {
     hepsiniCiz(); bilgiCiz();
   } else if (id === oyunId) {
     platform.oyuncuSirasi(true);
+    if (!ok && platform.odulluSonuc() === 'yok') {
+      reklamYokGoster();
+      geriAlBeklemeKur(platform.odulluBeklemeKaldi());
+    }
   }
   geriAlIsliyor = false; geriAlDugmeCiz();
 }
@@ -204,7 +212,20 @@ function bilgiCiz() {
 }
 function sesCiz() { $('#bSes').innerHTML = kayit.ayar.ses ? SES_ACIK : SES_KAPALI; $('#bSes').classList.toggle('kapali', !kayit.ayar.ses); }
 function muzikCiz() { $('#bMuzik').innerHTML = kayit.ayar.muzik ? MUZIK_ACIK : MUZIK_KAPALI; $('#bMuzik').classList.toggle('kapali', !kayit.ayar.muzik); }
-function seritYaz(m) { $('#siraSerit').textContent = m || ''; }
+let reklamYokZaman = 0, reklamYokBekleyen = '';
+function seritYaz(m) {
+  if (Date.now() < reklamYokZaman) { reklamYokBekleyen = m || ''; return; }
+  $('#siraSerit').textContent = m || '';
+}
+function reklamYokGoster() {
+  reklamYokZaman = Date.now() + 2500; reklamYokBekleyen = '';
+  $('#siraSerit').textContent = t('reklamYok');
+  setTimeout(() => {
+    if (Date.now() < reklamYokZaman) return;
+    if ($('#siraSerit').textContent !== t('reklamYok')) return;
+    $('#siraSerit').textContent = reklamYokBekleyen; reklamYokBekleyen = '';
+  }, 2500);
+}
 const eylem = () => (DOKUNMATIK ? t('dokun') : t('tikla'));
 
 function elCiz(yeni = false) {
@@ -516,10 +537,17 @@ async function elSonuModal(r, sonOyun) {
       <p class="not" ${sonOyun || !platform.odulluDestek ? 'hidden' : ''}>${t('reklamNot')}</p>`, bitir);
     kutu.querySelector('#bDevam').onclick = bitir;
     const odul = kutu.querySelector('#bOdul');
+    const not = kutu.querySelector('.not');
+    const kalan = platform.odulluBeklemeKaldi();
+    if (kalan > 0) { odul.disabled = true; setTimeout(() => { if (odul.isConnected) odul.disabled = false; }, kalan); }
     odul.onclick = async () => {
       odul.disabled = true;
       if (await platform.odulluReklam()) { kayit.ipucu += 3; sakla(); odul.textContent = t('odulAlindi'); bilgiCiz(); }
-      else odul.disabled = false;
+      else if (platform.odulluSonuc() === 'yok') {
+        reklamYokGoster();
+        if (not) not.textContent = t('reklamYok');
+        setTimeout(() => { if (odul.isConnected) odul.disabled = false; }, platform.odulluBeklemeKaldi());
+      } else odul.disabled = false;
     };
   });
 }

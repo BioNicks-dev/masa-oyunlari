@@ -20,7 +20,7 @@ let kayit = { ayar: { zorluk: 'normal', ses: true, muzik: true, hizliDagitim: fa
 let oyun = null, oyunId = 0, bekleyen = null, secili = null, ist = yeniIstaka(11, 2), duraklatildi = false, ipucuTas = null, ipucuKaynak = null, ipucuGost = false;
 let rackUI = null, rozet = null, dagitiliyor = false, og = null, egitimde = false;
 let parlayanYuva = null, parlayanZaman = null;
-let geriAlHazir = false, geriAlKaydedildi = false, geriAlIsliyor = false;
+let geriAlHazir = false, geriAlKaydedildi = false, geriAlIsliyor = false, geriAlBeklemeZaman = null;
 const OW = { ust: 20, yan: 22, altUst: 200, altYan: 200 };
 const KISILER = { kolay: 'ayse', normal: 'mehmet', usta: 'riza' };
 const SIRA_KISI = ['ayse', 'mehmet', 'riza'];
@@ -32,12 +32,16 @@ function geriAlDugmeCiz() {
   const e = oyun && oyun.el;
   const goster = !HIZLI && !!platform.odulluDestek && !egitimde && !oyun?.bitti && !!e && !e.bitti
     && e.sira === 0 && e.asama === 'cek' && geriAlHazir && geriAlinabilir(oyun) && $('#modal').hidden;
-  b.hidden = !goster; b.disabled = geriAlIsliyor;
+  b.hidden = !goster; b.disabled = geriAlIsliyor || platform.odulluBeklemeKaldi() > 0;
   b.textContent = t('geriAlDugme');
   $('#masa')?.classList.toggle('geri-acik', goster);
 }
+function geriAlBeklemeKur(ms) {
+  if (geriAlBeklemeZaman) clearTimeout(geriAlBeklemeZaman);
+  geriAlBeklemeZaman = setTimeout(() => { geriAlBeklemeZaman = null; geriAlDugmeCiz(); }, ms);
+}
 async function geriAlTikla() {
-  if (geriAlIsliyor || !geriAlHazir || !oyun || !geriAlinabilir(oyun)) return;
+  if (geriAlIsliyor || platform.odulluBeklemeKaldi() > 0 || !geriAlHazir || !oyun || !geriAlinabilir(oyun)) return;
   const id = oyunId;
   geriAlIsliyor = true; geriAlDugmeCiz();
   platform.oyuncuSirasi(false);   // oyuncunun başlattığı ödüllü reklam; sıra koruması reklamı engellemesin
@@ -51,6 +55,10 @@ async function geriAlTikla() {
     if (r) r(null);
   } else if (id === oyunId) {
     platform.oyuncuSirasi(true);
+    if (!ok && platform.odulluSonuc() === 'yok') {
+      reklamYokGoster();
+      geriAlBeklemeKur(platform.odulluBeklemeKaldi());
+    }
   }
   geriAlIsliyor = false; geriAlDugmeCiz();
 }
@@ -216,9 +224,23 @@ function dugmeDurumu() {
   $('#atikBolge').classList.toggle('hazir', atabilir && secili !== null);
   ['#bRenk', '#bSayi', '#bPer', '#bCift'].forEach((s) => { $(s).disabled = !(oyun && oyun.el) || dagitiliyor; });
 }
-let seritAnahtar = null;
+let seritAnahtar = null, reklamYokZaman = 0, reklamYokBekleyen = null;
 function seritYenile() { if (seritAnahtar) $('#siraSerit').textContent = t(seritAnahtar[0], ...seritAnahtar.slice(1)); }
-function seritK(...a) { seritAnahtar = a.length ? a : null; $('#siraSerit').textContent = a.length ? t(a[0], ...a.slice(1)) : ''; }
+function seritK(...a) {
+  if (Date.now() < reklamYokZaman) { reklamYokBekleyen = a; return; }
+  seritAnahtar = a.length ? a : null;
+  $('#siraSerit').textContent = a.length ? t(a[0], ...a.slice(1)) : '';
+}
+function reklamYokGoster() {
+  reklamYokZaman = Date.now() + 2500; reklamYokBekleyen = null;
+  seritAnahtar = ['reklamYok']; $('#siraSerit').textContent = t('reklamYok');
+  setTimeout(() => {
+    if (Date.now() < reklamYokZaman) return;
+    if ($('#siraSerit').textContent !== t('reklamYok')) return;
+    if (reklamYokBekleyen) { const a = reklamYokBekleyen; reklamYokBekleyen = null; seritK(...a); }
+    else { seritAnahtar = null; $('#siraSerit').textContent = ''; }
+  }, 2500);
+}
 
 /* ---------- Animasyon ---------- */
 const ucur = (id, kaynak, hedef, ms) => (HIZLI ? Promise.resolve() : MS.ucur(id, kaynak, hedef, ms, oyun.el.okey));
@@ -400,11 +422,18 @@ async function elSonuModal() {
   const bekle2 = new Promise((x) => { res = x; });
   const kutu = modalAc(`${IKON.yildiz}<h2>${t('elBitti')}</h2>${dizi}${maddeler}
     <button class="dugme" id="bDevam" disabled>${sonOyun ? t('sonuc') : t('devam')}</button>
-    <button class="dugme ikincil" id="bOdul" ${sonOyun || !platform.odulluDestek ? 'hidden' : ''}>${t('reklamIzle')}</button>`, devam);
-  const d = kutu.querySelector('#bDevam'), odul = kutu.querySelector('#bOdul');
+    <button class="dugme ikincil" id="bOdul" ${sonOyun || !platform.odulluDestek ? 'hidden' : ''}>${t('reklamIzle')}</button>
+    <p class="not" id="bOdulNot" hidden></p>`, devam);
+  const d = kutu.querySelector('#bDevam'), odul = kutu.querySelector('#bOdul'), not = kutu.querySelector('#bOdulNot');
+  const kalan = platform.odulluBeklemeKaldi();
+  if (kalan > 0) { odul.disabled = true; setTimeout(() => { if (odul.isConnected) odul.disabled = false; }, kalan); }
   odul.onclick = async () => {
     odul.disabled = true;
-    if (await platform.odulluReklam()) { kayit.ipucu += 3; sakla(); odul.textContent = t('reklamOdul'); bilgiCiz(); } else odul.disabled = false;
+    if (await platform.odulluReklam()) { kayit.ipucu += 3; sakla(); odul.textContent = t('reklamOdul'); bilgiCiz(); }
+    else if (platform.odulluSonuc() === 'yok') {
+      reklamYokGoster(); not.hidden = false; not.textContent = t('reklamYok');
+      setTimeout(() => { if (odul.isConnected) odul.disabled = false; }, platform.odulluBeklemeKaldi());
+    } else odul.disabled = false;
   };
   d.onclick = devam;
   if (OTO_MODAL) { devam(); return; }

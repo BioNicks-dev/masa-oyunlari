@@ -17,7 +17,7 @@ const HIZ = Number(new URLSearchParams(location.search).get('hiz')) || 1; // tes
 
 let kayit = { ayar: { zorluk: 'normal', hedef: 101, ses: true, muzik: true }, istatistik: { oynanan: 0, kazanilan: 0, pisti: 0 }, ipucu: 0, mac: null };   // mac: yarım kalan maç (eller arasında yazılır)
 let oyun = null, oyunId = 0, secimBekleyen = null;
-let geriAlHazir = false, geriAlKaydedildi = false, geriAlIsliyor = false;
+let geriAlHazir = false, geriAlKaydedildi = false, geriAlIsliyor = false, geriAlBeklemeZaman = null;
 const RAKIP_TUR = { kolay: 'ayse', normal: 'mehmet', usta: 'riza' };
 const seviyeAdi = () => (RAKIP_TUR[kayit.ayar.zorluk] ? kayit.ayar.zorluk : 'normal');
 const rakipAd = () => botAdi(seviyeAdi());      // dile göre isim listesi (dil.js BOT_ISIMLERI)
@@ -34,11 +34,15 @@ function geriAlDugmeCiz() {
   const tur = oyun && oyun.tur;
   const goster = !!platform.odulluDestek && !ogrAktif && !oyun?.bitti && !!tur && !tur.bitti && tur.sira === 0
     && geriAlHazir && geriAlinabilir(oyun) && $('#modal').hidden;
-  b.hidden = !goster; b.disabled = geriAlIsliyor;
+  b.hidden = !goster; b.disabled = geriAlIsliyor || platform.odulluBeklemeKaldi() > 0;
   b.textContent = L('geriAlDugme');
 }
+function geriAlBeklemeKur(ms) {
+  if (geriAlBeklemeZaman) clearTimeout(geriAlBeklemeZaman);
+  geriAlBeklemeZaman = setTimeout(() => { geriAlBeklemeZaman = null; geriAlDugmeCiz(); }, ms);
+}
 async function geriAlTikla() {
-  if (geriAlIsliyor || !geriAlHazir || !oyun || !geriAlinabilir(oyun)) return;
+  if (geriAlIsliyor || platform.odulluBeklemeKaldi() > 0 || !geriAlHazir || !oyun || !geriAlinabilir(oyun)) return;
   const id = oyunId;
   geriAlIsliyor = true; geriAlDugmeCiz();
   platform.oyuncuSirasi(false);   // oyuncunun başlattığı ödüllü reklam; sıra koruması reklamı engellemesin
@@ -48,6 +52,9 @@ async function geriAlTikla() {
     geriAlHazir = false; geriAlKaydedildi = false;
     hepsiniCiz(); seritYaz(L('sira'));
     document.querySelectorAll('.ipucu').forEach((e) => e.classList.remove('ipucu'));
+  } else if (!ok && platform.odulluSonuc() === 'yok') {
+    reklamYokGoster();
+    geriAlBeklemeKur(platform.odulluBeklemeKaldi());
   }
   if (id === oyunId) platform.oyuncuSirasi(true);   // geri alma sonrası oyuncu hâlâ kart seçiyor
   geriAlIsliyor = false; geriAlDugmeCiz();
@@ -230,7 +237,20 @@ function ucanPuan(oyuncu, n) {
 const MUZIK_ACIK = '<svg viewBox="0 0 24 24"><path d="M9 3v11.3A3.5 3.5 0 1 0 11 17.5V7h7v7.3a3.5 3.5 0 1 0 2 3.2V3z"/></svg>';
 const MUZIK_KAPALI = '<svg viewBox="0 0 24 24"><path d="M9 3v11.3A3.5 3.5 0 1 0 11 17.5V7h2.2l6.6 6.6V3zM3.3 4.7 2 6l19 19 1.3-1.3z"/></svg>';
 function muzikCiz() { $('#bMuzik').innerHTML = kayit.ayar.muzik ? MUZIK_ACIK : MUZIK_KAPALI; $('#bMuzik').classList.toggle('kapali', !kayit.ayar.muzik); }
-function seritYaz(m) { $('#siraSerit').textContent = m || ''; }
+let reklamYokZaman = 0, reklamYokBekleyen = '';
+function seritYaz(m) {
+  if (Date.now() < reklamYokZaman) { reklamYokBekleyen = m || ''; return; }
+  $('#siraSerit').textContent = m || '';
+}
+function reklamYokGoster() {
+  reklamYokZaman = Date.now() + 2500; reklamYokBekleyen = '';
+  $('#siraSerit').textContent = L('reklamYok');
+  setTimeout(() => {
+    if (Date.now() < reklamYokZaman) return;
+    if ($('#siraSerit').textContent !== L('reklamYok')) return;
+    $('#siraSerit').textContent = reklamYokBekleyen; reklamYokBekleyen = '';
+  }, 2500);
+}
 function hepsiniCiz(yeni = false) {
   const t = oyun.tur;
   elleriCiz(yeni); desteCiz(); bilgiCiz();
