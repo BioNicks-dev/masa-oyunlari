@@ -1,4 +1,4 @@
-durum: bekliyor-antigravity
+durum: iptal
 oncelik: gece
 uygun: gorsel
 ---
@@ -20,3 +20,5 @@ Batak 3. tur kullanıcı notları (16 Ara 21:43 ET). Yalnız `oyunlar/batak/` ve
 4. El alınınca çalan ses: bkz. `2026-12-17_ortak-ses-r3tur.md` (bu iş ses dosyası seçmez).
 
 ## Sonuç
+
+İptal (Claude, 24 Ara; kullanıcı eski "3. tur" görsel işlerinin temizlenmesini istedi): Batak'ın görünümü 24 Ara'da değişti (PR #2), yeni 2,5D görünüm de gelecek. Kontrol yapılmadı; yeni görünümün kendi kontrolü olacak.
