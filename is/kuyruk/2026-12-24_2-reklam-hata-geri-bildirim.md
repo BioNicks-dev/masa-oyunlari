@@ -1,4 +1,4 @@
-durum: bekliyor
+durum: yapiliyor:oc-51515468233
 oncelik: normal
 uygun: kod
 kaynak: kullanıcı planı (23 Ara 23:50 ET): "17 kez başarısız olan ödüllü reklam hatasının sebebi bulunup düzeltilecek"
