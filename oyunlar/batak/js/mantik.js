@@ -315,3 +315,18 @@ export function geriAl(oyun, basarili = true) {
   return true;
 }
 export function geriAlTemizle(oyun) { if (oyun) geriAlGecmis.delete(oyun); }
+
+/* ---------- Yarım kalan maç: tur aralarında saklanır, sayfa yenilenince kaldığı turdan sürer ---------- */
+export function macKaydi(oyun) {
+  if (oyun.bitti || !oyun.elNo) return null;
+  return { elNo: oyun.elNo, toplam: [...oyun.toplam], dagitici: oyun.dagitici, ayar: { elSayisi: oyun.ayar.elSayisi, kozMaca: !!oyun.ayar.kozMaca } };
+}
+export function macGecerli(m) {
+  return !!m && !!m.ayar && Number.isInteger(m.elNo) && Number.isInteger(m.ayar.elSayisi) && m.elNo > 0 && m.elNo < m.ayar.elSayisi
+    && [0, 1, 2, 3].includes(m.dagitici) && Array.isArray(m.toplam) && m.toplam.length === 4 && m.toplam.every(Number.isFinite);
+}
+export function macSurdur(m, tohum) {
+  const oyun = yeniOyun(m.ayar, tohum);
+  oyun.elNo = m.elNo; oyun.toplam = [...m.toplam]; oyun.dagitici = m.dagitici;
+  return oyun;
+}

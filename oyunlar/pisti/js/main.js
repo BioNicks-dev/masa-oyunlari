@@ -1,4 +1,4 @@
-import { yeniOyun, turBaslat, oyna, turuBitir, gorunum, canliPuan, olayPuani, puanKart, geriAlKaydet, geriAlinabilir, geriAl, geriAlTemizle } from './mantik.js';
+import { yeniOyun, macKaydi, macGecerli, macSurdur, turBaslat, oyna, turuBitir, gorunum, canliPuan, olayPuani, puanKart, geriAlKaydet, geriAlinabilir, geriAl, geriAlTemizle } from './mantik.js';
 import { dusmeAcisi } from './motor/kart.js';
 import { desteRozeti } from './deste.js';
 import { ogretici } from './ogretici.js';
@@ -15,7 +15,7 @@ const bekle = async (ms) => { await new Promise((r) => setTimeout(r, ms * HIZ));
 const ANAHTAR = 'pisti.v1';
 const HIZ = Number(new URLSearchParams(location.search).get('hiz')) || 1; // test: ?hiz=0.2 bekleme/animasyonu hızlandırır
 
-let kayit = { ayar: { zorluk: 'normal', hedef: 101, ses: true, muzik: true }, istatistik: { oynanan: 0, kazanilan: 0, pisti: 0 }, ipucu: 0 };
+let kayit = { ayar: { zorluk: 'normal', hedef: 101, ses: true, muzik: true }, istatistik: { oynanan: 0, kazanilan: 0, pisti: 0 }, ipucu: 0, mac: null };   // mac: yarım kalan maç (eller arasında yazılır)
 let oyun = null, oyunId = 0, secimBekleyen = null;
 let geriAlHazir = false, geriAlKaydedildi = false, geriAlIsliyor = false;
 const RAKIP_TUR = { kolay: 'ayse', normal: 'mehmet', usta: 'riza' };
@@ -68,7 +68,8 @@ function modalAc(html, kapatFn) { // her pencerede kapatma düğmesi
 function modalKapat() { $('#modal').hidden = true; }
 
 function anaCiz() {
-  const s = kayit.istatistik;
+  const s = kayit.istatistik, o = $('#bOyna');
+  o.dataset.t = kayit.mac ? 'devam' : 'oyna'; o.textContent = L(o.dataset.t);   // yarım kalan maç varsa düğme 'Devam'
   $('#istatistik').textContent = L('istatistik', { a: s.oynanan, b: s.kazanilan, c: s.pisti });
 }
 function ayarCiz() {
@@ -89,6 +90,7 @@ function ayarBagla() {
       kayit.ayar.dil = dilAyarla(v); ses.tikla(); dilUygula(); sakla(); ayarCiz(); return;
     }
     kayit.ayar[k] = k === 'hedef' ? Number(v) : k === 'ses' || k === 'muzik' ? v === 'true' : v;
+    if ((k === 'zorluk' || k === 'hedef') && kayit.mac) { kayit.mac = null; anaCiz(); }   // kural değişti: eski maç sürmez
     efektAyarla(kayit.ayar.ses); muzikAyarla(kayit.ayar.muzik); muzikCiz(); ses.tikla(); ayarCiz(); sakla();
   }));
 }
@@ -448,7 +450,8 @@ async function oyunBaslat(ogrAtla = false) {
   $('#yer').classList.remove('ogr-hedef-yer'); $('#elSen').classList.remove('ogr-tanit');
   $('#masa').classList.remove('sicak-seri', 'table-shake');
   const tp = new URLSearchParams(location.search).get('tohum'); // hata ayıklama: ?tohum=123
-  oyun = yeniOyun({ hedef: kayit.ayar.hedef }, tp ? Number(tp) : (Date.now() ^ (Math.random() * 1e9)) >>> 0);
+  const tohum = tp ? Number(tp) : (Date.now() ^ (Math.random() * 1e9)) >>> 0;
+  oyun = kayit.mac ? macSurdur(kayit.mac, tohum) : yeniOyun({ hedef: kayit.ayar.hedef }, tohum);
   geriAlTemizle(oyun); geriAlHazir = false; geriAlKaydedildi = false; geriAlIsliyor = false;
   ekran('masa'); modalKapat();
   while (!oyun.bitti && id === oyunId) {
@@ -456,7 +459,7 @@ async function oyunBaslat(ogrAtla = false) {
     if (id !== oyunId) return;
     geriAlTemizle(oyun); geriAlHazir = false; geriAlKaydedildi = false; geriAlDugmeCiz();
     const r = turuBitir(oyun);
-    kayit.istatistik.pisti += r[0].pisti; sakla();
+    kayit.istatistik.pisti += r[0].pisti; kayit.mac = macKaydi(oyun); sakla();
     bilgiCiz();
     await turSonuModal(r, oyun.bitti);
     if (id !== oyunId) return;
@@ -465,6 +468,7 @@ async function oyunBaslat(ogrAtla = false) {
 }
 
 async function anaGit(reklam) {
+  if (kayit.mac && !ogrAktif) { kayit.mac = null; sakla(); }   // oyuncu maçı kendisi bıraktı (öğreticiden çıkmak maçı silmez)
   oyunId++; secimBekleyen = null; platform.oyuncuSirasi(false); ogrAktif = false; izinli = null; og.yokEt(); modalKapat();
   geriAlTemizle(oyun); geriAlHazir = false; geriAlKaydedildi = false; geriAlIsliyor = false; geriAlDugmeCiz();
   $('#yer').classList.remove('ogr-hedef-yer'); $('#elSen').classList.remove('ogr-tanit');
@@ -538,6 +542,7 @@ async function basla() {
   platform.yuklemeIlerleme(10);
   const k = await platform.yukle(ANAHTAR);    // 2) tüm kayıt tek storage.get ile okunur
   if (k) kayit = { ...kayit, ...k, ayar: { ...kayit.ayar, ...k.ayar }, istatistik: { ...kayit.istatistik, ...k.istatistik } };
+  if (!macGecerli(kayit.mac)) kayit.mac = null;
   platform.yuklemeIlerleme(30);
   dilAyarla(baslangicDili(kayit.ayar.dil, platform.dil())); sayfayiCevir();  // dil: kayıtlı seçim > bridge.platform.language
   sembolleriKur();
