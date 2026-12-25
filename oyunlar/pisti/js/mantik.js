@@ -28,6 +28,7 @@ export function yeniOyun(ayar = {}, tohum = Date.now()) {
     botRng: seedliRng(tohum + 7919),
     toplam: [0, 0], turNo: 0, dagitici: 1, // 0 = insan, 1 = bilgisayar
     tur: null, bitti: false, kazanan: null,
+    pistiStreak: 0, turnStartTime: null, speedBonus: 0,
   };
 }
 
@@ -87,6 +88,11 @@ export function oyna(oyun, oyuncu, kartId) {
     t.yer = []; t.yerGizli.clear(); t.sonAlan = oyuncu;
   } else {
     t.yer.push(kart);
+  }
+  if (oyuncu === 0) {
+    oyun.pistiStreak = olay.pisti ? (oyun.pistiStreak || 0) + 1 : 0;
+  } else if (olay.pisti) {
+    oyun.pistiStreak = 0;
   }
   t.sira = 1 - oyuncu;
 
@@ -166,4 +172,64 @@ export function canliPuan(t, a, oyuncu) {
 /** Bir hamlenin (olay) canlı puana kattığı: alınan kartların puanı + pişti puanı. */
 export function olayPuani(olay, a) {
   return (olay.alinan || []).reduce((s, c) => s + puanKart(c, a), 0) + (olay.pistiPuan || 0);
+}
+
+
+/* ---- Geri alma: son oyuncu hamlesinden önceki durumun kopyası ---- */
+function kopyaDeger(v) {
+  if (Array.isArray(v)) return v.map(kopyaDeger);
+  if (v instanceof Set) return new Set([...v].map(kopyaDeger));
+  if (v instanceof Map) return new Map([...v].map(([a, b]) => [kopyaDeger(a), kopyaDeger(b)]));
+  if (v && typeof v === 'object') {
+    const o = {};
+    for (const k of Object.keys(v)) o[k] = kopyaDeger(v[k]);
+    return o;
+  }
+  return v;
+}
+const geriAlGecmis = new WeakMap();
+export function geriAlKaydet(oyun) {
+  if (!oyun || typeof oyun !== 'object') return false;
+  const durum = {
+    oyun: {}, kullanildi: false,
+    rng: oyun.rng && typeof oyun.rng.durum === 'function' ? oyun.rng.durum() : null,
+    botRng: oyun.botRng && typeof oyun.botRng.durum === 'function' ? oyun.botRng.durum() : null,
+  };
+  for (const k of Object.keys(oyun)) durum.oyun[k] = kopyaDeger(oyun[k]);
+  geriAlGecmis.set(oyun, durum);
+  return true;
+}
+export function geriAlinabilir(oyun) {
+  if (!oyun || !geriAlGecmis.has(oyun)) return false;
+  const k = geriAlGecmis.get(oyun);
+  if (k.kullanildi || oyun.bitti) return false;
+  if (oyun.el && oyun.el.bitti) return false;
+  if (oyun.tur && oyun.tur.bitti) return false;
+  return true;
+}
+export function geriAl(oyun, basarili = true) {
+  if (!basarili || !geriAlinabilir(oyun)) return false;
+  const k = geriAlGecmis.get(oyun);
+  for (const a of Object.keys(oyun)) if (!(a in k.oyun)) delete oyun[a];
+  for (const a of Object.keys(k.oyun)) oyun[a] = kopyaDeger(k.oyun[a]);
+  if (k.rng !== null && oyun.rng && typeof oyun.rng.durumYaz === 'function') oyun.rng.durumYaz(k.rng);
+  if (k.botRng !== null && oyun.botRng && typeof oyun.botRng.durumYaz === 'function') oyun.botRng.durumYaz(k.botRng);
+  k.kullanildi = true;
+  return true;
+}
+export function geriAlTemizle(oyun) { if (oyun) geriAlGecmis.delete(oyun); }
+
+/* ---------- Yarım kalan maç: eller arasında saklanır, sayfa yenilenince aynı puandan sürer ---------- */
+export function macKaydi(oyun) {
+  if (oyun.bitti || !oyun.turNo) return null;
+  return { turNo: oyun.turNo, toplam: [...oyun.toplam], dagitici: oyun.dagitici, hedef: oyun.ayar.hedef };
+}
+export function macGecerli(m) {
+  return !!m && Number.isInteger(m.turNo) && m.turNo > 0 && [0, 1].includes(m.dagitici) && [51, 101, 151].includes(m.hedef)
+    && Array.isArray(m.toplam) && m.toplam.length === 2 && m.toplam.every(Number.isFinite);
+}
+export function macSurdur(m, tohum) {
+  const oyun = yeniOyun({ hedef: m.hedef }, tohum);
+  oyun.turNo = m.turNo; oyun.toplam = [...m.toplam]; oyun.dagitici = m.dagitici;
+  return oyun;
 }
