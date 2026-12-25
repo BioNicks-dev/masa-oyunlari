@@ -1,4 +1,4 @@
-durum: bekliyor
+durum: yapiliyor:oc-51690363622
 oncelik: yuksek
 uygun: kod
 kaynak: Playgama kalite testi, okey-1.0.2: dik telefonda masa kısalınca (390x760) alttaki atık taşı "Indicator" yazısının ilk harfini örtüyor (18 px)
