@@ -62,6 +62,11 @@ test('Okey 2,5D: atılan taş -4..+4 derece ve yaylı easing; 101 da plaka ve a�
   assert.match(motor, /<div class="metin"><div class="ad"><span class="ad-metin">\$\{o\.ad\}<\/span>\$\{dRozet\}<\/div>/);
 });
 
+test('Okey 2,5D: gösterge yazısı için dikey atık taş boyu (h - 122) / 5.52', () => {
+  const main = oku('/js/main.js');
+  assert.match(main, /\(h - 122\) \/ 5\.52/);
+});
+
 test('Okey 2,5D alçak masa: tek-sıra sınıfı ve dikey atık sayacı kuralları', () => {
   const main = oku('/js/main.js');
   assert.match(main, /const tekSira = yanlama && h < 150 && w > 420;/);

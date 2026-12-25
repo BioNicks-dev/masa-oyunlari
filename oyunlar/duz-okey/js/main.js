@@ -153,7 +153,7 @@ function ortaUyarla() {
   orta.classList.toggle('yanlama', yanlama);
   const tekSira = yanlama && h < 150 && w > 420;   // alçak masa: atıklar iki yanda yan yana, taşlar okunur boyda kalır
   orta.classList.toggle('tek-sira', tekSira);
-  let ctw = tekSira ? Math.min((h - 22) / 1.38, (w - 330) / 4 - 12, 46) : yanlama ? Math.min((h - 34) / 2.76, (h - 56) / 1.38, (w - 40) / 6, 52) : Math.min((w - 36) / 3.3, (h - 118) / 4.3, 52);
+  let ctw = tekSira ? Math.min((h - 22) / 1.38, (w - 330) / 4 - 12, 46) : yanlama ? Math.min((h - 34) / 2.76, (h - 56) / 1.38, (w - 40) / 6, 52) : Math.min((w - 36) / 3.3, (h - 122) / 5.52, 52);
   ctw = Math.max(14, Math.floor(ctw));
   // yanlama kipinde orta sütun tüm yüksekliği kullanır: deste ve gösterge atık taşlarından büyük olabilir
   const dtw = yanlama ? Math.max(ctw, Math.floor(Math.min((h - 18) / 1.38, 46))) : ctw;
