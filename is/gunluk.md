@@ -43,3 +43,4 @@
 - 2026-12-24: Pis Yedili geniş dik ekran — 461px+ kareye yakın ekranda yan sütun genişler, plakada ad bölünmez, sağ kart sayacı ekran içinde; `game_start` ara reklam yeri ayar dosyasında; tüm testler 455/455; kanıt: oyunlar/ekran-goruntuleri/pis-yedili/genis-dik/.
 2026-12-24 kod PR: dal oc/51651494462 (PR'i Claude acar) | # pass 455 # fail 0 
 2026-12-24 kod PR: dal oc/51686726784 (PR'i Claude acar) | # pass 456 # fail 0 
+2026-12-25 kod PR: dal oc/51690363622 (PR'i Claude acar) | # pass 457 # fail 0 
