@@ -1,4 +1,4 @@
-durum: yapiliyor:oc-51702866736
+durum: bitti
 oncelik: yuksek
 uygun: kod
 kaynak: Antigravity 101 oyun testi (PR #21, 25 Ara): yatay telefonda "Open 59/101" yazısı ve ikinci per sırası kesiliyor, öğreticinin 3. ve 5. adımı yanlış yeri kapatıyor, sıra şeridi kısa, skor tablosunda "You" bölünüyor.
@@ -77,3 +77,21 @@ Yalnız `oyunlar/okey101/js/egitim.js`, `oyunlar/okey101/js/main.js`, `oyunlar/o
 - Fark üç dosyada aynen var, tüm testler geçiyor.
 - 844x390 (İngilizce) ve 390x844 görüntüleri `oyunlar/ekran-goruntuleri/okey101/oyun-testi-sonra/` altında.
 - "Sonuç" bölümü yazıldı, `durum: bitti`.
+
+## Sonuç
+- Hedefteki fark üç dosyaya aynen uygulandı: `oyunlar/okey101/js/egitim.js` (`cek` ve `bitir` adımlarına `kacin`, `cek` için `yerlesim: 'alt'`, hedef `#desteRozet`), `oyunlar/okey101/js/main.js` (`meldBoyutla` yatay telefonda `yan-dugme` sıkı ölçüleri), `oyunlar/okey101/style.css` (8 kural dosya sonuna eklendi).
+- `node --test $(find oyunlar -name '*.test.js' -not -path '*/node_modules/*')` → 457 test, 457 pass, 0 fail (84.7 sn).
+- Kanıt görüntüleri `oyunlar/ekran-goruntuleri/okey101/oyun-testi-sonra/`: `oyun_844x390_en.png` (iki sıra per, `Open 71/101` tam, sıra şeridi tam), `skor_844x390_en.png` (`You` bölünmeden), `ogretici_3_844x390_en.png` ve `ogretici_5_844x390_en.png` (3. ve 5. adım balonu hedefi/şeridi kapatmıyor), `oyun_390x844.png` ve `skor_390x844.png`. Ayrıca `ogretici_1_844x390_en.png`.
+- Ajan: opencode/deepseek-v4.1-flash-free; commit/push yapılmadı.
+
+
+## Kontrol (gemini-4-hydrogen): GECTI
+- egitim.js cek adimi: #deste ve #desteRozet hedef, #pile3 ve #siraSerit kacinma: tamam — ogretici_3_844x390_en.png'de sari vurgu deste ve Tiles: 18 rozetinde; ipucu kutusu #pile3 ve #siraSerit ile cakismiyor
+- egitim.js bitir adimi: #siraSerit kacinma ve ust yerlesim: tamam — ogretici_5_844x390_en.png'de Step 5/5 kutusu ustte konumlanmis ve 'Now discard a tile' seridini kapatmiyor
+- yan-dugme modunda acik per boyutlandirma (meldBoyutla, .acik-perler, .per-grup): tamam — oyun_844x390_en.png'de masadaki 6 per ince padding/alt cizgi ve dar bosluklarla tek siraya sigmis
+- .acik-perler { overflow-y: auto; }: gorulmuyor — Ekran goruntulerinde dikey kaydirma gerektirecek kadar cok per satiri yok
+- yan-dugme modunda #bAc { font-size: 14px; padding: 2px; }: tamam — ogretici_5 ve oyun_844x390_en.png'de 'Open 0/101' ve 'Open 71/101' dugmesi kucuk puntoyla tek satira sigmis
+- yan-dugme modunda #ipucuSay { margin-top: 3px; }: tamam — Yatay gorunumlerde sag ustteki ampul uzerindeki '3' rozeti dikeye (oyun_390x844) gore biraz daha asagida duruyor
+- .sira-serit { max-width: 100%; }: tamam — oyun_390x844.png ve yatay ekranlarda sira seridi tam genislikte duzgun gorunuyor
+- .skor-tablo th { word-break: normal; }: tamam — skor_390x844.png'de 'Ace Walter', 'Uncle Joe', 'Grandma Rose' basliklari kelime ortasindan bolunmeden satir atliyor
+- .skor-tablo td:first-child { white-space: nowrap; }: tamam — skor_390x844.png ve skor_844x390_en.png'de 'Total' hucre yazisi tek satirda
