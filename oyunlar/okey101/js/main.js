@@ -173,13 +173,14 @@ function ortaUyarla() {
 /** Masadaki perlerin mini taş boyu: panele sığacak en büyük boy. */
 function meldBoyutla() {
   const p = $('#acikPerler'); if (!p || !oyun || !oyun.el) return;
-  const W = p.clientWidth - 12, H = p.clientHeight - 12;
+  const siki = $('#masa').classList.contains('yan-dugme');   // yatay telefon: dar boşluklarla iki sıra sığar
+  const W = p.clientWidth - 12, H = p.clientHeight - (siki ? 2 : 12);
   const sayilar = oyun.el.masa.map((m) => m.siralama.length);
   let secilen = 12;
   for (let mw = 30; mw >= 12; mw -= 1) {
-    const gh = mw * 1.38 + 10, gap = 8; let satir = 1, x = 0;
+    const gh = mw * 1.38 + (siki ? 4 : 10), gap = 8; let satir = 1, x = 0;
     for (const n of sayilar) { const gw = n * (mw + 1) + 8; if (x > 0 && x + gw > W) { satir++; x = 0; } x += gw + gap; }
-    if (satir * (gh + 6) <= H || !sayilar.length) { secilen = mw; break; }
+    if (satir * (gh + (siki ? 2 : 6)) <= H || !sayilar.length) { secilen = mw; break; }
   }
   p.style.setProperty('--mw', secilen + 'px');
 }

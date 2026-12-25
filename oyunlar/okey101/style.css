@@ -267,3 +267,11 @@
 #uygulama.gorunum-25d #masa.yan-dugme .dugme-sira .kucuk-dugme { min-height: 30px; padding: 2px 6px; }
 #uygulama.gorunum-25d #masa.yan-dugme .deste-rozet-yer .deste-rozet { font-size: 14px; min-height: 30px; padding: 2px 8px 2px 6px; gap: 4px; }
 #uygulama.gorunum-25d #masa.yan-dugme .deste-rozet-yer .deste-rozet svg { width: 18px; height: 21px; }
+#uygulama.gorunum-25d #masa.yan-dugme #bAc { font-size: 14px; padding: 2px; }
+#uygulama.gorunum-25d #masa.yan-dugme .acik-perler { gap: 2px 8px; padding: 1px 6px; }
+#uygulama.gorunum-25d .acik-perler { overflow-y: auto; }
+#uygulama.gorunum-25d #masa.yan-dugme #ipucuSay { margin-top: 3px; }
+#uygulama.gorunum-25d #masa.yan-dugme .per-grup { padding: 1px 3px; border-bottom-width: 2px; }
+#uygulama.gorunum-25d .sira-serit { max-width: 100%; }
+#uygulama.gorunum-25d .skor-tablo th { word-break: normal; }
+#uygulama.gorunum-25d .skor-tablo td:first-child { white-space: nowrap; }

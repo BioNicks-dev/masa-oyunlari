@@ -54,7 +54,7 @@ export const SOZLUK = {
 export const ADIMLAR = [
   { id: 'istaka', metin: 'istaka', hedef: '#istaka', bekle: 'devam' },
   { id: 'gosterge', metin: 'gosterge', hedef: '#gostergeBuyuk', bekle: 'devam' },
-  { id: 'cek', metin: 'cek', hedef: ['#deste', '#pile3'], bekle: { olay: 'cekti' }, yerlesim: 'ust' },
+  { id: 'cek', metin: 'cek', hedef: ['#deste', '#desteRozet'], kacin: ['#pile3', '#siraSerit'], bekle: { olay: 'cekti' }, yerlesim: 'alt' },
   { id: 'at', metin: 'at', hedef: ['#atikBolge', '#bAt'], bekle: 'devam', yerlesim: 'ust' },
-  { id: 'bitir', metin: 'bitir', hedef: ['#istaka', '#bAc', '#bPer'], bekle: { olay: 'acildi' }, yerlesim: 'ust' },
+  { id: 'bitir', metin: 'bitir', hedef: ['#istaka', '#bAc', '#bPer'], kacin: '#siraSerit', bekle: { olay: 'acildi' }, yerlesim: 'ust' },
 ];
