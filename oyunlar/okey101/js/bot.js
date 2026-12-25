@@ -1,8 +1,8 @@
 // 101 Okey bilgisayar oyuncusu: kolay / normal / usta. Yalnız kendi eli + herkesin gördüğü bilgiyi kullanır.
 import { eldeger, gruplaEn } from './motor/degerlendir.js';
 import { jokerMi, kimlik } from './motor/tas.js';
-import { enIyiAcis, ciftSec, perGenislet, SEC_101 } from './motor/per.js';
-import { isleAdaylari, atisCezasi, onceki, sonraki, ayniTur } from './mantik.js';
+import { enIyiAcis, ciftSec, perCoz, perGenislet, SEC_101 } from './motor/per.js';
+import { isleAdaylari, atisCezasi, onceki, sonraki, ayniTur, atikKullanilabilir, enIyiAcisKosullu, ciftAcisKosullu } from './mantik.js';
 
 export const SEVIYELER = ['kolay', 'normal', 'usta'];
 const ids = (perler) => perler.map((p) => p.siralama.map((x) => x.id));
@@ -17,21 +17,15 @@ function tekil(idler, okey) {
 }
 const cikar = (l, id) => { const c = l.slice(); c.splice(c.indexOf(id), 1); return c; };
 
-/** Önceki oyuncunun son atığı bu bota yarar mı (alınırsa hemen kullanılabilir mi)? */
-function atikKullanilir(o, p, u, sv) {
-  const e = o.el, el = e.eller[p], okey = e.okey;
-  if (e.acilan[p]) {
-    // işlenebilir mi? (geçici: eline ekleyip bakmaya gerek yok; masaya doğrudan denenir)
-    return e.masa.some((m) => m.tur !== 'cift' && perGenislet(m, u, okey, SEC_101));
+function yeniPerAdayi(el, okey, u) {
+  if (el.length < 4) return null;
+  const kabul = (id) => ayniTur(id, u, okey);
+  const n = el.length;
+  for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) for (let k = j + 1; k < n; k++) {
+    const trio = [el[i], el[j], el[k]];
+    if (trio.some(kabul) && perCoz(trio, okey, SEC_101)) return [trio];
   }
-  const h = [...el, u];
-  const a = enIyiAcis(h, okey, SEC_101);
-  if (a.puan >= o.ayar.acisPuani && ids(a.perler).flat().includes(u)) return true;
-  if (sv !== 'kolay') {
-    const c = ciftSec(h, okey);
-    if (c.cift.length >= 6 && c.cift.flat().includes(u)) return true;
-  }
-  return false;
+  return null;
 }
 
 export function botCek(o, p, sv = 'normal', rng = Math.random) {
@@ -39,26 +33,27 @@ export function botCek(o, p, sv = 'normal', rng = Math.random) {
   if (u === null) return 'deste';
   if (e.deste.length === 0) return 'atik';
   if (sv === 'kolay' && rng() < 0.45) return 'deste';
-  return atikKullanilir(o, p, u, sv) ? 'atik' : 'deste';
+  return atikKullanilabilir(o, p, u) ? 'atik' : 'deste';
 }
 
 /** El açma kararı: {tur:'per'|'cift', perler:[[id..]..]} ya da null */
 export function botAc(o, p, sv = 'normal', rng = Math.random) {
-  const e = o.el, el = e.eller[p], okey = e.okey;
+  const e = o.el, el = e.eller[p], okey = e.okey, u = e.alinanAtik;
   if (e.acilan[p]) return null;
-  const a = enIyiAcis(el, okey, SEC_101);
-  const atikTamam = (kul) => e.alinanAtik === null || kul.some((x) => ayniTur(x, e.alinanAtik, e.okey));
-  if (a.puan >= o.ayar.acisPuani) {
-    const perler = ids(a.perler);
-    if (atikTamam(perler.flat()) && !(sv === 'kolay' && e.alinanAtik === null && rng() < 0.3)) return { tur: 'per', perler };
+  if (u !== null) {
+    const kabul = (id) => ayniTur(id, u, okey);
+    const a = enIyiAcisKosullu(el, okey, kabul, SEC_101);
+    if (a.puan >= o.ayar.acisPuani) return { tur: 'per', perler: ids(a.perler) };
+    const c = ciftAcisKosullu(el, okey, kabul, o.ayar.ciftMin);
+    if (c) return { tur: 'cift', perler: c };
+    return null;
   }
+  const a = enIyiAcis(el, okey, SEC_101);
+  if (a.puan >= o.ayar.acisPuani && !(sv === 'kolay' && rng() < 0.3)) return { tur: 'per', perler: ids(a.perler) };
   if (sv !== 'kolay') {
     const c = ciftSec(el, okey);
     const esik = sv === 'usta' ? (e.deste.length <= 8 ? 5 : 6) : 6;
-    if (c.cift.length >= Math.max(esik, o.ayar.ciftMin) && c.cift.length * 2 < el.length) {
-      const perler = c.cift.map((x) => x.slice());
-      if (atikTamam(perler.flat())) return { tur: 'cift', perler };
-    }
+    if (c.cift.length >= Math.max(esik, o.ayar.ciftMin) && c.cift.length * 2 < el.length) return { tur: 'cift', perler: c.cift.map((x) => x.slice()) };
   }
   return null;
 }
@@ -67,30 +62,28 @@ export function botAc(o, p, sv = 'normal', rng = Math.random) {
 export function botKoy(o, p, sv = 'normal', rng = Math.random) {
   const e = o.el, el = e.eller[p];
   if (!e.acilan[p] || e.aciciTur[p] !== 'per' || el.length <= 3) return null;
-  if (sv === 'kolay' && e.alinanAtik === null && rng() < 0.35) return null;
+  if (e.alinanAtik !== null) return yeniPerAdayi(el, e.okey, e.alinanAtik);
+  if (sv === 'kolay' && rng() < 0.35) return null;
   const a = enIyiAcis(el, e.okey, SEC_101);
   if (!a.perler.length) return null;
-  const perler = ids(a.perler);
-  if (e.alinanAtik !== null && !perler.flat().some((x) => ayniTur(x, e.alinanAtik, e.okey))) return null;
-  return perler;
+  return ids(a.perler);
 }
 
 /** Açık oyuncu için işlenecek taş: {id, masaIndeks} ya da null */
 export function botIsle(o, p, sv = 'normal', rng = Math.random) {
   const e = o.el, el = e.eller[p];
   if (!e.acilan[p] || el.length <= 1) return null;
-  if (sv === 'kolay' && e.alinanAtik === null && rng() < 0.35) return null;
+  if (e.alinanAtik === null && sv === 'kolay' && rng() < 0.35) return null;
   const adaylar = [];
   for (const id of tekil(el, e.okey)) {
     const idx = isleAdaylari(o, p, id);
     if (idx.length) adaylar.push({ id, masaIndeks: idx[0], joker: jokerMi(id, e.okey), deger: (kimlik(id, e.okey) || { sayi: 0 }).sayi });
   }
   if (!adaylar.length) return null;
-  if (e.alinanAtik !== null) { const a = adaylar.find((c) => ayniTur(c.id, e.alinanAtik, e.okey)); if (a) return a; }   // alınan atık önce kullanılır (yoksa atış yapılamaz)
+  if (e.alinanAtik !== null) return adaylar.find((c) => ayniTur(c.id, e.alinanAtik, e.okey)) || null;
   adaylar.sort((a, b) => (b.joker - a.joker) || (b.deger - a.deger));   // okey ve yüksek taş önce: elde kalırsa ceza
   return adaylar[0];
 }
-
 function tehlike(o, p, id) {
   const e = o.el, s = sonraki(p); let t = 0;
   // sonraki oyuncu açıksa: bu taşı masaya işleyebilir mi?
@@ -149,7 +142,7 @@ export function botTurunuOyna(o, p, sv, rng, mantik) {
  * İpucu: her zaman uygulanabilir bir hamle verir (testlerle doğrulanır).
  *  cek: 'deste' | 'atik' (atık yalnız hemen kullanılabiliyorsa)
  *  ac: {perler, tur} (101 puanlık per ya da 5+ çift; atık alındıysa onu kullanan açış)
- *  koy: {perler} | isle: {id, masaIndeks} | geri: alınan atık kullanılamıyorsa geri bırak | at: {id} (cezasız taş)
+ *  koy: {perler} | isle: {id, masaIndeks} | at: {id} (cezasız taş)
  */
 export function ipucuHamle(o, p) {
   const e = o.el;
@@ -162,6 +155,5 @@ export function ipucuHamle(o, p) {
     const k = botKoy(o, p, 'usta', sabit); if (k) return { tur: 'koy', perler: k };
     const x = botIsle(o, p, 'usta', sabit); if (x) return { tur: 'isle', id: x.id, masaIndeks: x.masaIndeks };
   }
-  if (e.alinanAtik !== null) return { tur: 'geri' };
   return { tur: 'at', id: botAt(o, p, 'usta', sabit) };
 }
