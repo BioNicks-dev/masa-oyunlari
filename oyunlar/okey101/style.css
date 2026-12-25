@@ -243,7 +243,9 @@
 
 /* 460 px ve altı genişlik + dikey: taş sayısı plakanın sağ alt köşesine oturur */
 @media (max-width: 460px) and (max-aspect-ratio: 6/5) {
-  #uygulama.gorunum-25d .plaka-serit .plaka-kap .alt { position: absolute; right: -6px; bottom: -7px; z-index: 2; }
+  #uygulama.gorunum-25d .plaka-serit .plaka-kap .alt { position: absolute; left: -6px; right: -6px; bottom: -9px; z-index: 2; }
+  #uygulama.gorunum-25d .plaka-serit .plaka-kap .say-tas { margin-left: auto; }
+  #uygulama.gorunum-25d .plaka-serit .plaka-kap .dagitici { order: -1; }
 }
 
 /* 320 px dikey: deste grubu atık yerlerine binmesin */
