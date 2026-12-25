@@ -1,4 +1,4 @@
-durum: bekliyor
+durum: yapiliyor:oc-51702866736
 oncelik: yuksek
 uygun: kod
 kaynak: Antigravity 101 oyun testi (PR #21, 25 Ara): yatay telefonda "Open 59/101" yazısı ve ikinci per sırası kesiliyor, öğreticinin 3. ve 5. adımı yanlış yeri kapatıyor, sıra şeridi kısa, skor tablosunda "You" bölünüyor.
