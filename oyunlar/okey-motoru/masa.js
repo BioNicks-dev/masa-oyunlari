@@ -60,13 +60,26 @@ export function yelpazeCiz(kap, n, yon, ow, alan, adimOran = 0.6) {
 /* ---------------- Oyuncu kutusu ---------------- */
 /** o: {ad, avatar, skor, say, sirada, dagitici, rozet, skorEtiket, tasEtiket} */
 export function kutuYaz(kap, o) {
-  kap.innerHTML = `<div class="av-kap"><div class="av">${avatarSvg(o.avatar)}</div>${o.rozet || ''}</div>
-    <div class="metin"><div class="ad">${o.ad}</div><div class="alt"><b class="puan" title="${o.skorEtiket || ''}">${o.skor}</b>${o.say != null ? `<span class="say-tas" title="${o.tasEtiket || ''}">${o.say}</span>` : ''}</div></div>${o.dagitici ? `<span class="dagitici" title="${o.daEtiket || ''}">D</span>` : ''}`;
+  const dRozet = o.dagitici ? `<span class="dagitici" title="${o.daEtiket || ''}">D</span>` : '';
+  if (o.plaka) {
+    kap.innerHTML = `<div class="plaka-kap">${o.rozet ? `<span class="plaka-rozet">${o.rozet}</span>` : ''}
+      <div class="plaka"><span class="plaka-ad">${o.ad}</span><span class="plaka-ayrac">•</span><b class="puan" title="${o.skorEtiket || ''}">${o.skor}</b></div>
+      <div class="alt">${o.say != null ? `<span class="say-tas" title="${o.tasEtiket || ''}">${o.say}</span>` : ''}${dRozet}</div></div>`;
+  } else {
+    kap.innerHTML = `<div class="av-kap"><div class="av">${avatarSvg(o.avatar)}</div>${o.rozet || ''}</div>
+      <div class="metin"><div class="ad"><span class="ad-metin">${o.ad}</span>${dRozet}</div><div class="alt"><b class="puan" title="${o.skorEtiket || ''}">${o.skor}</b>${o.say != null ? `<span class="say-tas" title="${o.tasEtiket || ''}">${o.say}</span>` : ''}</div></div>`;
+  }
   kap.classList.toggle('sirada', !!o.sirada);
 }
 
 /* ---------------- Deste ve atıklar ---------------- */
-export function desteRozetKur(kok, dilFn) { return desteRozeti({ kok, sayi: 0, dil: dilFn }); }
+const OKEY_TASI_SIMGE = '<svg viewBox="0 0 28 34" width="22" height="26" aria-hidden="true" focusable="false">'
+  + '<rect x="4" y="1.5" width="20" height="28" rx="4" fill="#b19f6e"/>'
+  + '<rect x="4" y="1" width="20" height="27" rx="4" fill="#fffdf3" stroke="#cbb98a" stroke-width="1.6"/>'
+  + '<text x="14" y="20" text-anchor="middle" font-family="Georgia, serif" font-weight="900" font-size="16" fill="#d4231f">7</text>'
+  + '<circle cx="14" cy="24.5" r="1.8" fill="none" stroke="#d4231f" stroke-width="1.2"/></svg>';
+const OKEY_TASI_ETIKET = { tr: 'Taş: {n}', en: 'Tiles: {n}' };
+export function desteRozetKur(kok, dilFn) { return desteRozeti({ kok, sayi: 0, dil: dilFn, etiket: OKEY_TASI_ETIKET, simge: OKEY_TASI_SIMGE }); }
 
 /** Kapalı deste: arka yüzlü taşlar (hiçbir taş görünmez) + sayı rozeti. */
 export function desteCiz(kap, rozet, n, { alinabilir = false, ipucu = false } = {}) {
@@ -103,7 +116,7 @@ export function gostergeCiz(kap, gosterge, okey, etiketler) {
 /* ---------------- Uçan taş ---------------- */
 /** Element ya da önceden alınmış DOMRect benzeri konum ({left,top,width,height}). */
 const konumAl = (k) => (k && typeof k.getBoundingClientRect === 'function' ? k.getBoundingClientRect() : k);
-export async function ucur(id, kaynak, hedef, ms, okey, ctw) {
+export async function ucur(id, kaynak, hedef, ms, okey, ctw, secenek = null) {
   if (!kaynak || !hedef) return;
   const a = konumAl(kaynak), b = konumAl(hedef);
   if (!a || !b) return;
@@ -113,7 +126,11 @@ export async function ucur(id, kaynak, hedef, ms, okey, ctw) {
   g.style.left = a.left + a.width / 2 - tw / 2 + 'px'; g.style.top = a.top + a.height / 2 - tw * 0.69 + 'px';
   document.body.appendChild(g);
   const dx = (b.left + b.width / 2) - (a.left + a.width / 2), dy = (b.top + b.height / 2) - (a.top + a.height / 2);
-  try { await g.animate([{ transform: 'translate(0,0)' }, { transform: `translate(${dx}px,${dy}px)` }], { duration: ms, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'forwards' }).finished; } catch (err) { /* yoksay */ }
+  const aci = secenek && secenek.aci;
+  const kareler = aci ? [{ transform: 'translate(0,0) rotate(0deg)' }, { transform: `translate(${dx}px,${dy}px) rotate(${aci})` }]
+    : [{ transform: 'translate(0,0)' }, { transform: `translate(${dx}px,${dy}px)` }];
+  const yumusama = aci ? 'cubic-bezier(0.34, 1.56, 0.64, 1)' : 'cubic-bezier(.2,.8,.3,1)';
+  try { await g.animate(kareler, { duration: ms, easing: yumusama, fill: 'forwards' }).finished; } catch (err) { /* yoksay */ }
   g.remove();
 }
 /** Kısa dağıtım: ortadan dört kenara kapalı taşlar uçar (toplam ~0,7 sn). */

@@ -3,7 +3,7 @@
 import { seedliRng } from './motor/rng.js';
 import { jokerMi, kimlik, tas } from './motor/tas.js';
 import { zarliDeste } from './motor/dagit.js';
-import { perCoz, perGenislet, ciftSec, SEC_101 } from './motor/per.js';
+import { perCoz, perGenislet, ciftSec, SEC_101, havuz, secenekler, uygula, geriAl as perGeriAl, ilkTur, anahtar } from './motor/per.js';
 
 export const VARSAYILAN_AYARLAR = {
   elSayisi: 3,            // oynanacak el sayısı (3 / 5 / 11)
@@ -103,6 +103,8 @@ export function cek(o, kaynak) {
   const p = e.sira; let t;
   if (kaynak === 'atik') {
     const k = e.atik[onceki(p)]; if (!k.length) throw new Error('Atık yok');
+    const u = k[k.length - 1];
+    if (!atikKullanilabilir(o, p, u)) throw new Error('Bu taşı bu turda kullanamazsın');
     t = k.pop(); e.alinan[p].push(t); e.alinanAtik = t;
   } else {
     if (!e.deste.length) throw new Error('Deste bitti');
@@ -111,13 +113,85 @@ export function cek(o, kaynak) {
   e.eller[p].push(t); e.asama = 'at'; e.bu = { acti: false, islendi: 0, aksiyon: false };
   return { oyuncu: p, kaynak, tas: t };
 }
-/** Atıktan alınan taşı, hiçbir şey yapılmadıysa geri bırakır. */
-export function atigiGeriVer(o) {
-  const e = o.el, p = e.sira;
-  if (e.alinanAtik === null || e.bu.aksiyon || e.asama !== 'at' || !e.eller[p].includes(e.alinanAtik)) return false;
-  const t = e.alinanAtik; e.eller[p].splice(e.eller[p].indexOf(t), 1);
-  e.atik[onceki(p)].push(t); e.alinan[p].pop(); e.alinanAtik = null; e.asama = 'cek';
-  return true;
+/** Atıktan alınan taşı bu turda kullanılabilir mi? Açıkta işleme/yeni per, kapalıda 101/5 çift. */
+export function atikKullanilabilir(o, p, u) {
+  const e = o.el;
+  if (!e || e.bitti || u === undefined || u === null) return false;
+  const el = e.eller[p], okey = e.okey;
+  const kabul = (id) => ayniTur(id, u, okey);
+  if (e.acilan[p]) {
+    if (isleAdaylari(o, p, u).length) return true;
+    if (e.aciciTur[p] === 'per') {
+      const h = [...el, u];
+      if (h.length >= 4 && yeniPerAdayi(h, okey, kabul)) return true;
+    }
+    return false;
+  }
+  const h = [...el, u];
+  if (enIyiAcisKosullu(h, okey, kabul, SEC_101).puan >= o.ayar.acisPuani) return true;
+  return !!ciftAcisKosullu(h, okey, kabul, o.ayar.ciftMin);
+}
+
+/** Bu elde, kabul edilen bir taşı içeren en az 3 taşlık geçerli bir per var mı? (en az 1 taş dışarıda kalır) */
+function yeniPerAdayi(idler, okey, kabul) {
+  if (idler.length < 4) return null;
+  const n = idler.length;
+  for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) for (let k = j + 1; k < n; k++) {
+    const trio = [idler[i], idler[j], idler[k]];
+    if (trio.some(kabul) && perCoz(trio, okey, SEC_101)) return trio;
+  }
+  return null;
+}
+
+/** Kural: 101 puan ya da 5 çift açışında alınan atık (veya ikizi) mutlaka kullanılmalı. */
+export function enIyiAcisKosullu(idler, okey, kabul, sec = SEC_101, sinir = 25000) {
+  const { pools, jokerler } = havuz(idler, okey);
+  const NEG = -Infinity;
+  let dugum = 0;
+  const memo = new Map();
+  function f(kul, birak) {
+    const i = ilkTur(pools);
+    if (i < 0) {
+      if (jokerler.length) birak = true;
+      return kul && birak ? { puan: 0, yol: [] } : { puan: NEG, yol: [] };
+    }
+    const key = anahtar(pools, jokerler.length) + (kul ? '1' : '0') + (birak ? '1' : '0');
+    const m = memo.get(key); if (m) return m;
+    const sakla = pools[i].pop();
+    let en = f(kul, true);
+    pools[i].push(sakla);
+    if (++dugum < sinir) {
+      for (const op of secenekler(pools, jokerler.length, i, sec)) {
+        const per = uygula(op, pools, jokerler);
+        const kullan = per.siralama.some((x) => kabul(x.id));
+        const alt = f(kul || kullan, birak);
+        if (alt.puan !== NEG) {
+          const toplam = per.puan + alt.puan;
+          if (toplam > en.puan) en = { puan: toplam, yol: [per, ...alt.yol] };
+        }
+        perGeriAl(per, pools, jokerler, op);
+      }
+    }
+    memo.set(key, en);
+    return en;
+  }
+  const sonuc = f(false, false);
+  return sonuc.puan === NEG ? { puan: 0, perler: [] } : { puan: sonuc.puan, perler: sonuc.yol };
+}
+
+/** Çift açışı için kabul edilen taşı içeren en çok çift (en az 1 taş elde kalır). */
+export function ciftAcisKosullu(idler, okey, kabul, ciftMin = 5) {
+  const n = idler.length, maxPairs = Math.floor((n - 1) / 2);
+  if (maxPairs < ciftMin) return null;
+  const hi = idler.findIndex(kabul); if (hi < 0) return null;
+  for (let j = 0; j < n; j++) {
+    if (j === hi || !ciftGecerliMi(idler[hi], idler[j], okey)) continue;
+    const kalan = idler.filter((_, x) => x !== hi && x !== j);
+    let ciftler = [[idler[hi], idler[j]], ...ciftSec(kalan, okey).cift];
+    if (ciftler.length > maxPairs) ciftler = ciftler.slice(0, maxPairs);
+    if (ciftler.length >= ciftMin) return ciftler;
+  }
+  return null;
 }
 
 /** El aç. Başarılıysa {perler:[masaKaydı...]}; geçersizse {hata}. */
@@ -268,3 +342,65 @@ export const yer = (o, p = 0) => (o.siralama ? o.siralama.indexOf(p) + 1 : 0);
 /** Elden bitirebilir mi? (bot/ipucu): perler dışında kalan tek taşı atarak biten açış. */
 export function ciftAdaylari(idler, okey) { return ciftSec(idler, okey); }
 export { tas };
+
+
+/* ---- Geri alma: son oyuncu hamlesinden önceki durumun kopyası ---- */
+function kopyaDeger(v) {
+  if (Array.isArray(v)) return v.map(kopyaDeger);
+  if (v instanceof Set) return new Set([...v].map(kopyaDeger));
+  if (v instanceof Map) return new Map([...v].map(([a, b]) => [kopyaDeger(a), kopyaDeger(b)]));
+  if (v && typeof v === 'object') {
+    const o = {};
+    for (const k of Object.keys(v)) o[k] = kopyaDeger(v[k]);
+    return o;
+  }
+  return v;
+}
+const geriAlGecmis = new WeakMap();
+export function geriAlKaydet(oyun) {
+  if (!oyun || typeof oyun !== 'object') return false;
+  const durum = {
+    oyun: {}, kullanildi: false,
+    rng: oyun.rng && typeof oyun.rng.durum === 'function' ? oyun.rng.durum() : null,
+    botRng: oyun.botRng && typeof oyun.botRng.durum === 'function' ? oyun.botRng.durum() : null,
+  };
+  for (const k of Object.keys(oyun)) durum.oyun[k] = kopyaDeger(oyun[k]);
+  geriAlGecmis.set(oyun, durum);
+  return true;
+}
+export function geriAlinabilir(oyun) {
+  if (!oyun || !geriAlGecmis.has(oyun)) return false;
+  const k = geriAlGecmis.get(oyun);
+  if (k.kullanildi || oyun.bitti) return false;
+  if (oyun.el && oyun.el.bitti) return false;
+  if (oyun.tur && oyun.tur.bitti) return false;
+  return true;
+}
+export function geriAl(oyun, basarili = true) {
+  if (!basarili || !geriAlinabilir(oyun)) return false;
+  const k = geriAlGecmis.get(oyun);
+  for (const a of Object.keys(oyun)) if (!(a in k.oyun)) delete oyun[a];
+  for (const a of Object.keys(k.oyun)) oyun[a] = kopyaDeger(k.oyun[a]);
+  if (k.rng !== null && oyun.rng && typeof oyun.rng.durumYaz === 'function') oyun.rng.durumYaz(k.rng);
+  if (k.botRng !== null && oyun.botRng && typeof oyun.botRng.durumYaz === 'function') oyun.botRng.durumYaz(k.botRng);
+  k.kullanildi = true;
+  return true;
+}
+export function geriAlTemizle(oyun) { if (oyun) geriAlGecmis.delete(oyun); }
+
+/* ---------- Yarım kalan maç: el aralarında saklanır, sayfa yenilenince son biten elden sürer ---------- */
+export function macKaydi(oyun) {
+  if (oyun.bitti || !oyun.elNo) return null;
+  return { elNo: oyun.elNo, skor: [...oyun.skor], dagitici: oyun.dagitici, ayar: { elSayisi: oyun.ayar.elSayisi, zorluk: oyun.ayar.zorluk } };
+}
+export function macGecerli(m) {
+  return !!m && !!m.ayar && Number.isInteger(m.ayar.elSayisi) && ['kolay', 'normal', 'usta'].includes(m.ayar.zorluk)
+    && Number.isInteger(m.elNo) && m.elNo > 0 && m.elNo < m.ayar.elSayisi
+    && [0, 1, 2, 3].includes(m.dagitici)
+    && Array.isArray(m.skor) && m.skor.length === 4 && m.skor.every(Number.isFinite);
+}
+export function macSurdur(m, tohum) {
+  const oyun = yeniOyun(m.ayar, tohum);
+  oyun.elNo = m.elNo; oyun.skor = [...m.skor]; oyun.dagitici = m.dagitici;
+  return oyun;
+}

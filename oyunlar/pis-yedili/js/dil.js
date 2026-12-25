@@ -37,6 +37,8 @@ export const SOZLUK = {
     elKazandi: '{ad} emptied the hand!', kilit: 'Nobody can draw. Fewest points wins the hand.',
     carpan7: 'Last card was a 7: points x3', carpanVale: 'Last card was a Jack: points x2',
     sonrakiEl: 'Next hand', sonucuGor: 'See result',
+    geriAlDugme: '↶ Undo (ad)',
+    reklamYok: 'No ad available right now. Try again later.',
     reklamDugme: 'Watch an ad: get 3 hints', reklamNot: 'An ad will play. Reward: 3 hints.', odulAlindi: 'Reward received: +3 hints',
     kazandin: 'You win!', kaybettin: 'Game over', tekrar: 'Play again', anaEkran: 'Home', siralama: 'Final standings', enAz: 'Fewest points wins',
     duraklatildi: 'Paused', devam: 'Resume', anaDon: 'Back to home',
@@ -79,6 +81,8 @@ export const SOZLUK = {
     elKazandi: '{ad} elini bitirdi!', kilit: 'Kimse kart çekemiyor. En az puanlı eli kazanır.',
     carpan7: 'Son kart 7: puanlar x3', carpanVale: 'Son kart Vale: puanlar x2',
     sonrakiEl: 'Sonraki el', sonucuGor: 'Sonucu gör',
+    geriAlDugme: '↶ Geri al (reklam)',
+    reklamYok: 'Şu an reklam yok. Biraz sonra yeniden dene.',
     reklamDugme: 'Reklam izle: 3 ipucu kazan', reklamNot: 'Kısa bir reklam gösterilecek. Ödül: 3 ipucu.', odulAlindi: 'Ödül alındı: +3 ipucu',
     kazandin: 'Kazandın!', kaybettin: 'Oyun bitti', tekrar: 'Tekrar oyna', anaEkran: 'Ana ekran', siralama: 'Son sıralama', enAz: 'En az puan kazanır',
     duraklatildi: 'Duraklatıldı', devam: 'Devam', anaDon: 'Ana ekrana dön',
@@ -86,7 +90,7 @@ export const SOZLUK = {
   },
 };
 
-/** Bot adları: dil -> 3 isim (sol, üst, sağ koltuk). Avatar sırası sabit: Mehmet/Joe, Ayşe/Rose, Rıza/Charlie. Yeni dil eklemek = yeni liste. */
+/** Bot adları: dil -> 3 isim (sol, üst, sağ koltuk). Bot adı sırası sabit: Mehmet/Joe, Ayşe/Rose, Rıza/Charlie. Yeni dil eklemek = yeni liste. */
 export const BOT_ISIMLERI = {
   tr: ['Mehmet Abi', 'Ayşe Teyze', 'Kahveci Rıza'],
   en: ['Uncle Joe', 'Grandma Rose', 'Cafe Charlie'],
